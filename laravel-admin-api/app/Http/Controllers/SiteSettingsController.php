@@ -28,6 +28,10 @@ class SiteSettingsController extends Controller
         'footer_layout' => ['nullable', 'string', 'in:three-columns,two-columns,simple'],
         'menu_layout' => ['nullable', 'string', 'in:primary,compact'],
         'homepage_section_order' => ['sometimes', 'array', 'size:5'],
+        'theme_preset' => ['nullable', 'string', 'in:classic,light,dark'],
+        'theme_primary' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+        'theme_secondary' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+        'theme_font' => ['nullable', 'string', 'in:inter,system,serif'],
     ];
 
     public function index(): JsonResponse
