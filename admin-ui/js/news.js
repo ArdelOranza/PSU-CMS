@@ -6,22 +6,19 @@
    ========================================================================== */
 (function () {
   var cfg = CMS.config, ui = CMS.ui, el = ui.el, db = CMS.db.news;
-  var INLINE_FILE_LIMIT = 300 * 1024;   // small files are kept so "Download" can be demonstrated
-  var ALLOWED_EXT = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'png', 'jpg', 'jpeg'];
 
   function statusLabel(value) {
     for (var i = 0; i < cfg.newsStatuses.length; i++) if (cfg.newsStatuses[i].value === value) return cfg.newsStatuses[i].label;
     return value;
   }
-  function categoryList(extra) {
-    var list = cfg.newsCategories.slice();
-    db.list().forEach(function (n) { if (n.category && list.indexOf(n.category) === -1) list.push(n.category); });
-    if (extra && list.indexOf(extra) === -1) list.push(extra);
-    return list;
-  }
-  function isoDaysAgo(days) {
-    var d = new Date(); d.setDate(d.getDate() - days);
-    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+
+  function titleThumbnail(src, alt) {
+    if (!src) return null;
+    var image = el('img', { class: 'cms-thumb', src: src, alt: alt || '' });
+    image.addEventListener('error', function () {
+      image.replaceWith(el('span', { class: 'cms-thumb', 'aria-hidden': 'true' }));
+    });
+    return image;
   }
 
   /* ======================= All News (list) ======================= */
@@ -36,52 +33,39 @@
     var statusSel = document.getElementById('newsFilterStatus');
     var dateSel = document.getElementById('newsFilterDate');
     var campusSel = document.getElementById('newsFilterCampus');
+    var loadRequest = 0;
 
-    ui.setOptions(catSel, [{ value: '', label: 'All Categories' }].concat(categoryList().map(function (c) { return { value: c, label: c }; })), '');
     ui.setOptions(statusSel, [{ value: '', label: 'All Status' }].concat(cfg.newsStatuses), '');
     ui.setOptions(dateSel, [
       { value: '', label: 'Any Date' }, { value: '7', label: 'Last 7 Days' }, { value: '30', label: 'Last 30 Days' },
       { value: '90', label: 'Last 90 Days' }, { value: 'year', label: 'This Year' }], '');
-    if (campusSel) ui.setOptions(campusSel, [{ value: '', label: 'All Campuses' }].concat(ui.campusChoices().filter(function (c) { return c !== cfg.allCampuses; }).map(function (c) { return { value: c, label: c }; })), '');
-
-    function matches(n) {
-      if (state.category && n.category !== state.category) return false;
-      if (state.status && n.status !== state.status) return false;
-      if (state.campus && n.campus !== state.campus && n.campus !== cfg.allCampuses) return false;
-      if (state.date) {
-        var p = n.publishedAt || '';
-        if (state.date === 'year') { if (p.slice(0, 4) !== ui.todayISO().slice(0, 4)) return false; }
-        else if (!p || p < isoDaysAgo(parseInt(state.date, 10))) return false;
-      }
-      if (state.q) {
-        var hay = [n.title, n.author, n.category, n.shortDescription, n.campus].join(' ').toLowerCase();
-        if (hay.indexOf(state.q.toLowerCase()) === -1) return false;
-      }
-      return true;
-    }
+    var currentRows = [];
 
     function buildRow(n) {
       var tr = el('tr');
-      tr.appendChild(el('td', {}, [n.image ? el('img', { class: 'cms-thumb', src: n.image, alt: '' }) : el('span', { class: 'cms-thumb', 'aria-hidden': 'true' })]));
-      var titleCell = el('td', { class: 'cms-cell-title' }, [n.title]);
-      if (cfg.features.campus && n.campus) titleCell.appendChild(el('span', { class: 'cms-cell-sub news-campus', text: n.campus }));
+      var titleDetails = [el('span', { class: 'cms-title-with-thumb-text', text: n.title })];
+      if (cfg.features.campus && n.campus) titleDetails.push(el('span', { class: 'cms-cell-sub news-campus', text: n.campus }));
+      var titleCell = el('td', { class: 'cms-cell-title' }, [
+        el('div', { class: 'cms-title-with-thumb' }, [titleThumbnail(n.image, ''), el('div', {}, titleDetails)])
+      ]);
       tr.appendChild(titleCell);
       tr.appendChild(el('td', { text: n.category }));
       tr.appendChild(el('td', { text: n.author }));
       tr.appendChild(el('td', { text: ui.formatDate(n.publishedAt) }));
       tr.appendChild(el('td', {}, [ui.badge(n.status, statusLabel(n.status))]));
 
-      var view = el('a', { class: 'cms-action', href: 'news-details.html?id=' + encodeURIComponent(n.id), 'aria-label': 'View ' + n.title, text: 'View' });
+      var view = el('button', { type: 'button', class: 'cms-action', 'aria-label': 'View ' + n.title, text: 'View' });
       var edit = el('a', { class: 'cms-action', href: 'add-news.html?id=' + encodeURIComponent(n.id), 'aria-label': 'Edit ' + n.title, text: 'Edit' });
       var del = el('button', { type: 'button', class: 'cms-action cms-action-danger', 'aria-label': 'Delete ' + n.title, text: 'Delete' });
+      view.addEventListener('click', function () { showNews(n); });
       del.addEventListener('click', function () { removeNews(n); });
       tr.appendChild(el('td', {}, [el('div', { class: 'cms-actions' }, [view, edit, del])]));
       return tr;
     }
 
-    function render() {
-      var all = db.list();
-      var rows = all.filter(matches);
+    function render(rows) {
+      if (rows) currentRows = rows;
+      rows = currentRows;
       var size = cfg.pageSize.news;
       var pages = Math.max(1, Math.ceil(rows.length / size));
       state.page = Math.min(state.page, pages);
@@ -90,7 +74,8 @@
       if (!rows.length) {
         tableWrap.hidden = true;
         emptyBox.hidden = false;
-        if (!all.length) ui.renderEmpty(emptyBox, { title: 'No news articles yet', text: 'Items you add will appear here.', actionLabel: '+ Add New News', actionHref: 'add-news.html' });
+        var filtered = state.q || state.category || state.status || state.date || state.campus;
+        if (!filtered) ui.renderEmpty(emptyBox, { title: 'No news articles yet', text: 'Items you add will appear here.', actionLabel: '+ Add New News', actionHref: 'add-news.html' });
         else ui.renderEmpty(emptyBox, { title: 'No matching news found', text: 'Try a different search or filter.' });
         return;
       }
@@ -100,26 +85,55 @@
       ui.renderFooter(footer, { page: state.page, pageSize: size, total: rows.length, onPage: function (p) { state.page = p; render(); } });
     }
 
+    function load() {
+      var requestId = ++loadRequest;
+      CMS.api.query('/news', { q: state.q, category: state.category, status: state.status, date: state.date, campus: state.campus })
+        .then(function (rows) {
+          if (requestId === loadRequest) render(rows);
+        }).catch(function (error) {
+          if (requestId !== loadRequest) return;
+          tableWrap.hidden = true; emptyBox.hidden = false; ui.clear(footer);
+          ui.renderEmpty(emptyBox, { title: 'Could not load news', text: error.message });
+        });
+    }
+
+    function showNews(n) {
+      var rows = [['Title', n.title], ['Category', n.category], ['Author', n.author]];
+      if (cfg.features.campus) rows.push(['Campus', n.campus]);
+      rows.push(['Date published', ui.formatDate(n.publishedAt)], ['Status', statusLabel(n.status)], ['Summary', n.shortDescription]);
+      ui.showDetails({ title: 'News article', cover: n.image, rows: rows, contentHtml: n.content });
+    }
+
     function removeNews(n) {
-      ui.confirmDelete().then(function (yes) {
-        if (!yes) return;
-        if (db.remove(n.id)) { ui.toast(ui.MSG.deleted, 'deleted'); render(); }
-        else ui.toast('The article could not be deleted.', 'error');
-      });
+      ui.confirmDialog({ title: 'Delete news article', message: 'Delete \u201C' + n.title + '\u201D? This cannot be undone.', confirmLabel: 'Delete' })
+        .then(function (yes) {
+          if (!yes) return;
+          CMS.api.remove('/news/' + encodeURIComponent(n.id)).then(function () {
+            ui.toast('News article deleted.', 'success'); load();
+          }).catch(function (error) { ui.toast(error.message, 'error'); });
+        });
     }
 
     function bind(select, key) {
-      select.addEventListener('change', function () { state[key] = select.value; state.page = 1; render(); });
+      select.addEventListener('change', function () { state[key] = select.value; state.page = 1; load(); });
     }
     bind(catSel, 'category'); bind(statusSel, 'status'); bind(dateSel, 'date');
     if (campusSel) bind(campusSel, 'campus');
-    searchInput.addEventListener('input', ui.debounce(function () { state.q = searchInput.value.trim(); state.page = 1; render(); }, 180));
-    render();
+    searchInput.addEventListener('input', ui.debounce(function () { state.q = searchInput.value.trim(); state.page = 1; load(); }, 180));
+    CMS.api.get('/options').then(function (options) {
+      ui.setOptions(catSel, [{ value: '', label: 'All Categories' }].concat(options.newsCategories.map(function (c) { return { value: c.id, label: c.name }; })), '');
+      if (campusSel) ui.setOptions(campusSel, [{ value: '', label: 'All Campuses' }].concat(options.campuses.map(function (c) { return { value: c.id, label: c.name }; })), '');
+      load();
+    }).catch(function (error) {
+      ui.renderEmpty(emptyBox, { title: 'Could not load filters', text: error.message });
+      emptyBox.hidden = false;
+    });
   }
 
   /* ======================= Add / Edit News (form) ======================= */
-  function initForm() {
+  async function initForm() {
     var form = document.getElementById('newsForm');
+    var saveButtons = [document.getElementById('newsSaveDraft'), document.getElementById('newsPublish')];
     var f = {
       title: document.getElementById('newsTitle'), category: document.getElementById('newsCategory'),
       author: document.getElementById('newsAuthor'), campus: document.getElementById('newsCampus'),
@@ -128,35 +142,36 @@
     };
     var editor = CMS.richtext.init(document.getElementById('newsContentEditor'));
     var preview = document.getElementById('newsImagePreview');
+    var imageInput = document.getElementById('newsImageInput');
     var removeBtn = document.getElementById('newsImageRemove');
     var image = '';
-    var attachment = null;
-    var fileList = document.getElementById('newsFileList');
-    var dropzone = document.getElementById('newsDropzone');
 
     /* edit mode: ?id=... */
-    var editing = null, editId = ui.getParam('id');
+    var editing = null, editId = ui.getParam('id'), options, saving = false;
+    try {
+      options = await CMS.api.get('/options');
+      if (editId) editing = await CMS.api.get('/news/' + encodeURIComponent(editId));
+    } catch (error) { ui.flash(error.message, 'error'); window.location.href = 'all-news.html'; return; }
     if (editId) {
-      editing = db.get(editId);
-      if (!editing) { ui.flash('That news article was not found.', 'error'); window.location.href = 'all-news.html'; return; }
       document.getElementById('newsPageTitle').textContent = 'Edit News';
       document.getElementById('newsPageSub').textContent = 'Update this news article.';
       document.getElementById('newsCrumb').textContent = 'Edit News';
       document.title = 'Edit News | PSU CMS';
     }
 
-    ui.setOptions(f.category, categoryList(editing && editing.category), editing ? editing.category : cfg.newsCategories[0]);
+    ui.setOptions(f.category, options.newsCategories.map(function (c) { return { value: c.id, label: c.name }; }), editing ? editing.categoryId : (options.newsCategories[0] && options.newsCategories[0].id));
     ui.setOptions(f.status, cfg.newsStatuses, editing ? editing.status : 'draft');
     if (f.campus) {
-      var choices = ui.campusChoices();
-      var opts = [{ value: '', label: 'Select campus' }].concat(choices.map(function (c) { return { value: c, label: c }; }));
-      if (editing && editing.campus && choices.indexOf(editing.campus) === -1) opts.push({ value: editing.campus, label: editing.campus });
-      ui.setOptions(f.campus, opts, editing ? editing.campus : (choices.length === 1 ? choices[0] : ''));
+      var campusOptions = options.campuses.filter(function (c) {
+        return c.status === 'active' || (editing && String(c.id) === String(editing.campusId));
+      });
+      var opts = [{ value: '', label: 'Select campus' }].concat(campusOptions.map(function (c) { return { value: c.id, label: c.name }; }));
+      ui.setOptions(f.campus, opts, editing ? editing.campusId : '');
     }
-    f.author.value = editing ? editing.author : cfg.currentUser.name;
+    f.author.value = editing ? editing.author : (cfg.currentUser ? cfg.currentUser.name : '');
     if (editing) {
       f.title.value = editing.title; f.date.value = editing.publishedAt || ''; f.summary.value = editing.shortDescription || '';
-      editor.setHtml(editing.content || ''); image = editing.image || ''; attachment = editing.attachment || null;
+      editor.setHtml(editing.content || ''); image = editing.image || '';
     }
 
     /* featured image preview */
@@ -166,46 +181,16 @@
       else preview.appendChild(el('span', { text: 'Featured Image' }));
       removeBtn.hidden = !image;
     }
-    document.getElementById('newsImageBtn').addEventListener('click', function () {
-      ui.chooseFile({ text: 'Select an image from your computer to upload.', hint: 'PNG, JPG, GIF or WEBP up to ' + ui.formatSize(cfg.imageMaxFileBytes) + '.',
-                      accept: 'image/png,image/jpeg,image/gif,image/webp' }).then(function (file) {
-        if (!file) return;
-        ui.readImage(file).then(function (dataUrl) { image = dataUrl; renderPreview(); ui.toast(ui.MSG.uploaded, 'success'); })
-          .catch(function (err) { ui.toast(err.message, 'error'); });
-      });
+    document.getElementById('newsImageBtn').addEventListener('click', function () { imageInput.click(); });
+    imageInput.addEventListener('change', function () {
+      var file = imageInput.files[0];
+      if (!file) return;
+      ui.readImage(file).then(function (dataUrl) { image = dataUrl; renderPreview(); })
+        .catch(function (err) { ui.toast(err.message, 'error'); })
+        .then(function () { imageInput.value = ''; });
     });
     removeBtn.addEventListener('click', function () { image = ''; renderPreview(); });
     renderPreview();
-
-    /* optional attachment (shown on the public News Details page) */
-    function renderAttachment() {
-      ui.clear(fileList);
-      if (!attachment) return;
-      var remove = el('button', { type: 'button', 'aria-label': 'Remove attachment' }, [ui.icon('x-lg')]);
-      remove.addEventListener('click', function () { attachment = null; renderAttachment(); });
-      fileList.appendChild(el('span', { class: 'cms-file-chip' }, [ui.icon('paperclip'), el('span', { text: attachment.name + (attachment.size ? ' (' + ui.formatSize(attachment.size) + ')' : '') }), remove]));
-    }
-    function attach(meta) { attachment = meta; renderAttachment(); ui.toast(ui.MSG.uploaded, 'success'); }
-    function takeFile(file) {
-      if (!file) return;
-      var ext = (file.name.split('.').pop() || '').toLowerCase();
-      if (ALLOWED_EXT.indexOf(ext) === -1) { ui.toast('That file type is not allowed. Use PDF, Office documents, TXT, PNG or JPG.', 'error'); return; }
-      if (file.size > cfg.documentMaxFileBytes) { ui.toast('That file is larger than ' + ui.formatSize(cfg.documentMaxFileBytes) + '.', 'error'); return; }
-      var meta = { name: file.name, size: file.size, type: file.type || ext };
-      if (file.size > INLINE_FILE_LIMIT) { attach(meta); return; }
-      var reader = new FileReader();
-      reader.onload = function () { meta.data = reader.result; attach(meta); };
-      reader.onerror = function () { attach(meta); };
-      reader.readAsDataURL(file);
-    }
-    document.getElementById('newsBrowse').addEventListener('click', function () {
-      ui.chooseFile({ hint: 'PDF, Office documents, TXT, PNG or JPG up to ' + ui.formatSize(cfg.documentMaxFileBytes) + '.',
-                      accept: '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.png,.jpg,.jpeg' }).then(takeFile);
-    });
-    ['dragenter', 'dragover'].forEach(function (ev) { dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.add('is-over'); }); });
-    ['dragleave', 'drop'].forEach(function (ev) { dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.remove('is-over'); }); });
-    dropzone.addEventListener('drop', function (e) { takeFile(e.dataTransfer.files[0]); });
-    renderAttachment();
 
     /* clear an error as soon as the user fixes the field */
     [f.title, f.category, f.campus, f.date].forEach(function (input) {
@@ -232,28 +217,33 @@
       return !first;
     }
 
-    /* Publish -> Published (after a confirmation). Save as Draft -> the chosen status, unless it says Published. */
-    function save(mode) {
+    /* Publish -> Published. Save as Draft -> the chosen status, unless it says Published. */
+    async function save(mode) {
+      if (saving) return;
       var status = mode === 'publish' ? 'published' : (f.status.value === 'published' ? 'draft' : f.status.value);
       if (!validate(status)) return;
-      if (status === 'published') ui.confirmPublish().then(function (yes) { if (yes) persist(status); });
-      else persist(status);
-    }
-    function persist(status) {
+      saving = true;
+      saveButtons.forEach(function (button) { button.disabled = true; });
       var record = {
-        title: f.title.value.trim(), category: f.category.value, author: f.author.value.trim() || cfg.currentUser.name,
-        campus: f.campus ? f.campus.value : (editing ? editing.campus : cfg.allCampuses),
+        title: f.title.value.trim(), categoryId: Number(f.category.value),
+        author: f.author.value.trim() || (cfg.currentUser ? cfg.currentUser.name : ''),
+        campusId: f.campus && f.campus.value ? Number(f.campus.value) : null,
         publishedAt: f.date.value || (status === 'published' ? ui.todayISO() : ''),
-        shortDescription: f.summary.value.trim(), content: editor.getHtml(), image: image, attachment: attachment, status: status
+        shortDescription: f.summary.value.trim(), content: editor.getHtml(), image: image, status: status
       };
-      if (editing) record.id = editing.id;
-      var res = db.save(record);
-      if (!res.ok) { ui.toast('Could not save. Browser storage may be full \u2014 try a smaller image.', 'error'); return; }
-      ui.flash(status === 'published' ? ui.MSG.published : status === 'draft' ? ui.MSG.draft : ui.MSG.saved, 'success');
-      window.location.href = 'all-news.html';
+      try {
+        if (editing) await CMS.api.put('/news/' + encodeURIComponent(editing.id), record);
+        else await CMS.api.post('/news', record);
+        ui.flash(status === 'published' ? 'News article published.' : editing ? 'News article updated.' : 'News article saved.', 'success');
+        window.location.href = 'all-news.html';
+      } catch (error) { ui.toast(error.message, 'error'); }
+      finally {
+        saving = false;
+        saveButtons.forEach(function (button) { button.disabled = false; });
+      }
     }
-    document.getElementById('newsSaveDraft').addEventListener('click', function () { save('draft'); });
-    document.getElementById('newsPublish').addEventListener('click', function () { save('publish'); });
+    saveButtons[0].addEventListener('click', function () { save('draft'); });
+    saveButtons[1].addEventListener('click', function () { save('publish'); });
     form.addEventListener('submit', function (e) { e.preventDefault(); });   // Enter key must not reload the page
   }
 

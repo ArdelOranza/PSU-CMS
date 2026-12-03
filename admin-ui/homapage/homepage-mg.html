@@ -9,11 +9,11 @@
     <link rel="stylesheet" href="../css/cms-base.css">
     <link rel="stylesheet" href="../css/cms-layout.css">
     <link rel="stylesheet" href="../css/cms-components.css">
-    <link rel="stylesheet" href="../css/homepage-mg.css?v=1">
+    <link rel="stylesheet" href="../css/homepage.css?v=2">
     <title>Homepage Management | PSU Admin</title>
 </head>
 
-<body class="cms-body" data-page="homepage">
+<body class="cms-body" data-page="homepage" data-hp="overview">
     <div class="cms-shell">
         <aside class="cms-sidebar" id="cmsSidebar" aria-label="Sidebar">
             <a class="cms-brand" href="../index.html">
@@ -50,7 +50,12 @@
                         <a class="cms-nav-link" href="../programs/academic-programs.html" data-nav="programs"><span class="cms-nav-text">Academic Programs</span></a>
                     </div>
                 </div>
-                <a class="cms-nav-link" href="#" data-nav="faculty" data-pending="Faculty &amp; Staff Directory"><i class="bi bi-people" aria-hidden="true"></i><span class="cms-nav-text">Faculty &amp; Staff Directory</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
+                <div class="cms-nav-group" data-group="faculty">
+                    <button type="button" class="cms-nav-link cms-nav-toggle" aria-expanded="false" aria-controls="subnav-university"><i class="bi bi-people" aria-hidden="true"></i><span class="cms-nav-text">Faculty &amp; Staff Directory</span><span class="cms-nav-caret" aria-hidden="true"></span></button>
+                    <div class="cms-subnav" id="subnav-faculty">
+                        <a class="cms-nav-link" href="../faculty/index.html" data-nav="personnel"><span class="cms-nav-text">All Personnel</span></a>
+                    </div>
+                </div>
                 <p class="cms-nav-label">Resources</p>
                 <a class="cms-nav-link" href="#" data-nav="documents" data-pending="Document Library"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span class="cms-nav-text">Document Library</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
                 <a class="cms-nav-link" href="#" data-nav="media" data-pending="Media Library"><i class="bi bi-image" aria-hidden="true"></i><span class="cms-nav-text">Media Library</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
@@ -69,11 +74,19 @@
                 <div class="cms-nav-group" data-group="settings">
                     <button type="button" class="cms-nav-link cms-nav-toggle" aria-expanded="false" aria-controls="subnav-settings"><i class="bi bi-sliders" aria-hidden="true"></i><span class="cms-nav-text">Settings</span><span class="cms-nav-caret" aria-hidden="true"></span></button>
                     <div class="cms-subnav" id="subnav-settings">
-                        <a class="cms-nav-link" href="../system/system-web-info.html" data-nav="system-web-info"><span class="cms-nav-text">Website Information</span></a>
-                        <a class="cms-nav-link" href="../system/system-gen.html" data-nav="system-gen"><span class="cms-nav-text">General Settings</span></a>
+                        <a class="cms-nav-link" href="#" data-nav="general-settings" data-pending="General Settings"><span class="cms-nav-text">General Settings</span></a>
+                        <a class="cms-nav-link" href="#" data-nav="website-information" data-pending="Website Information"><span class="cms-nav-text">Website Information</span></a>
+                        <a class="cms-nav-link" href="../settings/account-settings.html" data-nav="account-settings"><span class="cms-nav-text">Account Settings</span></a>
+                        <a class="cms-nav-link" href="../settings/security-settings.html" data-nav="security-settings"><span class="cms-nav-text">Security Settings</span></a>
                     </div>
                 </div>
-                <a class="cms-nav-link" href="#" data-nav="appearance" data-pending="Appearance"><i class="bi bi-palette" aria-hidden="true"></i><span class="cms-nav-text">Appearance</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
+                <div class="cms-nav-group" data-group="appearance">
+                    <button type="button" class="cms-nav-link cms-nav-toggle" aria-expanded="false" aria-controls="subnav-appearance"><i class="bi bi-palette" aria-hidden="true"></i><span class="cms-nav-text">Appearance</span><span class="cms-nav-caret" aria-hidden="true"></span></button>
+                    <div class="cms-subnav" id="subnav-appearance">
+                        <a class="cms-nav-link" href="../settings/theme-settings.html" data-nav="theme-settings"><span class="cms-nav-text">Theme Settings</span></a>
+                        <a class="cms-nav-link" href="#" data-nav="website-layout" data-pending="Website Layout"><span class="cms-nav-text">Website Layout</span></a>
+                    </div>
+                </div>
             </nav>
         </aside>
         <div class="cms-backdrop"></div>
@@ -94,23 +107,20 @@
                 </div>
             </header>
 
-    <main class="cms-content dashboard-content" id="homepage-management">
-        <div class="page-heading">
-            <div class="page-heading-copy">
-                <h1>Homepage Management</h1>
-                <p class="page-description">Manage the content and sections displayed on the official PSU website</p>
-            </div>
-            <div class="homepage-actions" aria-label="Homepage management actions">
-                <a class="homepage-action homepage-action-primary" href="homepage-coedit.html">Edit Homepage</a>
-                <a class="homepage-action" href="homepage-banner-mg.html">Manage Banner</a>
-                <a class="homepage-action" href="homepage-feature.html">Manage Featured Sections</a>
-            </div>
-        </div>
-
-        <section class="selected-banner" aria-label="Banner preview">
-            <div class="selected-banner-placeholder" role="img" aria-label="Website Thumbnail Placeholder">Website Thumbnail Placeholder</div>
-        </section>
-    </main>
+                <main class="cms-content" id="homepage-management">
+                <div class="hp-head">
+                    <div class="hp-head-copy">
+                        <h1 class="hp-title">Homepage Management</h1>
+                        <p class="hp-sub">Manage the content and sections displayed on the official PSU website.</p>
+                    </div>
+                    <div class="hp-actions" aria-label="Homepage management actions">
+                        <a class="cms-btn cms-btn-primary" href="homepage-coedit.html">Edit Homepage</a>
+                        <a class="cms-btn cms-btn-outline" href="homepage-banner-mg.html">Manage Banner</a>
+                        <a class="cms-btn cms-btn-outline" href="homepage-feature.html">Manage Featured Sections</a>
+                    </div>
+                </div>
+                <div id="hpOverview" aria-live="polite"></div>
+            </main>
         </div>
     </div>
     <script src="../vendor/bootstrap/bootstrap.bundle.min.js"></script>
@@ -120,6 +130,8 @@
     <script src="../js/storage.js"></script>
     <script src="../js/ui.js"></script>
     <script src="../js/layout.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script src="../js/homepage.js"></script>
 </body>
 
 </html>

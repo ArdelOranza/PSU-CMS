@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff Login | Pangasinan State University</title>
+  <meta name="description" content="Log in with your Pangasinan State University staff account to access staff-only documents.">
+  <link rel="icon" href="../assets/images/psu-logo.png" type="image/png">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/header.css">
+  <link rel="stylesheet" href="../css/footer.css">
+    <link rel="stylesheet" href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/resources.css">
+  <script src="../../admin-ui/js/config.js" defer></script>
+  <script src="../../admin-ui/js/api-client.js" defer></script>
+  <script src="../js/header.js" defer></script>
+  <script src="../js/includes.js" defer></script>
+  <script src="../js/staff-login.js" defer></script>
+</head>
+<body data-root="../../" data-nav="resources">
+  <div data-include="header"></div>
+  <main id="main" class="resource-access-main">
+    <section class="resource-login-card" aria-labelledby="login-title">
+      <div class="resource-lock resource-lock--left" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </svg>
+      </div>
+      <h1 id="login-title">Staff Login</h1>
+      <p class="resource-login-lead">Some documents are for PSU staff only. Please log in to continue.</p>
+      <div class="resource-login-alert" id="staff-login-alert" role="alert" hidden></div>
+      <form class="resource-login-form" id="staff-login-form" novalidate>
+        <div class="resource-field">
+          <label for="staff-email">Email</label>
+          <input id="staff-email" name="email" type="email" autocomplete="username" placeholder="you@psu.edu.ph" required>
+        </div>
+        <div class="resource-field">
+          <label for="staff-password">Password</label>
+          <input id="staff-password" name="password" type="password" autocomplete="current-password" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" required>
+        </div>
+        <button class="btn btn--primary resource-login-submit" id="staff-login-submit" type="submit">Log in</button>
+      </form>
+      <div class="resource-login-links">
+        <a href="#forgot-password" id="forgot-password-link">Forgot password?</a>
+        <a href="documents.html">Back to Documents</a>
+      </div>
+    </section>
+  </main>
+  <div data-include="footer"></div>
+</body>
+</html>

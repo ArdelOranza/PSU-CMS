@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Media Library | Pangasinan State University</title>
+  <meta name="description" content="Browse official photos, graphics, and media assets of Pangasinan State University.">
+  <link rel="icon" href="../assets/images/psu-logo.png" type="image/png">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/header.css">
+  <link rel="stylesheet" href="../css/footer.css">
+    <link rel="stylesheet" href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/resources.css">
+  <script src="../../admin-ui/js/config.js" defer></script>
+  <script src="../js/header.js" defer></script>
+  <script src="../js/includes.js" defer></script>
+  <script src="../js/media-library.js" defer></script>
+</head>
+<body data-root="../../" data-nav="resources">
+  <div data-include="header"></div>
+  <main id="main">
+    <section class="page-head">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.php">Home</a></li><li>Resources</li><li aria-current="page">Media Library</li></ol></nav>
+        <h1 class="page-title">Media Library</h1>
+        <p class="page-lead">Browse official university photos, banners, and downloadable media assets.</p>
+      </div>
+    </section>
+    <section class="container resource-directory" aria-label="Public media library">
+      <form class="resource-toolbar resource-toolbar--media" id="media-filter-form" role="search">
+        <div class="resource-search-wrap">
+          <svg class="resource-search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+            <path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <label class="visually-hidden" for="media-search">Search media by title or filename</label>
+          <input class="resource-search" id="media-search" type="search" placeholder="Search by title, caption, or filename" autocomplete="off">
+        </div>
+        <div class="resource-select-wrap">
+          <label class="visually-hidden" for="media-type">Filter by file type</label>
+          <select class="resource-select" id="media-type">
+            <option value="">All formats</option>
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/png">PNG</option>
+            <option value="image/webp">WebP</option>
+            <option value="image/gif">GIF</option>
+          </select>
+          <svg class="resource-select-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
+            <path d="M2.5 4.25L6 7.75l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+      </form>
+      <div class="media-grid" id="media-grid" aria-live="polite"></div>
+      <div class="resource-empty" id="media-empty" role="status" hidden>
+        <h2 id="media-empty-title">No media items found</h2>
+        <p id="media-empty-text">Try a different search keyword or clear the active filter.</p>
+      </div>
+    </section>
+  </main>
+  <div class="media-lightbox" id="media-lightbox" role="dialog" aria-modal="true" aria-label="Media preview" hidden>
+    <div class="media-lightbox__backdrop" data-lightbox-close></div>
+    <div class="media-lightbox__dialog">
+      <button class="media-lightbox__close" type="button" aria-label="Close preview" data-lightbox-close>&times;</button>
+      <img class="media-lightbox__img" id="media-lightbox-img" src="" alt="">
+      <div class="media-lightbox__bar">
+        <div>
+          <h2 class="media-lightbox__title" id="media-lightbox-title"></h2>
+          <p class="media-lightbox__meta" id="media-lightbox-meta"></p>
+        </div>
+        <a class="resource-btn" id="media-lightbox-download" href="#" download>Download</a>
+      </div>
+    </div>
+  </div>
+  <div data-include="footer"></div>
+</body>
+</html>

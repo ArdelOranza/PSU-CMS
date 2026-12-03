@@ -50,7 +50,12 @@
                         <a class="cms-nav-link" href="../programs/academic-programs.html" data-nav="programs"><span class="cms-nav-text">Academic Programs</span></a>
                     </div>
                 </div>
-                <a class="cms-nav-link" href="#" data-nav="faculty" data-pending="Faculty &amp; Staff Directory"><i class="bi bi-people" aria-hidden="true"></i><span class="cms-nav-text">Faculty &amp; Staff Directory</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
+                <div class="cms-nav-group" data-group="faculty">
+                    <button type="button" class="cms-nav-link cms-nav-toggle" aria-expanded="false" aria-controls="subnav-university"><i class="bi bi-people" aria-hidden="true"></i><span class="cms-nav-text">Faculty &amp; Staff Directory</span><span class="cms-nav-caret" aria-hidden="true"></span></button>
+                    <div class="cms-subnav" id="subnav-faculty">
+                        <a class="cms-nav-link" href="../faculty/index.html" data-nav="personnel"><span class="cms-nav-text">All Personnel</span></a>
+                    </div>
+                </div>
                 <p class="cms-nav-label">Resources</p>
                 <a class="cms-nav-link" href="#" data-nav="documents" data-pending="Document Library"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span class="cms-nav-text">Document Library</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
                 <a class="cms-nav-link" href="#" data-nav="media" data-pending="Media Library"><i class="bi bi-image" aria-hidden="true"></i><span class="cms-nav-text">Media Library</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
@@ -71,9 +76,17 @@
                     <div class="cms-subnav" id="subnav-settings">
                         <a class="cms-nav-link" href="../system/system-web-info.html" data-nav="system-web-info"><span class="cms-nav-text">Website Information</span></a>
                         <a class="cms-nav-link" href="../system/system-gen.html" data-nav="system-gen"><span class="cms-nav-text">General Settings</span></a>
+                        <a class="cms-nav-link" href="../settings/account-settings.html" data-nav="account-settings"><span class="cms-nav-text">Account Settings</span></a>
+                        <a class="cms-nav-link" href="../settings/security-settings.html" data-nav="security-settings"><span class="cms-nav-text">Security Settings</span></a>
                     </div>
                 </div>
-                <a class="cms-nav-link" href="#" data-nav="appearance" data-pending="Appearance"><i class="bi bi-palette" aria-hidden="true"></i><span class="cms-nav-text">Appearance</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
+                <div class="cms-nav-group" data-group="appearance">
+                    <button type="button" class="cms-nav-link cms-nav-toggle" aria-expanded="false" aria-controls="subnav-appearance"><i class="bi bi-palette" aria-hidden="true"></i><span class="cms-nav-text">Appearance</span><span class="cms-nav-caret" aria-hidden="true"></span></button>
+                    <div class="cms-subnav" id="subnav-appearance">
+                        <a class="cms-nav-link" href="../settings/theme-settings.html" data-nav="theme-settings"><span class="cms-nav-text">Theme Settings</span></a>
+                        <a class="cms-nav-link" href="../settings/website-layout.html" data-nav="website-layout"><span class="cms-nav-text">Website Layout</span></a>
+                    </div>
+                </div>
             </nav>
         </aside>
         <div class="cms-backdrop"></div>
@@ -103,12 +116,12 @@
                 <h1>General Settings</h1>
                 <p class="page-description">Basic website configuration.</p>
             </div>
-            <button class="back-button" type="button" onclick="window.history.back()">
+            <a class="back-button" href="../dashboard/dashboard.html">
                 <svg aria-hidden="true" viewBox="0 0 20 20" focusable="false">
                     <path d="M12.5 4.5 7 10l5.5 5.5M7.5 10h9"></path>
                 </svg>
                 <span>Back</span>
-            </button>
+            </a>
         </div>
 
         <form class="website-information-form">
@@ -131,16 +144,16 @@
 
                     <div class="information-field">
                         <label for="default-language">Default Language</label>
-                        <select id="default-language" name="default_language">
-                            <option value="en" selected>English</option>
-                            <option value="fil">Filipino</option>
-                            <option value="es">Spanish</option>
+                        <select id="default-language" name="default_language" data-cms-select data-block>
+                        <option value="English" selected>English</option>
+                        <option value="Filipino">Filipino</option>
+                        <option value="Spanish">Spanish</option>
                         </select>
                     </div>
 
                     <div class="information-field">
                         <label for="time-zone">Time zone</label>
-                        <select id="time-zone" name="time_zone">
+                        <select id="time-zone" name="time_zone" data-cms-select data-block>
                             <option value="Asia/Manila" selected>Asia/Manila (GMT+8)</option>
                             <option value="UTC">UTC</option>
                             <option value="America/New_York">America/New_York</option>
@@ -154,7 +167,7 @@
 
             <div class="form-actions">
                 <button class="form-button form-button-secondary" type="reset">Cancel</button>
-                <button class="form-button form-button-primary" type="button">Save Changes</button>
+                <button class="form-button form-button-primary" type="submit">Save Changes</button>
             </div>
         </form>
     </main>
@@ -165,8 +178,10 @@
     <script src="../js/seed-data.js"></script>
     <script src="../js/sanitize.js"></script>
     <script src="../js/storage.js"></script>
+    <script src="../js/api-client.js"></script>
     <script src="../js/ui.js"></script>
     <script src="../js/layout.js"></script>
+    <script src="../js/site-settings.js"></script>
 </body>
 
 </html>
