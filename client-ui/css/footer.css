@@ -53,3 +53,27 @@
   .footer-main__inner, .footer-gov__inner { grid-template-columns: 1fr; gap: var(--sp-4); }
   .footer-bar__inner { flex-direction: column; }
 }
+
+
+/* Website Layout footer column overrides from Admin Settings */
+:root[data-footer-layout="two-columns"] .footer-main__inner {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+:root[data-footer-layout="two-columns"] .footer-col:first-of-type {
+  display: none;
+}
+:root[data-footer-layout="simple"] .footer-main__inner {
+  grid-template-columns: 1fr;
+  text-align: center;
+}
+:root[data-footer-layout="simple"] .footer-about__brand {
+  justify-content: center;
+}
+:root[data-footer-layout="simple"] .footer-about__text,
+:root[data-footer-layout="simple"] .footer-about__address {
+  margin-left: auto;
+  margin-right: auto;
+}
+:root[data-footer-layout="simple"] .footer-col {
+  display: none;
+}
