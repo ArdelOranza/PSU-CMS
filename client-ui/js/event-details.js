@@ -1,5 +1,6 @@
 /* ==========================================================================
    event-details.js — public Event Details page (?id=...): banner, description and facts.
+   Loads strictly from published events returned by the Laravel API.
    ========================================================================== */
 (function () {
   var ui = PSU.ui, el = ui.el, data = PSU.data.events;
@@ -24,12 +25,13 @@
       main.appendChild(el('a', { class: 'psu-btn psu-btn-outline', href: 'events.php', text: 'Back to all events' }));
       return;
     }
+
     var status = data.status(e);
     document.title = e.title + ' | Pangasinan State University';
     document.getElementById('crumbTitle').textContent = e.title;
     title.textContent = e.title;
     tags.appendChild(ui.pill(data.categoryName(e), 'tint'));
-    tags.appendChild(ui.pill(data.statusLabel(status), { upcoming: 'tint', ongoing: 'accent', completed: 'gray' }[status]));
+    tags.appendChild(ui.pill(data.statusLabel(status), { upcoming: 'tint', ongoing: 'accent', completed: 'gray' }[status] || 'tint'));
 
     if (e.banner) main.appendChild(el('img', { class: 'detail-cover', src: e.banner, alt: '' }));
     main.appendChild(el('h2', { class: 'detail-section-title', text: 'About this event' }));
@@ -46,5 +48,5 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  PSU.ready.then(init);
 })();

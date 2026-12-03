@@ -9,7 +9,7 @@
 window.CMS = window.CMS || {};
 
 CMS.eventRules = (function () {
-  var LABELS = { draft: 'Draft', upcoming: 'Upcoming', ongoing: 'Ongoing', completed: 'Completed' };
+  var LABELS = { draft: 'Draft', upcoming: 'Upcoming', ongoing: 'Ongoing', completed: 'Completed', cancelled: 'Cancelled', archived: 'Archived' };
 
   function toDate(day, time, fallbackTime) {
     var d = new Date(day + 'T' + (time || fallbackTime));
@@ -18,6 +18,7 @@ CMS.eventRules = (function () {
 
   /* 'draft' | 'upcoming' | 'ongoing' | 'completed' */
   function effectiveStatus(ev, now) {
+    if (ev.state === 'cancelled' || ev.state === 'archived' || ev.state === 'completed') return ev.state;
     if (ev.state !== 'published') return 'draft';
     now = now || new Date();
     var start = toDate(ev.startDate, ev.startTime, '00:00');
@@ -30,7 +31,8 @@ CMS.eventRules = (function () {
   function statusLabel(key) { return LABELS[key] || key; }
 
   /* Category name for an event (ids keep working when a category is renamed) */
-  function categoryName(categoryId) {
+  function categoryName(categoryId, event) {
+    if (event && event.categoryName) return event.categoryName;
     var cat = CMS.db.eventCategories.get(categoryId);
     return cat ? cat.name : 'Uncategorized';
   }

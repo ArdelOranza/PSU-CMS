@@ -3,19 +3,26 @@
    <body data-page="all-announcements"> or "add-announcement" picks the page.
    ========================================================================== */
 (function () {
-  var cfg = CMS.config, ui = CMS.ui, el = ui.el, db = CMS.db.announcements, rules = CMS.announcementRules;
+  var cfg = CMS.config, ui = CMS.ui, el = ui.el, rules = CMS.announcementRules;
   var INLINE_FILE_LIMIT = 300 * 1024;   // small files are kept so "Download" can be demonstrated
   var ALLOWED_EXT = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'png', 'jpg', 'jpeg'];
 
-  function categoryList(extra) {
-    var list = cfg.announcementCategories.slice();
-    db.list().forEach(function (a) { if (a.category && list.indexOf(a.category) === -1) list.push(a.category); });
-    if (extra && list.indexOf(extra) === -1) list.push(extra);
-    return list;
+  function priorityLabel(v) { return ({ low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' })[v] || 'Normal'; }
+  function fileLink(att) {
+    if (!att) return '';
+    var text = att.name + (att.size ? ' (' + ui.formatSize(att.size) + ')' : '');
+    if (att.url) return el('a', { href: att.url, text: text });
+    if (att.data) return el('a', { href: att.data, download: att.name, text: text });
+    return text + ' \u2014 file content is unavailable in this database';
   }
-  function isoDaysAgo(days) {
-    var d = new Date(); d.setDate(d.getDate() - days);
-    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+
+  function titleThumbnail(src, alt) {
+    if (!src) return null;
+    var image = el('img', { class: 'cms-thumb', src: src, alt: alt || '' });
+    image.addEventListener('error', function () {
+      image.replaceWith(el('span', { class: 'cms-thumb', 'aria-hidden': 'true' }));
+    });
+    return image;
   }
 
   /* ======================= All Announcements (list) ======================= */
@@ -31,62 +38,50 @@
     var dateSel = document.getElementById('announcementFilterDate');
     var campusSel = document.getElementById('announcementFilterCampus');
     var prioritySel = document.getElementById('announcementFilterPriority');
+    var loadRequest = 0;
 
-    ui.setOptions(catSel, [{ value: '', label: 'All Categories' }].concat(categoryList().map(function (c) { return { value: c, label: c }; })), '');
-    ui.setOptions(statusSel, [{ value: '', label: 'All Status' }].concat(cfg.announcementStatuses.slice(0, 3), [{ value: 'expired', label: 'Expired' }], cfg.announcementStatuses.slice(3)), '');
+    ui.setOptions(statusSel, [{ value: '', label: 'All Status' }].concat(cfg.announcementStatuses, [{ value: 'expired', label: 'Expired' }]), '');
     ui.setOptions(dateSel, [
       { value: '', label: 'Any Date' }, { value: '7', label: 'Last 7 Days' }, { value: '30', label: 'Last 30 Days' },
       { value: '90', label: 'Last 90 Days' }, { value: 'year', label: 'This Year' }], '');
-    if (campusSel) ui.setOptions(campusSel, [{ value: '', label: 'All Campuses' }].concat(ui.campusChoices().filter(function (c) { return c !== cfg.allCampuses; }).map(function (c) { return { value: c, label: c }; })), '');
-    if (prioritySel) ui.setOptions(prioritySel, [{ value: '', label: 'All Priorities' }, { value: 'normal', label: 'Normal' }, { value: 'urgent', label: 'Urgent' }], '');
-
-    function matches(a) {
-      if (state.category && a.category !== state.category) return false;
-      if (state.status && rules.effectiveStatus(a) !== state.status) return false;
-      if (state.priority && (a.priority || 'normal') !== state.priority) return false;
-      if (state.campus && a.campus !== state.campus && a.campus !== cfg.allCampuses) return false;
-      if (state.date) {
-        var p = a.publishedAt || '';
-        if (state.date === 'year') { if (p.slice(0, 4) !== ui.todayISO().slice(0, 4)) return false; }
-        else if (!p || p < isoDaysAgo(parseInt(state.date, 10))) return false;
-      }
-      if (state.q) {
-        var hay = [a.title, a.author, a.category, a.campus, CMS.sanitize.text(a.content)].join(' ').toLowerCase();
-        if (hay.indexOf(state.q.toLowerCase()) === -1) return false;
-      }
-      return true;
-    }
+    if (prioritySel) ui.setOptions(prioritySel, [{ value: '', label: 'All Priorities' }, { value: 'low', label: 'Low' }, { value: 'normal', label: 'Normal' }, { value: 'high', label: 'High' }, { value: 'urgent', label: 'Urgent' }], '');
+    var currentRows = [];
 
     function buildRow(a) {
       var status = rules.effectiveStatus(a);
       var tr = el('tr');
-      var titleCell = el('td', { class: 'cms-cell-title' }, [a.title]);
-      if (cfg.features.priority && a.priority === 'urgent') titleCell.appendChild(el('span', { class: 'cms-status cms-status-red announcement-urgent', text: 'Urgent' }));
-      if (cfg.features.campus && a.campus) titleCell.appendChild(el('span', { class: 'cms-cell-sub', text: a.campus }));
+      var titleDetails = [el('span', { class: 'cms-title-with-thumb-text', text: a.title })];
+      if (cfg.features.priority && a.priority === 'urgent') titleDetails.push(el('span', { class: 'cms-status cms-status-red announcement-urgent', text: 'Urgent' }));
+      if (cfg.features.campus && a.campus) titleDetails.push(el('span', { class: 'cms-cell-sub', text: a.campus }));
+      var titleCell = el('td', { class: 'cms-cell-title' }, [
+        el('div', { class: 'cms-title-with-thumb' }, [titleThumbnail(a.banner, ''), el('div', {}, titleDetails)])
+      ]);
       tr.appendChild(titleCell);
       tr.appendChild(el('td', { text: a.category }));
       tr.appendChild(el('td', { text: a.author }));
       tr.appendChild(el('td', { text: ui.formatDate(a.publishedAt) }));
       tr.appendChild(el('td', { text: a.expiresAt ? ui.formatDate(a.expiresAt) : '\u2014' }));
       tr.appendChild(el('td', {}, [ui.badge(status, rules.statusLabel(status))]));
-      var view = el('a', { class: 'cms-action', href: 'announcement-details.html?id=' + encodeURIComponent(a.id), 'aria-label': 'View ' + a.title, text: 'View' });
+      var view = el('button', { type: 'button', class: 'cms-action', 'aria-label': 'View ' + a.title, text: 'View' });
       var edit = el('a', { class: 'cms-action', href: 'add-announcement.html?id=' + encodeURIComponent(a.id), 'aria-label': 'Edit ' + a.title, text: 'Edit' });
       var del = el('button', { type: 'button', class: 'cms-action cms-action-danger', 'aria-label': 'Delete ' + a.title, text: 'Delete' });
+      view.addEventListener('click', function () { showAnnouncement(a); });
       del.addEventListener('click', function () { removeAnnouncement(a); });
       tr.appendChild(el('td', {}, [el('div', { class: 'cms-actions' }, [view, edit, del])]));
       return tr;
     }
 
-    function render() {
-      var all = db.list();
-      var rows = all.filter(matches);
+    function render(rows) {
+      if (rows) currentRows = rows;
+      rows = currentRows;
       var size = cfg.pageSize.announcements;
       var pages = Math.max(1, Math.ceil(rows.length / size));
       state.page = Math.min(state.page, pages);
       ui.clear(body); ui.clear(footer);
       if (!rows.length) {
         tableWrap.hidden = true; emptyBox.hidden = false;
-        if (!all.length) ui.renderEmpty(emptyBox, { title: 'No announcements yet', text: 'Items you add will appear here.', actionLabel: '+ Add New Announcement', actionHref: 'add-announcement.html' });
+        var filtered = state.q || state.category || state.status || state.date || state.campus || state.priority;
+        if (!filtered) ui.renderEmpty(emptyBox, { title: 'No announcements yet', text: 'Items you add will appear here.', actionLabel: '+ Add New Announcement', actionHref: 'add-announcement.html' });
         else ui.renderEmpty(emptyBox, { title: 'No matching announcements found', text: 'Try a different search or filter.' });
         return;
       }
@@ -95,25 +90,59 @@
       ui.renderFooter(footer, { page: state.page, pageSize: size, total: rows.length, onPage: function (p) { state.page = p; render(); } });
     }
 
-    function removeAnnouncement(a) {
-      ui.confirmDelete().then(function (yes) {
-        if (!yes) return;
-        if (db.remove(a.id)) { ui.toast(ui.MSG.deleted, 'deleted'); render(); }
-        else ui.toast('The announcement could not be deleted.', 'error');
+    function load() {
+      var requestId = ++loadRequest;
+      CMS.api.query('/announcements', {
+        q: state.q, category: state.category, status: state.status, date: state.date,
+        campus: state.campus, priority: state.priority
+      }).then(function (rows) {
+        if (requestId === loadRequest) render(rows);
+      }).catch(function (error) {
+        if (requestId !== loadRequest) return;
+        tableWrap.hidden = true; emptyBox.hidden = false; ui.clear(footer);
+        ui.renderEmpty(emptyBox, { title: 'Could not load announcements', text: error.message });
       });
+    }
+
+    function showAnnouncement(a) {
+      var status = rules.effectiveStatus(a);
+      var rows = [['Title', a.title], ['Category', a.category], ['Author', a.author]];
+      if (cfg.features.campus) rows.push(['Campus', a.campus]);
+      if (cfg.features.priority) rows.push(['Priority', priorityLabel(a.priority)]);
+      rows.push(['Date posted', ui.formatDate(a.publishedAt)], ['Expiration', a.expiresAt ? ui.formatDate(a.expiresAt) : 'No expiration'],
+                ['Status', rules.statusLabel(status)], ['Attachment', fileLink(a.attachment)]);
+      ui.showDetails({ title: 'Announcement', rows: rows, contentHtml: a.content });
+    }
+
+    function removeAnnouncement(a) {
+      ui.confirmDialog({ title: 'Delete announcement', message: 'Delete \u201C' + a.title + '\u201D? This cannot be undone.', confirmLabel: 'Delete' })
+        .then(function (yes) {
+          if (!yes) return;
+          CMS.api.remove('/announcements/' + encodeURIComponent(a.id)).then(function () {
+            ui.toast('Announcement deleted.', 'success'); load();
+          }).catch(function (error) { ui.toast(error.message, 'error'); });
+        });
     }
 
     [[catSel, 'category'], [statusSel, 'status'], [dateSel, 'date'], [campusSel, 'campus'], [prioritySel, 'priority']].forEach(function (pair) {
       if (!pair[0]) return;
-      pair[0].addEventListener('change', function () { state[pair[1]] = pair[0].value; state.page = 1; render(); });
+      pair[0].addEventListener('change', function () { state[pair[1]] = pair[0].value; state.page = 1; load(); });
     });
-    searchInput.addEventListener('input', ui.debounce(function () { state.q = searchInput.value.trim(); state.page = 1; render(); }, 180));
-    render();
+    searchInput.addEventListener('input', ui.debounce(function () { state.q = searchInput.value.trim(); state.page = 1; load(); }, 180));
+    CMS.api.get('/options').then(function (options) {
+      ui.setOptions(catSel, [{ value: '', label: 'All Categories' }].concat(options.announcementCategories.map(function (c) { return { value: c.id, label: c.name }; })), '');
+      if (campusSel) ui.setOptions(campusSel, [{ value: '', label: 'All Campuses' }].concat(options.campuses.map(function (c) { return { value: c.id, label: c.name }; })), '');
+      load();
+    }).catch(function (error) {
+      ui.renderEmpty(emptyBox, { title: 'Could not load filters', text: error.message });
+      emptyBox.hidden = false;
+    });
   }
 
   /* ======================= Add / Edit Announcement (form) ======================= */
-  function initForm() {
+  async function initForm() {
     var form = document.getElementById('announcementForm');
+    var saveButtons = [document.getElementById('announcementSaveDraft'), document.getElementById('announcementPublish')];
     var f = {
       title: document.getElementById('announcementTitle'), category: document.getElementById('announcementCategory'),
       status: document.getElementById('announcementStatus'), campus: document.getElementById('announcementCampus'),
@@ -127,24 +156,28 @@
     var targetNote = document.getElementById('announcementTarget');
     var attachment = null;
 
-    var editing = null, editId = ui.getParam('id');
+    var editing = null, editId = ui.getParam('id'), options, saving = false;
+    try {
+      options = await CMS.api.get('/options');
+      if (editId) editing = await CMS.api.get('/announcements/' + encodeURIComponent(editId));
+    } catch (error) { ui.flash(error.message, 'error'); window.location.href = 'all-announcements.html'; return; }
     if (editId) {
-      editing = db.get(editId);
-      if (!editing) { ui.flash('That announcement was not found.', 'error'); window.location.href = 'all-announcements.html'; return; }
       document.getElementById('announcementPageTitle').textContent = 'Edit Announcement';
       document.getElementById('announcementPageSub').textContent = 'Update this announcement.';
       document.getElementById('announcementCrumb').textContent = 'Edit Announcement';
       document.title = 'Edit Announcement | PSU CMS';
     }
 
-    ui.setOptions(f.category, categoryList(editing && editing.category), editing ? editing.category : cfg.announcementCategories[0]);
+    ui.setOptions(f.category, options.announcementCategories.map(function (c) { return { value: c.id, label: c.name }; }), editing ? editing.categoryId : (options.announcementCategories[0] && options.announcementCategories[0].id));
     ui.setOptions(f.status, cfg.announcementStatuses, editing ? editing.status : 'draft');
-    if (f.priority) ui.setOptions(f.priority, [{ value: 'normal', label: 'Normal' }, { value: 'urgent', label: 'Urgent' }], editing ? (editing.priority || 'normal') : 'normal');
+    if (f.priority) ui.setOptions(f.priority, [{ value: 'low', label: 'Low' }, { value: 'normal', label: 'Normal' }, { value: 'high', label: 'High' }, { value: 'urgent', label: 'Urgent' }], editing ? (editing.priority || 'normal') : 'normal');
     if (f.campus) {
-      var choices = ui.campusChoices();
-      var opts = [{ value: '', label: 'Select campus' }].concat(choices.map(function (c) { return { value: c, label: c }; }));
-      if (editing && editing.campus && choices.indexOf(editing.campus) === -1) opts.push({ value: editing.campus, label: editing.campus });
-      ui.setOptions(f.campus, opts, editing ? editing.campus : (choices.length === 1 ? choices[0] : ''));
+      var campusOptions = options.campuses.filter(function (c) {
+        return c.status === 'active' || (editing && String(c.id) === String(editing.campusId));
+      });
+      var opts = [{ value: '', label: 'Select campus' }].concat(campusOptions.map(function (c) { return { value: c.id, label: c.name }; }));
+      opts.push({ value: 'all', label: cfg.allCampuses });
+      ui.setOptions(f.campus, opts, editing ? (editing.campusId || 'all') : 'all');
     }
     if (editing) {
       f.title.value = editing.title; f.published.value = editing.publishedAt || ''; f.expires.value = editing.expiresAt || '';
@@ -156,9 +189,9 @@
       if (!targetNote) return;
       var c = f.campus.value;
       var text = !c ? 'Select a campus to see who will receive this announcement.'
-        : c === cfg.allCampuses ? 'Visible to: all campuses (university-wide).'
-        : 'Visible to: ' + c + ' campus only.';
-      var icon = ui.icon(c === cfg.allCampuses ? 'globe2' : 'geo-alt');
+        : c === 'all' ? 'Visible to: all campuses (university-wide).'
+        : 'Visible to: ' + f.campus.options[f.campus.selectedIndex].text + ' campus only.';
+      var icon = ui.icon(c === 'all' ? 'globe2' : 'geo-alt');
       targetNote.replaceChildren(icon, document.createTextNode(' ' + text));
     }
     if (f.campus) { f.campus.addEventListener('change', updateTarget); updateTarget(); }
@@ -171,23 +204,20 @@
       remove.addEventListener('click', function () { attachment = null; renderAttachment(); });
       fileList.appendChild(el('span', { class: 'cms-file-chip' }, [ui.icon('paperclip'), el('span', { text: attachment.name + (attachment.size ? ' (' + ui.formatSize(attachment.size) + ')' : '') }), remove]));
     }
-    function attach(meta) { attachment = meta; renderAttachment(); ui.toast(ui.MSG.uploaded, 'success'); }
     function takeFile(file) {
       if (!file) return;
       var ext = (file.name.split('.').pop() || '').toLowerCase();
       if (ALLOWED_EXT.indexOf(ext) === -1) { ui.toast('That file type is not allowed. Use PDF, Office documents, TXT, PNG or JPG.', 'error'); return; }
-      if (file.size > cfg.documentMaxFileBytes) { ui.toast('That file is larger than ' + ui.formatSize(cfg.documentMaxFileBytes) + '.', 'error'); return; }
+      if (file.size > cfg.documentMaxFileBytes) { ui.toast('Attachments cannot be larger than ' + ui.formatSize(cfg.documentMaxFileBytes) + '.', 'error'); return; }
       var meta = { name: file.name, size: file.size, type: file.type || ext };
-      if (file.size > INLINE_FILE_LIMIT) { attach(meta); return; }
+      if (file.size > INLINE_FILE_LIMIT) { attachment = meta; renderAttachment(); return; }
       var reader = new FileReader();
-      reader.onload = function () { meta.data = reader.result; attach(meta); };
-      reader.onerror = function () { attach(meta); };
+      reader.onload = function () { meta.data = reader.result; attachment = meta; renderAttachment(); };
+      reader.onerror = function () { attachment = meta; renderAttachment(); };
       reader.readAsDataURL(file);
     }
-    document.getElementById('announcementBrowse').addEventListener('click', function () {
-      ui.chooseFile({ hint: 'PDF, Office documents, TXT, PNG or JPG up to ' + ui.formatSize(cfg.documentMaxFileBytes) + '.',
-                      accept: '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.png,.jpg,.jpeg' }).then(takeFile);
-    });
+    document.getElementById('announcementBrowse').addEventListener('click', function () { fileInput.click(); });
+    fileInput.addEventListener('change', function () { takeFile(fileInput.files[0]); fileInput.value = ''; });
     ['dragenter', 'dragover'].forEach(function (ev) { dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.add('is-over'); }); });
     ['dragleave', 'drop'].forEach(function (ev) { dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.remove('is-over'); }); });
     dropzone.addEventListener('drop', function (e) { takeFile(e.dataTransfer.files[0]); });
@@ -220,29 +250,32 @@
       return !first;
     }
 
-    /* Publish -> Published (after a confirmation). Save as Draft -> the chosen status, unless it says Published. */
-    function save(mode) {
+    async function save(mode) {
+      if (saving) return;
       var status = mode === 'publish' ? 'published' : (f.status.value === 'published' ? 'draft' : f.status.value);
       if (!validate(status)) return;
-      if (status === 'published') ui.confirmPublish().then(function (yes) { if (yes) persist(status); });
-      else persist(status);
-    }
-    function persist(status) {
+      saving = true;
+      saveButtons.forEach(function (button) { button.disabled = true; });
       var record = {
-        title: f.title.value.trim(), category: f.category.value, author: editing ? editing.author : cfg.currentUser.name,
-        campus: f.campus ? f.campus.value : (editing ? editing.campus : cfg.allCampuses),
+        title: f.title.value.trim(), categoryId: Number(f.category.value),
+        campusId: f.campus && f.campus.value !== 'all' ? Number(f.campus.value) : null,
         priority: f.priority ? f.priority.value : (editing ? editing.priority : 'normal'),
         publishedAt: f.published.value || (status === 'published' ? ui.todayISO() : ''), expiresAt: f.expires.value || '',
         content: editor.getHtml(), attachment: attachment, status: status
       };
-      if (editing) record.id = editing.id;
-      var res = db.save(record);
-      if (!res.ok) { ui.toast('Could not save. Browser storage may be full.', 'error'); return; }
-      ui.flash(status === 'published' ? ui.MSG.published : status === 'draft' ? ui.MSG.draft : ui.MSG.saved, 'success');
-      window.location.href = 'all-announcements.html';
+      try {
+        if (editing) await CMS.api.put('/announcements/' + encodeURIComponent(editing.id), record);
+        else await CMS.api.post('/announcements', record);
+        ui.flash(status === 'published' ? 'Announcement published.' : editing ? 'Announcement updated.' : 'Announcement saved.', 'success');
+        window.location.href = 'all-announcements.html';
+      } catch (error) { ui.toast(error.message, 'error'); }
+      finally {
+        saving = false;
+        saveButtons.forEach(function (button) { button.disabled = false; });
+      }
     }
-    document.getElementById('announcementSaveDraft').addEventListener('click', function () { save('draft'); });
-    document.getElementById('announcementPublish').addEventListener('click', function () { save('publish'); });
+    saveButtons[0].addEventListener('click', function () { save('draft'); });
+    saveButtons[1].addEventListener('click', function () { save('publish'); });
     form.addEventListener('submit', function (e) { e.preventDefault(); });
   }
 

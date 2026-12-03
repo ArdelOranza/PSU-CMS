@@ -1,80 +1,72 @@
-/* ==========================================================================
-   roles.js — User Roles page (user-roles.html: role cards) and Edit Role page
-   (role-form.html?id=: name, description and a permission matrix).
-   Roles live in CMS.db.roles; users point to them by roleId, so a rename shows
-   up everywhere (All Users, Add New User) automatically.
-   The design has no Add / Delete role buttons, so none are provided.
-   IMPORTANT: the permission checkboxes are saved as data only. Nothing in this
-   front-end enforces them. PHP: check permissions on the server for every action.
-   ========================================================================== */
 (function () {
-  var ui = CMS.ui, el = ui.el, S = CMS.structure, db = CMS.db.roles;
+  var ui = CMS.ui, el = ui.el, api = CMS.api;
 
-  /* ======================= User Roles (cards) ======================= */
-  function initList() {
+  function init() {
     var grid = document.getElementById('roleGrid');
-    var roles = S.roles();   // same order as the sample data (matches the design)
-    if (!roles.length) {
-      var box = el('div', { class: 'cms-card role-empty' });
-      ui.renderEmpty(box, { title: 'No roles available', text: 'Run CMS.dev.resetAll() in the console to restore the sample roles.' });
-      grid.appendChild(box);
-      return;
+    function render() {
+      return api.get('/user-roles').then(function (roles) {
+      ui.clear(grid);
+      if (!roles.length) {
+        ui.renderEmpty(grid, {
+          title: 'No user roles yet',
+          text: 'Role names appear here after users have been assigned a role.'
+        });
+        return;
+      }
+
+      roles.forEach(function (role) {
+        var userCount = Number(role.userCount);
+        var rename = el('button', { type: 'button', class: 'cms-btn cms-btn-soft role-edit', text: 'Rename Role' });
+        if (role.canRename) rename.addEventListener('click', function () { renameRole(role); });
+        grid.appendChild(el('article', { class: 'cms-card role-card' }, [
+          el('h2', { class: 'role-name', text: role.name }),
+          el('p', { class: 'role-desc', text: userCount + (userCount === 1 ? ' user' : ' users') }),
+          role.canRename ? rename : null
+        ].filter(Boolean)));
+      });
+    }).catch(function (error) {
+      ui.renderEmpty(grid, { title: 'Unable to load roles', text: error.message });
+      ui.toast(error.message, 'error');
+    });
     }
-    roles.forEach(function (r) {
-      grid.appendChild(el('article', { class: 'cms-card role-card' }, [
-        el('h2', { class: 'role-name', text: r.name }),
-        el('p', { class: 'role-tagline', text: r.tagline }),
-        el('p', { class: 'role-desc', text: r.description }),
-        el('a', { class: 'cms-btn cms-btn-soft role-edit', href: 'role-form.html?id=' + encodeURIComponent(r.id), 'aria-label': 'Edit role ' + r.name, text: 'Edit Role' })
-      ]));
-    });
-  }
 
-  /* ======================= Edit Role ======================= */
-  function initForm() {
-    var role = db.get(ui.getParam('id'));
-    if (!role) { S.flash('That role was not found.', 'error'); window.location.href = 'user-roles.html'; return; }
-    var form = document.getElementById('roleForm');
-    var nameInput = document.getElementById('roleName'), descInput = document.getElementById('roleDescription');
-    var v = S.validator(form);
-
-    document.title = 'Edit Role | PSU CMS';
-    document.getElementById('roleFormTitle').textContent = 'Edit Role \u2013 ' + role.name;
-    nameInput.value = role.name; descInput.value = role.tagline || '';
-
-    /* one row per module, one checkbox per action */
-    var granted = S.permissionsOf(role), body = document.getElementById('rolePermissionBody');
-    CMS.config.permissionModules.forEach(function (m) {
-      var tr = el('tr', {}, [el('td', { text: m.label })]);
-      CMS.config.permissionActions.forEach(function (a) {
-        var box = el('input', { type: 'checkbox', class: 'role-check', 'data-module': m.key, 'data-action': a, 'aria-label': a + ' ' + m.label });
-        box.checked = (granted[m.key] || []).indexOf(a) !== -1;
-        tr.appendChild(el('td', {}, [box]));
+    function renameRole(role) {
+      var name = el('input', { class: 'cms-input', type: 'text', maxlength: '50' });
+      name.value = role.name;
+      var save = el('button', { type: 'button', class: 'cms-btn cms-btn-primary', text: 'Save Changes' });
+      var modalEl = ui.modalShell('Rename Role', [
+        el('div', { class: 'cms-field' }, [
+          el('label', { class: 'cms-label', text: 'Role Name' }),
+          name,
+          el('p', { class: 'cms-field-hint', text: 'This updates the role label for all ' + role.userCount + ' assigned users.' })
+        ])
+      ], [
+        el('button', { type: 'button', class: 'cms-btn cms-btn-outline', 'data-bs-dismiss': 'modal', text: 'Cancel' }),
+        save
+      ]);
+      var modal = ui.openModal(modalEl);
+      save.addEventListener('click', function () {
+        var next = name.value.trim();
+        if (!next) {
+          ui.toast('Enter a role name.', 'error');
+          name.focus();
+          return;
+        }
+        save.disabled = true;
+        api.put('/user-roles', { currentName: role.name, name: next }).then(function () {
+          modal.hide();
+          ui.toast('Role renamed.', 'success');
+          return render();
+        }).catch(function (error) { ui.toast(error.message, 'error'); })
+          .finally(function () { save.disabled = false; });
       });
-      body.appendChild(tr);
-    });
+      modalEl.addEventListener('shown.bs.modal', function () { name.focus(); name.select(); });
+    }
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault(); v.reset();
-      var name = nameInput.value.trim();
-      if (!name) v.fail(nameInput, 'Enter the role name.');
-      else if (db.list().some(function (o) { return o.id !== role.id && S.same(o.name, name); })) v.fail(nameInput, 'A role with this name already exists.');
-      if (!v.ok()) { S.toast('Please fix the highlighted fields.', 'error'); return; }
-
-      var permissions = {};
-      CMS.config.permissionModules.forEach(function (m) { permissions[m.key] = []; });
-      [].forEach.call(form.querySelectorAll('.role-check:checked'), function (box) {
-        permissions[box.getAttribute('data-module')].push(box.getAttribute('data-action'));
-      });
-      var res = db.save({ id: role.id, name: name, tagline: descInput.value.trim(), permissions: permissions });
-      if (!res.ok) { S.saveFailed(); return; }
-      S.flash('Changes saved successfully.', 'success');
-      window.location.href = 'user-roles.html';
-    });
+    render();
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    if (document.getElementById('roleForm')) initForm();
-    else if (document.getElementById('roleGrid')) initList();
+    if (document.getElementById('roleGrid')) init();
   });
 })();

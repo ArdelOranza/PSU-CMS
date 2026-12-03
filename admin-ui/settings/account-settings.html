@@ -44,8 +44,12 @@
       </div>
     </div>
     <a class="cms-nav-link" href="#" data-nav="university" data-pending="University Structure"><i class="bi bi-bank" aria-hidden="true"></i><span class="cms-nav-text">University Structure</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
-    <a class="cms-nav-link" href="#" data-nav="faculty" data-pending="Faculty &amp; Staff Directory"><i class="bi bi-people" aria-hidden="true"></i><span class="cms-nav-text">Faculty &amp; Staff Directory</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
-    <p class="cms-nav-label">Resources</p>
+    <div class="cms-nav-group" data-group="faculty">
+      <button type="button" class="cms-nav-link cms-nav-toggle" aria-expanded="false" aria-controls="subnav-university"><i class="bi bi-people" aria-hidden="true"></i><span class="cms-nav-text">Faculty &amp; Staff Directory</span><span class="cms-nav-caret" aria-hidden="true"></span></button>
+      <div class="cms-subnav" id="subnav-faculty">
+          <a class="cms-nav-link" href="../faculty/index.html" data-nav="personnel"><span class="cms-nav-text">All Personnel</span></a>
+      </div>
+    </div>
     <a class="cms-nav-link" href="#" data-nav="documents" data-pending="Document Library"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span class="cms-nav-text">Document Library</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
     <a class="cms-nav-link" href="#" data-nav="media" data-pending="Media Library"><i class="bi bi-image" aria-hidden="true"></i><span class="cms-nav-text">Media Library</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
     <p class="cms-nav-label">Communication</p>
@@ -113,23 +117,10 @@
       <!-- PHP: method="post" action="account-settings.php" + hidden CSRF input here -->
       <form id="accountForm" novalidate>
         <div class="cms-card cms-form-card">
-          <div class="cms-field">
-            <span class="cms-label">Administrator Profile Picture</span>
-            <div class="cms-upload">
-              <div class="cms-upload-preview account-photo" id="accountPhoto">Profile Picture</div>
-              <input type="file" id="accountPhotoInput" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
-              <button type="button" class="cms-btn cms-btn-soft" id="accountPhotoBtn">Upload Image</button>
-            </div>
-          </div>
           <div class="cms-form-row">
             <div class="cms-field">
               <label class="cms-label" for="accountName">Full Name</label>
               <input class="cms-input" id="accountName" type="text" maxlength="120" autocomplete="name">
-              <p class="cms-field-error" role="alert"></p>
-            </div>
-            <div class="cms-field">
-              <label class="cms-label" for="accountUsername">Username</label>
-              <input class="cms-input" id="accountUsername" type="text" maxlength="30" autocomplete="username">
               <p class="cms-field-error" role="alert"></p>
             </div>
           </div>
@@ -137,18 +128,6 @@
             <div class="cms-field">
               <label class="cms-label" for="accountEmail">Email Address</label>
               <input class="cms-input" id="accountEmail" type="email" maxlength="190" autocomplete="email">
-              <p class="cms-field-error" role="alert"></p>
-            </div>
-            <div class="cms-field">
-              <label class="cms-label" for="accountNewPassword">New Password</label>
-              <input class="cms-input" id="accountNewPassword" type="password" placeholder="Enter new password" autocomplete="new-password" data-password-toggle>
-              <p class="cms-field-error" role="alert"></p>
-            </div>
-          </div>
-          <div class="cms-form-row">
-            <div class="cms-field">
-              <label class="cms-label" for="accountConfirmPassword">Confirm Password</label>
-              <input class="cms-input" id="accountConfirmPassword" type="password" placeholder="Enter confirm password" autocomplete="new-password" data-password-toggle>
               <p class="cms-field-error" role="alert"></p>
             </div>
           </div>
@@ -169,6 +148,7 @@
   <script src="../js/storage.js"></script>
   <script src="../js/message-store.js"></script>
   <script src="../js/settings-store.js"></script>
+  <script src="../js/api-client.js"></script>
   <script src="../js/ui.js"></script>
   <script src="../js/layout.js"></script>
   <script src="../js/account.js"></script>

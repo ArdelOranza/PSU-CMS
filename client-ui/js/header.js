@@ -1,6 +1,41 @@
-/* Behaviour for the shared header: active link, dropdowns, mobile menu, search. */
+/* Behaviour for the shared header: active link, dropdowns, mobile menu, search overlay. */
 (function () {
   'use strict';
+
+  var DEFAULT_SUGGESTIONS = [
+    'enrollment schedule',
+    'enrollment form',
+    'enrollment requirements',
+    'student handbook',
+    'academic calendar',
+    'college of computing'
+  ];
+
+  function createSearchSvg() {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var circle = document.createElementNS(ns, 'circle');
+    circle.setAttribute('cx', '11');
+    circle.setAttribute('cy', '11');
+    circle.setAttribute('r', '6.5');
+    circle.setAttribute('fill', 'none');
+    circle.setAttribute('stroke', 'currentColor');
+    circle.setAttribute('stroke-width', '2');
+    var path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', 'M16 16l4.5 4.5');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(circle);
+    svg.appendChild(path);
+    return svg;
+  }
 
   function init() {
     var header = document.getElementById('site-header');
@@ -12,6 +47,15 @@
     var dropdownItems = Array.prototype.slice.call(header.querySelectorAll('.has-dropdown'));
     var searchBtn = header.querySelector('.site-nav__search-btn');
     var searchPanel = header.querySelector('#site-search');
+    var searchForm = searchPanel ? searchPanel.querySelector('.site-search__form') : null;
+    var searchInput = searchPanel ? searchPanel.querySelector('#site-search-input') : null;
+    var suggestionsList = searchPanel ? searchPanel.querySelector('#site-search-suggestions') : null;
+    var backdrop = searchPanel ? searchPanel.querySelector('[data-search-close]') : null;
+    var searchAction = searchForm ? (searchForm.getAttribute('action') || 'client-ui/search/search.html') : 'client-ui/search/search.html';
+    var apiBase = (window.CMS && CMS.config && CMS.config.apiBase)
+      ? CMS.config.apiBase
+      : ((window.location.protocol === 'http:' || window.location.protocol === 'https:' ? window.location.protocol : 'http:') + '//' + (window.location.hostname || '127.0.0.1') + ':8001/api');
+    var timer = null;
 
     // Active page: <body data-nav="contact">
     var current = document.body.getAttribute('data-nav');
@@ -45,23 +89,89 @@
       if (!open) closeDropdowns();
     });
 
+    function renderSuggestions(items) {
+      if (!suggestionsList) return;
+      while (suggestionsList.firstChild) suggestionsList.removeChild(suggestionsList.firstChild);
+      items.slice(0, 5).forEach(function (label) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.className = 'site-search__suggestion';
+        a.href = searchAction + '?q=' + encodeURIComponent(label);
+        a.appendChild(createSearchSvg());
+        var span = document.createElement('span');
+        span.textContent = label;
+        a.appendChild(span);
+        li.appendChild(a);
+        suggestionsList.appendChild(li);
+      });
+    }
+
+    function updateSuggestions(raw) {
+      var q = String(raw || '').trim();
+      var lower = q.toLowerCase();
+      var localMatches = DEFAULT_SUGGESTIONS.filter(function (s) {
+        return !lower || s.toLowerCase().indexOf(lower) !== -1;
+      });
+      renderSuggestions(localMatches.length ? localMatches.slice(0, 3) : (q ? [q] : DEFAULT_SUGGESTIONS.slice(0, 3)));
+
+      if (q.length < 2) return;
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        fetch(apiBase + '/public/search?q=' + encodeURIComponent(q), { headers: { Accept: 'application/json' } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !searchInput || searchInput.value.trim() !== q) return;
+            var seen = {};
+            var live = [];
+            function add(val) {
+              var text = String(val || '').trim();
+              if (!text) return;
+              var key = text.toLowerCase();
+              if (!seen[key]) { seen[key] = true; live.push(text); }
+            }
+            (data.news || []).forEach(function (item) { add(item.title); });
+            (data.announcements || []).forEach(function (item) { add(item.title); });
+            (data.events || []).forEach(function (item) { add(item.title); });
+            (data.faculty || []).forEach(function (item) { add(item.name); });
+            (data.documents || []).forEach(function (item) { add(item.title || item.fileName); });
+            localMatches.forEach(add);
+            if (live.length) renderSuggestions(live.slice(0, 4));
+          })
+          .catch(function () {});
+      }, 180);
+    }
+
     function setSearch(open, focus) {
+      if (!searchPanel) return;
       searchPanel.hidden = !open;
       searchBtn.setAttribute('aria-expanded', String(open));
-      if (open && focus) searchPanel.querySelector('input').focus();
+      if (open) {
+        closeDropdowns();
+        updateSuggestions(searchInput ? searchInput.value : '');
+        if (focus && searchInput) searchInput.focus();
+      }
     }
+
     searchBtn.addEventListener('click', function () { setSearch(searchPanel.hidden, true); });
+    if (backdrop) backdrop.addEventListener('click', function () { setSearch(false); });
+    if (searchInput) {
+      searchInput.addEventListener('input', function () { updateSuggestions(searchInput.value); });
+    }
+
     // Let other pages (e.g. the 404 button) open the same search panel.
     document.addEventListener('psu:open-search', function () { setSearch(true, true); });
 
     document.addEventListener('click', function (e) {
-      if (!header.contains(e.target)) closeDropdowns();
+      if (!header.contains(e.target)) {
+        closeDropdowns();
+        if (searchPanel && !searchPanel.hidden) setSearch(false);
+      }
     });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       var openItem = dropdownItems.filter(function (li) { return li.classList.contains('is-open'); })[0];
       if (openItem) { closeDropdowns(); openItem.querySelector('button').focus(); }
-      else if (!searchPanel.hidden) { setSearch(false); searchBtn.focus(); }
+      else if (searchPanel && !searchPanel.hidden) { setSearch(false); searchBtn.focus(); }
       else if (list.classList.contains('is-open')) { list.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
     });
   }

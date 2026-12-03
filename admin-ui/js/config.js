@@ -8,6 +8,8 @@ window.CMS = window.CMS || {};
 CMS.config = {
   /* All localStorage keys start with this prefix (avoids clashing with teammates). */
   storagePrefix: 'psucms.',
+  apiBase: (window.location.protocol === 'http:' || window.location.protocol === 'https:'
+    ? window.location.protocol : 'http:') + '//' + (window.location.hostname || '127.0.0.1') + ':8001/api',
 
   /* ---- Optional features -------------------------------------------------
      Waiting on the UI team. Set a flag to false and the related fields,
@@ -17,32 +19,28 @@ CMS.config = {
     priority: true   // Normal / Urgent priority (announcements)
   },
 
-  /* ---- Campuses (the official list, same names as the public site footer) --- */
+  /* ---- Campuses (EDIT ME: confirm the real list with the team) ---------- */
   allCampuses: 'All Campuses',
-  campuses: ['Lingayen-Main', 'Alaminos', 'Asingan', 'Bayambang', 'Binmaley', 'Infanta', 'San Carlos', 'Sta. Maria', 'Urdaneta', 'School of Advanced Studies', 'Open University Systems'],
+  campuses: ['Lingayen', 'Urdaneta', 'Bayambang', 'Alaminos City', 'Asingan', 'Binmaley', 'Infanta', 'San Carlos City', 'Santa Maria'],
 
-  /* ---- Simulated user. No real login; this only drives the demo rules.
-     role 'super_admin' may target any campus. role 'campus_admin' may only
-     target their own campus (set campus to one of the names above). ------- */
-  currentUser: { name: 'Admin User', role: 'super_admin', campus: null },
+  currentUser: null,
 
   /* ---- Fixed dropdown lists (the designs show no screen to manage these) - */
-  newsCategories: ['University News', 'Research', 'Student Life', 'Awards'],
+  newsCategories: ['Campus News', 'Academics', 'Research', 'Sports', 'Events', 'Community'],
   announcementCategories: ['Academic', 'Advisory', 'Scholarship', 'Administrative'],
+  feedbackCategories: ['Website', 'Services', 'Facilities', 'Other'],
 
   /* ---- Status lists. `value` is what is stored, `label` is what is shown. */
   newsStatuses: [
     { value: 'draft', label: 'Draft' },
-    { value: 'pending', label: 'Pending Review' },
     { value: 'published', label: 'Published' },
     { value: 'archived', label: 'Archived' }
   ],
   announcementStatuses: [
     { value: 'draft', label: 'Draft' },
-    { value: 'pending', label: 'Pending Review' },
     { value: 'published', label: 'Published' },
     { value: 'archived', label: 'Archived' }
-    /* 'expired' is never stored: it is worked out from the expiration date. */
+    /* 'expired' is derived from the expiration date. */
   ],
   eventStates: [
     { value: 'draft', label: 'Draft' },
@@ -57,7 +55,7 @@ CMS.config = {
   imageMaxFileBytes: 5 * 1024 * 1024,   // reject files bigger than this
   imageMaxWidth: 1200,                  // pictures are scaled down before saving
   imageQuality: 0.82,                   // JPEG quality used when scaling
-  documentMaxFileBytes: 12 * 1024 * 1024, // same limit as the PHP upload code
+  documentMaxFileBytes: 300 * 1024, // matches the server attachment limit
 
   /* ---- Links (relative to a page inside admin-ui/<module>/) ------------- */
   publicSiteUrl: '../../index.php',

@@ -1,154 +1,212 @@
 (function () {
-  'use strict';
+  var apiBase = (window.CMS && CMS.config && CMS.config.apiBase) ? CMS.config.apiBase : 'http://127.0.0.1:8001/api';
+  var state = {
+    query: '',
+    activeType: 'all',
+    items: []
+  };
 
-  var results = [
-    {
-      category: 'News',
-      filter: 'news',
-      title: 'Enrollment schedule for the second semester',
-      excerpt: 'Short excerpt that shows where the word enrollment appears in the page content.',
-      meta: 'Oct 5, 2026  ·  All Campuses',
-    },
-    {
-      category: 'Documents',
-      filter: 'documents',
-      title: 'Online Enrollment Procedure',
-      excerpt: 'Step-by-step guide on enrollment for new and returning students.',
-      meta: 'PDF  ·  1.1 MB',
-    },
-    {
-      category: 'Events',
-      filter: 'events',
-      title: 'Enrollment Period for First Year Students',
-      excerpt: 'Lingayen-Main Campus',
-      meta: 'Nov 4, 2026',
-    },
-    {
-      category: 'Announcements',
-      filter: 'announcements',
-      title: 'Reminder on submission of enrollment requirements',
-      excerpt: 'Short excerpt that shows where the word enrollment appears in the notice.',
-      meta: 'Sep 25, 2026  ·  Urdaneta',
-    },
-    {
-      category: 'Academic Programs',
-      filter: 'programs',
-      title: 'BS Information Technology',
-      excerpt: 'Admission criteria and enrollment requirements for the program.',
-      meta: 'College of Computing',
-    },
+  var TYPES = [
+    { key: 'all', label: 'All' },
+    { key: 'news', label: 'News' },
+    { key: 'announcements', label: 'Announcements' },
+    { key: 'events', label: 'Events' },
+    { key: 'faculty', label: 'Faculty & Staff' },
+    { key: 'documents', label: 'Documents' }
   ];
 
-  var counts = {
-    all: 24,
-    news: 8,
-    announcements: 4,
-    events: 4,
-    documents: 4,
-    faculty: 4,
-  };
-  var params = new URLSearchParams(window.location.search);
-  var filterOptions = ['all', 'news', 'announcements', 'events', 'documents', 'faculty', 'programs'];
-  var requestedFilter = params.get('type');
-  var query = (params.get('q') || 'enrollment').trim();
-  var selectedFilter = filterOptions.indexOf(requestedFilter) === -1
-    ? 'all'
-    : requestedFilter;
-  var input = document.getElementById('search-page-input');
-  var summary = document.getElementById('search-results-summary');
-  var panel = document.getElementById('search-results-panel');
-  var resultsList = document.getElementById('search-results-list');
-  var noResults = document.getElementById('search-no-results');
-  var noResultsTitle = document.getElementById('search-no-results-title');
-  var pagination = document.getElementById('search-pagination');
-  var filterButtons = Array.prototype.slice.call(
-    document.querySelectorAll('[data-filter]'),
-  );
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (key) {
+        var val = attrs[key];
+        if (val === null || val === undefined || val === false) return;
+        if (key === 'text') node.textContent = String(val);
+        else node.setAttribute(key, String(val));
+      });
+    }
+    (children || []).forEach(function (child) {
+      if (child) node.appendChild(child);
+    });
+    return node;
+  }
 
-  function matchesQuery(result, terms) {
-    var searchable = [
-      result.category,
-      result.title,
-      result.excerpt,
-      result.meta,
-    ].join(' ').toLocaleLowerCase().split(/[^a-z0-9]+/);
-    return terms.every(function (term) {
-      return searchable.some(function (word) {
-        return word.indexOf(term) === 0;
+  function stripHtml(html) {
+    var div = document.createElement('div');
+    div.innerHTML = '';
+    return String(html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function excerpt(text, max) {
+    var clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (clean.length <= max) return clean;
+    return clean.slice(0, max).replace(/\s+\S*$/, '') + '\u2026';
+  }
+
+  function normalizeResults(data) {
+    var out = [];
+    (data.news || []).forEach(function (n) {
+      out.push({
+        type: 'news',
+        typeLabel: 'News',
+        title: n.title || 'Untitled News',
+        meta: [n.category, n.campus, n.publishedAt].filter(Boolean).join(' \u00B7 '),
+        desc: excerpt(n.shortDescription || stripHtml(n.content), 170),
+        href: '../news/news-details.php?id=' + encodeURIComponent(n.id),
+        action: 'Read article'
       });
     });
+    (data.announcements || []).forEach(function (a) {
+      out.push({
+        type: 'announcements',
+        typeLabel: 'Announcement',
+        title: a.title || 'Untitled Announcement',
+        meta: [a.category, a.campus, a.publishedAt].filter(Boolean).join(' \u00B7 '),
+        desc: excerpt(stripHtml(a.content), 170),
+        href: '../announcements/announcement-details.php?id=' + encodeURIComponent(a.id),
+        action: 'View announcement'
+      });
+    });
+    (data.events || []).forEach(function (e) {
+      out.push({
+        type: 'events',
+        typeLabel: 'Event',
+        title: e.title || 'Untitled Event',
+        meta: [e.categoryName, e.startDate, e.venue || e.campus].filter(Boolean).join(' \u00B7 '),
+        desc: excerpt(e.description, 170),
+        href: '../events/event-details.php?id=' + encodeURIComponent(e.id),
+        action: 'View event'
+      });
+    });
+    (data.faculty || []).forEach(function (f) {
+      out.push({
+        type: 'faculty',
+        typeLabel: 'Faculty & Staff',
+        title: f.name || 'Personnel Record',
+        meta: [f.position, f.college || f.department, f.campus].filter(Boolean).join(' \u00B7 '),
+        desc: excerpt(f.biography || f.email || '', 170),
+        href: '../faculty/profile.html?id=' + encodeURIComponent(f.id),
+        action: 'View profile'
+      });
+    });
+    (data.documents || []).forEach(function (d) {
+      out.push({
+        type: 'documents',
+        typeLabel: 'Document',
+        title: d.title || d.fileName || 'Official Document',
+        meta: [d.categoryName, d.accessLevel && d.accessLevel !== 'public' ? 'Staff only' : 'Public'].filter(Boolean).join(' \u00B7 '),
+        desc: excerpt(d.description || d.fileName || '', 170),
+        href: '../resources/documents.html?q=' + encodeURIComponent(d.title || d.fileName || ''),
+        action: 'Open library'
+      });
+    });
+    return out;
   }
 
-  function createResultCard(result) {
-    var article = document.createElement('article');
-    var category = document.createElement('span');
-    var title = document.createElement('h2');
-    var excerpt = document.createElement('p');
-    var meta = document.createElement('p');
-
-    article.className = 'search-result-card';
-    article.setAttribute('role', 'listitem');
-    category.className = 'search-result-category';
-    category.textContent = result.category;
-    title.textContent = result.title;
-    excerpt.textContent = result.excerpt;
-    meta.className = 'search-result-meta';
-    meta.textContent = result.meta;
-    article.append(category, title, excerpt, meta);
-    return article;
-  }
-
-  function render() {
-    var terms = query.toLocaleLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-    var matched = results.filter(function (result) {
-      return (selectedFilter === 'all' || result.filter === selectedFilter) &&
-        matchesQuery(result, terms);
-    });
-    var count = query.toLocaleLowerCase() === 'enrollment' && counts[selectedFilter]
-      ? counts[selectedFilter]
-      : matched.length;
-    var hasResults = matched.length > 0;
-
-    input.value = query;
-    summary.textContent = count + ' ' + (count === 1 ? 'result' : 'results') +
-      ' for “' + query + '”';
-    summary.hidden = !hasResults;
-    panel.hidden = !hasResults;
-    pagination.hidden = !hasResults;
-    noResults.hidden = hasResults;
-    noResultsTitle.textContent = 'No results found for “' + query + '”';
-
-    filterButtons.forEach(function (button) {
-      var selected = button.getAttribute('data-filter') === selectedFilter;
-      button.classList.toggle('is-selected', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    });
-
-    resultsList.replaceChildren();
-    matched.forEach(function (result) {
-      resultsList.appendChild(createResultCard(result));
+  function renderChips() {
+    var box = document.getElementById('search-chips');
+    while (box.firstChild) box.removeChild(box.firstChild);
+    TYPES.forEach(function (t) {
+      var count = t.key === 'all'
+        ? state.items.length
+        : state.items.filter(function (it) { return it.type === t.key; }).length;
+      var active = state.activeType === t.key;
+      var btn = el('button', {
+        type: 'button',
+        class: 'search-chip' + (active ? ' is-active' : ''),
+        'aria-pressed': active ? 'true' : 'false',
+        text: t.label + ' (' + count + ')'
+      });
+      btn.addEventListener('click', function () {
+        state.activeType = t.key;
+        renderChips();
+        renderResults();
+      });
+      box.appendChild(btn);
     });
   }
 
-  filterButtons.forEach(function (button) {
-    button.addEventListener('click', function () {
-      selectedFilter = button.getAttribute('data-filter');
-      render();
-    });
-  });
+  function renderResults() {
+    var box = document.getElementById('search-results');
+    var empty = document.getElementById('search-empty');
+    var summary = document.getElementById('search-summary');
+    while (box.firstChild) box.removeChild(box.firstChild);
 
-  document.getElementById('search-page-form').addEventListener('submit', function (event) {
-    event.preventDefault();
-    var nextQuery = input.value.trim();
-    var url = new URL(window.location.href);
-    if (nextQuery) {
-      url.searchParams.set('q', nextQuery);
-    } else {
-      url.searchParams.delete('q');
+    var visible = state.activeType === 'all'
+      ? state.items
+      : state.items.filter(function (it) { return it.type === state.activeType; });
+
+    summary.textContent = state.query
+      ? (visible.length + (visible.length === 1 ? ' result' : ' results') + ' for "' + state.query + '"')
+      : ('Showing ' + visible.length + ' recent entries across the university site.');
+
+    if (!visible.length) {
+      empty.hidden = false;
+      document.getElementById('search-empty-title').textContent = state.query ? 'No results for "' + state.query + '"' : 'No content available yet';
+      document.getElementById('search-empty-text').textContent = 'Try another keyword or switch to a different section tab above.';
+      return;
     }
-    url.searchParams.delete('type');
-    window.location.assign(url.toString());
-  });
 
-  render();
+    empty.hidden = true;
+    visible.forEach(function (item) {
+      box.appendChild(el('a', { class: 'search-card', href: item.href }, [
+        el('div', { class: 'search-card__body' }, [
+          el('div', { class: 'search-card__top' }, [
+            el('span', { class: 'search-card__badge', text: item.typeLabel }),
+            item.meta ? el('span', { class: 'search-card__meta', text: item.meta }) : null
+          ]),
+          el('h2', { class: 'search-card__title', text: item.title }),
+          item.desc ? el('p', { class: 'search-card__desc', text: item.desc }) : null
+        ]),
+        el('span', { class: 'search-card__arrow', text: item.action })
+      ]));
+    });
+  }
+
+  function runSearch(q) {
+    state.query = String(q || '').trim();
+    var url = new URL(window.location.href);
+    if (state.query) url.searchParams.set('q', state.query);
+    else url.searchParams.delete('q');
+    try { window.history.replaceState(null, '', url.pathname + url.search); } catch (e) {}
+
+    fetch(apiBase + '/public/search?q=' + encodeURIComponent(state.query), { headers: { Accept: 'application/json' } })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        state.items = normalizeResults(data || {});
+        renderChips();
+        renderResults();
+      })
+      .catch(function () {
+        state.items = [];
+        renderChips();
+        var empty = document.getElementById('search-empty');
+        empty.hidden = false;
+        document.getElementById('search-empty-title').textContent = 'Unable to load search results';
+        document.getElementById('search-empty-text').textContent = 'Make sure the Laravel API server is running on port 8001 and try again.';
+      });
+  }
+
+  function init() {
+    var form = document.getElementById('search-page-form');
+    var input = document.getElementById('search-page-input');
+    if (!form || !input) return;
+
+    var params = new URLSearchParams(window.location.search);
+    var initial = params.get('q') || '';
+    input.value = initial;
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      state.activeType = 'all';
+      runSearch(input.value);
+    });
+
+    runSearch(initial);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
 })();

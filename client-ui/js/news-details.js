@@ -23,7 +23,7 @@
     tags.appendChild(el('span', { class: 'pill pill-campus', text: ui.campusLabel(n.campus) }));
     title.textContent = n.title;
     meta.appendChild(el('span', { text: ui.formatDate(n.publishedAt) }));
-    meta.appendChild(el('span', { text: 'Posted by ' + n.author }));
+    if (n.author) meta.appendChild(el('span', { text: 'Posted by ' + n.author }));
 
     if (n.image) main.appendChild(el('img', { class: 'detail-cover', src: n.image, alt: '' }));
     var body = el('div', { class: 'detail-body' });
@@ -40,5 +40,5 @@
     if (!latest.children.length) latest.appendChild(el('li', {}, [el('p', { class: 'attachment-meta', text: 'No other news yet.' })]));
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  PSU.ready.then(init);
 })();

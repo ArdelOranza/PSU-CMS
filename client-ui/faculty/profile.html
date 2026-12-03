@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faculty &amp; Staff Profile | Pangasinan State University</title>
+  <meta name="description" content="Faculty and staff profile from the Pangasinan State University directory.">
+  <link rel="icon" href="../assets/images/psu-logo.png" type="image/png">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/header.css">
+  <link rel="stylesheet" href="../css/footer.css">
+    <link rel="stylesheet" href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/people.css">
+  <script src="../../admin-ui/js/config.js" defer></script>
+  <script src="../js/header.js" defer></script>
+  <script src="../js/includes.js" defer></script>
+  <script src="../js/faculty-profile.js" defer></script>
+</head>
+<body data-root="../../" data-nav="faculty">
+  <div data-include="header"></div>
+  <main id="main">
+    <section class="page-head">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../../index.php">Home</a></li><li><a href="directory.html">Faculty &amp; Staff</a></li><li aria-current="page" id="profile-breadcrumb">Profile</li></ol></nav>
+        <h1 class="page-title" id="profile-page-title">Faculty &amp; Staff Profile</h1>
+        <p class="page-lead" id="profile-page-lead">Pangasinan State University personnel record.</p>
+      </div>
+    </section>
+    <section class="container people-directory" aria-label="Faculty profile details">
+      <div class="profile-layout" id="profile-layout">
+        <aside class="profile-card" aria-label="Profile summary">
+          <div class="profile-avatar" id="profile-avatar" aria-hidden="true">PSU</div>
+          <h2 class="profile-name" id="profile-name">Loading...</h2>
+          <p class="profile-role" id="profile-role"></p>
+          <p class="profile-unit" id="profile-unit"></p>
+          <p class="profile-campus" id="profile-campus"></p>
+          <span class="person-status" id="profile-status" hidden></span>
+        </aside>
+        <article class="profile-main">
+          <h2>Biography &amp; Specialization</h2>
+          <p id="profile-bio">Loading profile details...</p>
+          <h3>Educational Background</h3>
+          <p id="profile-education">Not provided.</p>
+          <h3>Contact Information</h3>
+          <dl class="profile-meta-list" id="profile-contact"></dl>
+          <p class="profile-back-wrap"><a class="btn btn--outline" href="directory.html">Back to Faculty &amp; Staff Directory</a></p>
+        </article>
+      </div>
+      <div class="people-empty" id="profile-error" role="status" hidden>
+        <h2 id="profile-error-title">Profile unavailable</h2>
+        <p id="profile-error-text">This faculty or staff record could not be loaded.</p>
+        <p class="profile-back-wrap"><a class="btn btn--outline" href="directory.html">Back to Faculty &amp; Staff Directory</a></p>
+      </div>
+    </section>
+  </main>
+  <div data-include="footer"></div>
+</body>
+</html>

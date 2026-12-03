@@ -641,13 +641,13 @@ h1 {
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-.quick-action > span:first-child {
+.quick-action>span:first-child {
   font-size: 14px;
   font-weight: 400;
   line-height: 1;
 }
 
-.quick-action > span:last-child {
+.quick-action>span:last-child {
   font-size: 11px !important;
   line-height: 1.2;
 }
@@ -699,7 +699,7 @@ h1 {
   font-size: 11px;
 }
 
-.chart-legend > span {
+.chart-legend>span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -805,18 +805,53 @@ h1 {
   opacity: var(--month-emphasis, 1);
 }
 
-.chart-column:nth-child(1) { --month-emphasis: 0.78; }
-.chart-column:nth-child(2) { --month-emphasis: 0.8; }
-.chart-column:nth-child(3) { --month-emphasis: 0.82; }
-.chart-column:nth-child(4) { --month-emphasis: 0.84; }
-.chart-column:nth-child(5) { --month-emphasis: 0.86; }
-.chart-column:nth-child(6) { --month-emphasis: 0.88; }
-.chart-column:nth-child(7) { --month-emphasis: 0.9; }
-.chart-column:nth-child(8) { --month-emphasis: 0.92; }
-.chart-column:nth-child(9) { --month-emphasis: 0.94; }
-.chart-column:nth-child(10) { --month-emphasis: 0.96; }
-.chart-column:nth-child(11) { --month-emphasis: 0.98; }
-.chart-column:nth-child(12) { --month-emphasis: 1; }
+.chart-column:nth-child(1) {
+  --month-emphasis: 0.78;
+}
+
+.chart-column:nth-child(2) {
+  --month-emphasis: 0.8;
+}
+
+.chart-column:nth-child(3) {
+  --month-emphasis: 0.82;
+}
+
+.chart-column:nth-child(4) {
+  --month-emphasis: 0.84;
+}
+
+.chart-column:nth-child(5) {
+  --month-emphasis: 0.86;
+}
+
+.chart-column:nth-child(6) {
+  --month-emphasis: 0.88;
+}
+
+.chart-column:nth-child(7) {
+  --month-emphasis: 0.9;
+}
+
+.chart-column:nth-child(8) {
+  --month-emphasis: 0.92;
+}
+
+.chart-column:nth-child(9) {
+  --month-emphasis: 0.94;
+}
+
+.chart-column:nth-child(10) {
+  --month-emphasis: 0.96;
+}
+
+.chart-column:nth-child(11) {
+  --month-emphasis: 0.98;
+}
+
+.chart-column:nth-child(12) {
+  --month-emphasis: 1;
+}
 
 .series-news {
   fill: #1e4fa3;
@@ -901,7 +936,7 @@ h1 {
   white-space: nowrap;
 }
 
-.published-copy > span {
+.published-copy>span {
   color: #697386;
   font-size: 11px;
 }
@@ -963,7 +998,7 @@ h1 {
 
   .brand-copy,
   .sidebar-heading,
-  .nav-link > span:not(.nav-icon) {
+  .nav-link>span:not(.nav-icon) {
     display: none;
   }
 

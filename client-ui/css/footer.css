@@ -27,6 +27,7 @@
   color: var(--primary-dark); font-size: 12px; font-weight: 800; transition: transform var(--ease), background var(--ease);
 }
 .footer-social a:hover { background: #fff; transform: translateY(-2px); }
+.footer-social .bi { font-size: 15px; line-height: 1; }
 
 .footer-gov { background: var(--gray-strip); padding: var(--sp-4) 0 var(--sp-5); color: var(--text-muted); font-size: 11px; line-height: 1.55; }
 .footer-gov__inner { max-width: 1200px; margin: 0 auto; padding: 0 var(--gutter); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--sp-5); }

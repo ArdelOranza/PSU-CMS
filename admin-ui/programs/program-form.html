@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="../css/cms-components.css">
   <link rel="stylesheet" href="../css/structure.css">
   <link rel="stylesheet" href="../css/programs.css">
+  <link rel="stylesheet" href="../css/theme.css">
+  <script src="../js/theme.js"></script>
 </head>
 <body class="cms-body" data-page="programs">
 <div class="cms-shell">
@@ -22,9 +24,9 @@
   </a>
   <nav aria-label="Main navigation">
     <p class="cms-nav-label">Main</p>
-    <a class="cms-nav-link" href="../dashboard/dashboard.html" data-nav="dashboard"><i class="bi bi-columns-gap" aria-hidden="true"></i><span class="cms-nav-text">Dashboard</span></a>
+    <a class="cms-nav-link" href="#" data-nav="dashboard" data-pending="Dashboard"><i class="bi bi-columns-gap" aria-hidden="true"></i><span class="cms-nav-text">Dashboard</span></a>
     <p class="cms-nav-label">Website content</p>
-    <a class="cms-nav-link" href="../homapage/homepage-mg.html" data-nav="homepage"><i class="bi bi-house" aria-hidden="true"></i><span class="cms-nav-text">Homepage Management</span></a>
+    <a class="cms-nav-link" href="#" data-nav="homepage" data-pending="Homepage Management"><i class="bi bi-house" aria-hidden="true"></i><span class="cms-nav-text">Homepage Management</span></a>
     <div class="cms-nav-group" data-group="news">
       <button type="button" class="cms-nav-link cms-nav-toggle" aria-expanded="false" aria-controls="subnav-news"><i class="bi bi-journal-text" aria-hidden="true"></i><span class="cms-nav-text">News &amp; Announcements</span><span class="cms-nav-caret" aria-hidden="true"></span></button>
       <div class="cms-subnav" id="subnav-news">
@@ -50,8 +52,12 @@
         <a class="cms-nav-link" href="../programs/academic-programs.html" data-nav="programs"><span class="cms-nav-text">Academic Programs</span></a>
       </div>
     </div>
-    <a class="cms-nav-link" href="#" data-nav="faculty" data-pending="Faculty &amp; Staff Directory"><i class="bi bi-people" aria-hidden="true"></i><span class="cms-nav-text">Faculty &amp; Staff Directory</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
-    <p class="cms-nav-label">Resources</p>
+    <div class="cms-nav-group" data-group="faculty">
+      <button type="button" class="cms-nav-link cms-nav-toggle" aria-expanded="false" aria-controls="subnav-university"><i class="bi bi-people" aria-hidden="true"></i><span class="cms-nav-text">Faculty &amp; Staff Directory</span><span class="cms-nav-caret" aria-hidden="true"></span></button>
+      <div class="cms-subnav" id="subnav-faculty">
+          <a class="cms-nav-link" href="../faculty/index.html" data-nav="personnel"><span class="cms-nav-text">All Personnel</span></a>
+      </div>
+    </div>
     <a class="cms-nav-link" href="#" data-nav="documents" data-pending="Document Library"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span class="cms-nav-text">Document Library</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
     <a class="cms-nav-link" href="#" data-nav="media" data-pending="Media Library"><i class="bi bi-image" aria-hidden="true"></i><span class="cms-nav-text">Media Library</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
     <p class="cms-nav-label">Communication</p>
@@ -66,13 +72,7 @@
         <a class="cms-nav-link" href="../users/user-roles.html" data-nav="user-roles"><span class="cms-nav-text">User Roles</span></a>
       </div>
     </div>
-    <div class="cms-nav-group" data-group="settings">
-      <button type="button" class="cms-nav-link cms-nav-toggle" aria-expanded="false" aria-controls="subnav-settings"><i class="bi bi-sliders" aria-hidden="true"></i><span class="cms-nav-text">Settings</span><span class="cms-nav-caret" aria-hidden="true"></span></button>
-      <div class="cms-subnav" id="subnav-settings">
-        <a class="cms-nav-link" href="../system/system-web-info.html" data-nav="system-web-info"><span class="cms-nav-text">Website Information</span></a>
-        <a class="cms-nav-link" href="../system/system-gen.html" data-nav="system-gen"><span class="cms-nav-text">General Settings</span></a>
-      </div>
-    </div>
+    <a class="cms-nav-link" href="#" data-nav="settings" data-pending="Settings"><i class="bi bi-sliders" aria-hidden="true"></i><span class="cms-nav-text">Settings</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
     <a class="cms-nav-link" href="#" data-nav="appearance" data-pending="Appearance"><i class="bi bi-palette" aria-hidden="true"></i><span class="cms-nav-text">Appearance</span><span class="cms-nav-caret" aria-hidden="true"></span></a>
   </nav>
 </aside>
@@ -114,12 +114,12 @@
           <div class="cms-form-row">
           <div class="cms-field">
             <label class="cms-label" for="programName">Program Name</label>
-            <input class="cms-input" id="programName" type="text" maxlength="150" placeholder="Enter program name">
+            <input class="cms-input" id="programName" type="text" maxlength="200" placeholder="Enter program name">
             <p class="cms-field-error"></p>
           </div>
           <div class="cms-field">
             <label class="cms-label" for="programCode">Program Code</label>
-            <input class="cms-input" id="programCode" type="text" maxlength="16" placeholder="Enter program code">
+            <input class="cms-input" id="programCode" type="text" maxlength="30" placeholder="Enter program code">
             <p class="cms-field-error"></p>
           </div>
           </div>
@@ -133,7 +133,7 @@
             <label class="cms-label" for="programCollege">College</label>
             <select id="programCollege" data-cms-select data-block></select>
             <p class="cms-field-error"></p>
-            <p class="cms-field-hint" id="programCollegeHint" hidden>Add one first on the <a href="../colleges/college-form.html"><u>Colleges</u></a> page.</p>
+            <p class="cms-field-hint" id="programCollegeHint" hidden>Add a college record to the database first.</p>
           </div>
           </div>
           <div class="cms-field">
@@ -142,8 +142,16 @@
             <p class="cms-field-error"></p>
           </div>
           <div class="cms-field">
+            <label class="cms-label" for="programStatus">Status</label>
+            <select id="programStatus" data-cms-select>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            <p class="cms-field-error"></p>
+          </div>
+          <div class="cms-field">
             <label class="cms-label" for="programDescription">Program Description</label>
-            <textarea class="cms-textarea" id="programDescription" rows="3" maxlength="1000" placeholder="Enter program description"></textarea>
+            <textarea class="cms-textarea" id="programDescription" rows="3" maxlength="20000" placeholder="Enter program description"></textarea>
           </div>
         </section>
         <div class="cms-form-actions">
@@ -164,7 +172,7 @@
   <script src="../js/structure-db.js"></script>
   <script src="../js/ui.js"></script>
   <script src="../js/layout.js"></script>
-  <script src="../js/structure-ui.js"></script>
+  <script src="../js/api-client.js"></script>
   <script src="../js/programs.js"></script>
 </body>
 </html>
