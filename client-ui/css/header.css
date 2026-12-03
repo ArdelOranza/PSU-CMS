@@ -86,3 +86,17 @@
   .dropdown a { color: #fff; }
   .dropdown a:hover, .dropdown a:focus-visible { background: rgba(255,255,255,.12); color: var(--accent); }
 }
+
+
+/* Website Layout overrides from Admin Settings */
+:root[data-header-layout="logo-left"] .site-header__brand {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  justify-content: flex-start;
+}
+:root[data-header-layout="logo-left"] .site-nav__inner {
+  justify-content: flex-end;
+}
+:root[data-menu-layout="compact"] .site-nav__list > li:has([data-nav-id="academics"]) {
+  display: none;
+}

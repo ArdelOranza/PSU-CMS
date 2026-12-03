@@ -391,6 +391,51 @@
     startAutoplay();
   }
 
+  function applySectionOrder(order) {
+    if (!Array.isArray(order) || !order.length) return;
+    var main = document.getElementById('main');
+    if (!main) return;
+    var hero = main.querySelector('.home-hero');
+    var quickLinks = main.querySelector('.quick-links');
+    var featured = main.querySelector('.featured-news');
+    var glance = main.querySelector('.at-a-glance');
+    var evAnn = main.querySelector('.events-announcements');
+    var academics = main.querySelector('.academics-section');
+    var docLib = main.querySelector('.document-library');
+
+    var insertedEvAnn = false;
+    var nodes = [];
+    order.forEach(function (key) {
+      if (key === 'banner') {
+        if (hero) nodes.push(hero);
+        if (quickLinks) nodes.push(quickLinks);
+      } else if (key === 'featured_news') {
+        if (featured) nodes.push(featured);
+      } else if (key === 'events' || key === 'announcements') {
+        if (evAnn && !insertedEvAnn) {
+          insertedEvAnn = true;
+          nodes.push(evAnn);
+          var evIdx = order.indexOf('events');
+          var annIdx = order.indexOf('announcements');
+          var evSec = evAnn.querySelector('.upcoming-events');
+          var annSec = evAnn.querySelector('.announcements');
+          if (evSec && annSec) {
+            if (annIdx !== -1 && evIdx !== -1 && annIdx < evIdx) {
+              evAnn.insertBefore(annSec, evSec);
+            } else {
+              evAnn.insertBefore(evSec, annSec);
+            }
+          }
+        }
+      } else if (key === 'about') {
+        if (glance) nodes.push(glance);
+        if (academics) nodes.push(academics);
+      }
+    });
+    if (docLib) nodes.push(docLib);
+    nodes.forEach(function (n) { main.appendChild(n); });
+  }
+
   function fetchJson(path) {
     return fetch(apiBase + path, { headers: { Accept: 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -413,13 +458,7 @@
       state.events = Array.isArray(res[2]) ? res[2] : [];
       state.announcements = Array.isArray(res[3]) ? res[3] : [];
 
-      if (opts.stats) {
-        document.getElementById('stat-colleges').textContent = String(opts.stats.colleges || 0);
-        document.getElementById('stat-departments').textContent = String(opts.stats.departments || 0);
-        document.getElementById('stat-programs').textContent = String(opts.stats.programs || 0);
-        document.getElementById('stat-faculty').textContent = String(opts.stats.faculty || 0);
-      }
-
+      if (opts.layout && Array.isArray(opts.layout.order)) applySectionOrder(opts.layout.order);
       buildCampusFilter(state.campuses);
       renderAll();
     });

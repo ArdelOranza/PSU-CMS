@@ -30,17 +30,31 @@ class PublicContentController extends Controller
 
     public function options(): JsonResponse
     {
-        $themeRows = DB::table('site_settings')
-            ->whereIn('setting_key', ['theme_preset', 'theme_primary', 'theme_secondary', 'theme_font'])
+        $settingRows = DB::table('site_settings')
+            ->whereIn('setting_key', [
+                'theme_preset', 'theme_primary', 'theme_secondary', 'theme_font',
+                'header_layout', 'footer_layout', 'menu_layout', 'homepage_section_order',
+            ])
             ->pluck('setting_value', 'setting_key')
             ->all();
 
+        $sectionOrder = json_decode((string) ($settingRows['homepage_section_order'] ?? ''), true);
+        if (! is_array($sectionOrder) || count($sectionOrder) === 0) {
+            $sectionOrder = ['banner', 'featured_news', 'announcements', 'events', 'about'];
+        }
+
         return response()->json([
             'theme'                  => [
-                'theme'     => $themeRows['theme_preset'] ?? 'classic',
-                'primary'   => $themeRows['theme_primary'] ?? '',
-                'secondary' => $themeRows['theme_secondary'] ?? '',
-                'font'      => $themeRows['theme_font'] ?? 'inter',
+                'theme'     => $settingRows['theme_preset'] ?? 'classic',
+                'primary'   => $settingRows['theme_primary'] ?? '',
+                'secondary' => $settingRows['theme_secondary'] ?? '',
+                'font'      => $settingRows['theme_font'] ?? 'inter',
+            ],
+            'layout'                 => [
+                'header' => $settingRows['header_layout'] ?? 'logo-center',
+                'footer' => $settingRows['footer_layout'] ?? 'three-columns',
+                'menu'   => $settingRows['menu_layout'] ?? 'primary',
+                'order'  => array_values($sectionOrder),
             ],
             'campuses'               => DB::table('campuses')->where('status', 'active')->orderBy('name')->get(['campus_id as id', 'name']),
             'departments'            => DB::table('departments')->where('status', 'active')->orderBy('name')->get(['department_id as id', 'name', 'college_id as collegeId']),

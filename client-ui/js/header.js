@@ -237,14 +237,29 @@
     return;
   }
 
-  // 2. Apply cached localStorage theme immediately to prevent flicker
+  function applyPublicLayout(l) {
+    if (!l || typeof l !== 'object') return;
+    var root = document.documentElement;
+    if (l.header) root.setAttribute('data-header-layout', l.header);
+    if (l.footer) root.setAttribute('data-footer-layout', l.footer);
+    if (l.menu) root.setAttribute('data-menu-layout', l.menu);
+    window.PSULayout = l;
+    try { document.dispatchEvent(new CustomEvent('psu:layout-ready', { detail: l })); } catch (e) {}
+  }
+
+  // 2. Apply cached localStorage theme & layout immediately to prevent flicker
   try {
     var raw = window.localStorage.getItem('psucms.theme');
     var parsed = raw ? JSON.parse(raw) : null;
     if (Array.isArray(parsed) && parsed[0]) applyPublicTheme(parsed[0]);
   } catch (e) {}
+  try {
+    var rawLayout = window.localStorage.getItem('psucms.layout');
+    var parsedLayout = rawLayout ? JSON.parse(rawLayout) : null;
+    if (parsedLayout) applyPublicLayout(parsedLayout);
+  } catch (e) {}
 
-  // 3. Sync live theme from Laravel /api/public/options
+  // 3. Sync live theme & layout from Laravel /api/public/options
   var apiBase = (window.CMS && CMS.config && CMS.config.apiBase)
     ? CMS.config.apiBase
     : ((window.location.protocol === 'http:' || window.location.protocol === 'https:' ? window.location.protocol : 'http:') + '//' + (window.location.hostname || '127.0.0.1') + ':8001/api');
@@ -252,11 +267,17 @@
   fetch(apiBase + '/public/options', { headers: { Accept: 'application/json' } })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
-      if (!data || !data.theme) return;
-      var t = data.theme;
-      if (t.theme || t.primary || t.secondary || t.font) {
-        applyPublicTheme(t);
-        try { window.localStorage.setItem('psucms.theme', JSON.stringify([Object.assign({ id: 'theme' }, t)])); } catch (e) {}
+      if (!data) return;
+      if (data.theme) {
+        var t = data.theme;
+        if (t.theme || t.primary || t.secondary || t.font) {
+          applyPublicTheme(t);
+          try { window.localStorage.setItem('psucms.theme', JSON.stringify([Object.assign({ id: 'theme' }, t)])); } catch (e) {}
+        }
+      }
+      if (data.layout) {
+        applyPublicLayout(data.layout);
+        try { window.localStorage.setItem('psucms.layout', JSON.stringify(data.layout)); } catch (e) {}
       }
     })
     .catch(function () {});
