@@ -178,3 +178,86 @@
 
   window.PSUHeader = { init: init };
 })();
+
+
+/* Apply saved PSU CMS theme (preset, colors, font) across all public client-ui pages */
+(function () {
+  'use strict';
+
+  var FONTS = {
+    inter: '"Atkinson Hyperlegible Next", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif',
+    system: 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif',
+    serif: 'Georgia, "Times New Roman", serif'
+  };
+
+  function isHex(v) { return /^#[0-9a-f]{6}$/i.test(String(v || '')); }
+
+  function darkenHex(hex, factor) {
+    var r = Math.max(0, Math.round(parseInt(hex.slice(1, 3), 16) * factor));
+    var g = Math.max(0, Math.round(parseInt(hex.slice(3, 5), 16) * factor));
+    var b = Math.max(0, Math.round(parseInt(hex.slice(5, 7), 16) * factor));
+    return '#' + [r, g, b].map(function (c) { return c.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  function tintHex(hex) {
+    var r = Math.round(parseInt(hex.slice(1, 3), 16) * 0.12 + 255 * 0.88);
+    var g = Math.round(parseInt(hex.slice(3, 5), 16) * 0.12 + 255 * 0.88);
+    var b = Math.round(parseInt(hex.slice(5, 7), 16) * 0.12 + 255 * 0.88);
+    return '#' + [r, g, b].map(function (c) { return c.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  function applyPublicTheme(t) {
+    if (!t || typeof t !== 'object') return;
+    var root = document.documentElement;
+    if (t.theme && ['classic', 'light', 'dark'].indexOf(t.theme) !== -1) {
+      root.setAttribute('data-theme', t.theme);
+    }
+    if (isHex(t.primary)) {
+      root.style.setProperty('--primary', t.primary);
+      root.style.setProperty('--primary-dark', darkenHex(t.primary, 0.52));
+      if (t.theme !== 'dark') root.style.setProperty('--primary-tint', tintHex(t.primary));
+    }
+    if (isHex(t.secondary)) {
+      root.style.setProperty('--accent', t.secondary);
+    }
+    if (t.font && FONTS[t.font]) {
+      root.style.setProperty('--font', FONTS[t.font]);
+    }
+  }
+
+  // 1. Check URL preview params first (from Admin "Preview Website" button)
+  var params = new URLSearchParams(window.location.search);
+  if (params.has('theme_preset') || params.has('theme_primary') || params.has('theme_secondary') || params.has('theme_font')) {
+    applyPublicTheme({
+      theme: params.get('theme_preset') || 'classic',
+      primary: params.get('theme_primary') || '',
+      secondary: params.get('theme_secondary') || '',
+      font: params.get('theme_font') || 'inter'
+    });
+    return;
+  }
+
+  // 2. Apply cached localStorage theme immediately to prevent flicker
+  try {
+    var raw = window.localStorage.getItem('psucms.theme');
+    var parsed = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(parsed) && parsed[0]) applyPublicTheme(parsed[0]);
+  } catch (e) {}
+
+  // 3. Sync live theme from Laravel /api/public/options
+  var apiBase = (window.CMS && CMS.config && CMS.config.apiBase)
+    ? CMS.config.apiBase
+    : ((window.location.protocol === 'http:' || window.location.protocol === 'https:' ? window.location.protocol : 'http:') + '//' + (window.location.hostname || '127.0.0.1') + ':8001/api');
+
+  fetch(apiBase + '/public/options', { headers: { Accept: 'application/json' } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (!data || !data.theme) return;
+      var t = data.theme;
+      if (t.theme || t.primary || t.secondary || t.font) {
+        applyPublicTheme(t);
+        try { window.localStorage.setItem('psucms.theme', JSON.stringify([Object.assign({ id: 'theme' }, t)])); } catch (e) {}
+      }
+    })
+    .catch(function () {});
+})();

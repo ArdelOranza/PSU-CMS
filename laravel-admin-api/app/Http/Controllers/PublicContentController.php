@@ -30,7 +30,18 @@ class PublicContentController extends Controller
 
     public function options(): JsonResponse
     {
+        $themeRows = DB::table('site_settings')
+            ->whereIn('setting_key', ['theme_preset', 'theme_primary', 'theme_secondary', 'theme_font'])
+            ->pluck('setting_value', 'setting_key')
+            ->all();
+
         return response()->json([
+            'theme'                  => [
+                'theme'     => $themeRows['theme_preset'] ?? 'classic',
+                'primary'   => $themeRows['theme_primary'] ?? '',
+                'secondary' => $themeRows['theme_secondary'] ?? '',
+                'font'      => $themeRows['theme_font'] ?? 'inter',
+            ],
             'campuses'               => DB::table('campuses')->where('status', 'active')->orderBy('name')->get(['campus_id as id', 'name']),
             'departments'            => DB::table('departments')->where('status', 'active')->orderBy('name')->get(['department_id as id', 'name', 'college_id as collegeId']),
             'newsCategories'         => DB::table('news_categories')->orderBy('name')->get(['category_id as id', 'name']),
