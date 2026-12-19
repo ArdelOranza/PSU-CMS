@@ -8,8 +8,15 @@ window.CMS = window.CMS || {};
 CMS.config = {
   /* All localStorage keys start with this prefix (avoids clashing with teammates). */
   storagePrefix: 'psucms.',
-  apiBase: (window.location.protocol === 'http:' || window.location.protocol === 'https:'
-    ? window.location.protocol : 'http:') + '//' + (window.location.hostname || '127.0.0.1') + ':8001/api',
+  /* Local dev runs the API on :8001; any other host (tunnel/deployment) uses same-origin /api. */
+  apiBase: (function () {
+    var host = window.location.hostname || '127.0.0.1';
+    if (host === '127.0.0.1' || host === 'localhost') {
+      return (window.location.protocol === 'http:' || window.location.protocol === 'https:'
+        ? window.location.protocol : 'http:') + '//' + host + ':8001/api';
+    }
+    return window.location.origin + '/api';
+  })(),
 
   /* ---- Optional features -------------------------------------------------
      Waiting on the UI team. Set a flag to false and the related fields,
