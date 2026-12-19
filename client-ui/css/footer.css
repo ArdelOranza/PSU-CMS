@@ -29,8 +29,10 @@
 .footer-social a:hover { background: #fff; transform: translateY(-2px); }
 .footer-social .bi { font-size: 15px; line-height: 1; }
 
-.footer-gov { background: var(--gray-strip); padding: var(--sp-4) 0 var(--sp-5); color: var(--text-muted); font-size: 11px; line-height: 1.55; }
-.footer-gov__inner { max-width: 1200px; margin: 0 auto; padding: 0 var(--gutter); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--sp-5); }
+/* Background matches the ph-logo.png backdrop (#e9e9e9) so the seal blends in. */
+.footer-gov { background: #e9e9e9; padding: var(--sp-4) 0 var(--sp-5); color: var(--text-muted); font-size: 11px; line-height: 1.55; }
+.footer-gov__inner { max-width: 1200px; margin: 0 auto; padding: 0 var(--gutter); display: grid; grid-template-columns: 150px 1fr 1fr 1fr; gap: var(--sp-5); align-items: start; }
+.footer-gov__logo { width: 150px; height: 150px; display: block; }
 .footer-gov__title { font-size: 11px; font-weight: 800; color: var(--text); text-transform: uppercase; margin-bottom: 4px; }
 .footer-gov p { margin: 0 0 4px; }
 .footer-gov ul { list-style: none; margin: 0; padding: 0; }
@@ -48,9 +50,11 @@
   .footer-main__inner { grid-template-columns: 1fr 1fr; }
   .footer-about { grid-column: 1 / -1; }
   .footer-gov__inner { grid-template-columns: 1fr 1fr; }
+  .footer-gov__logo { grid-column: 1 / -1; width: 120px; height: 120px; }
 }
 @media (max-width: 600px) {
   .footer-main__inner, .footer-gov__inner { grid-template-columns: 1fr; gap: var(--sp-4); }
+  .footer-gov__logo { width: 100px; height: 100px; }
   .footer-bar__inner { flex-direction: column; }
 }
 
