@@ -62,3 +62,39 @@
 @media (max-width: 640px) {
   :root { --gutter: 20px; --fs-display: 40px; --fs-page-title: 34px; --fs-section: 26px; }
 }
+
+
+/* Saved theme presets from Admin Theme Settings */
+:root[data-theme="light"] {
+  --background: #FFFFFF;
+  --surface: #FFFFFF;
+  --primary-tint: #EEF2FF;
+  --border: #E2E8F0;
+}
+
+:root[data-theme="dark"] {
+  --background: #0F172A;
+  --surface: #1E293B;
+  --primary-tint: #1E293B;
+  --text: #F1F5F9;
+  --text-muted: #CBD5E1;
+  --border: #334155;
+  --gray-strip: #1E293B;
+}
+
+:root[data-theme="dark"] .page-title,
+:root[data-theme="dark"] .person-unit,
+:root[data-theme="dark"] .person-avatar,
+:root[data-theme="dark"] .resource-badge {
+  color: #E2E8F0;
+}
+
+:root[data-theme="dark"] .site-header {
+  background: #0B1220;
+}
+
+:root[data-theme="dark"] .brand__abbr,
+:root[data-theme="dark"] .brand__name,
+:root[data-theme="dark"] .brand__tag {
+  color: #F8FAFC;
+}

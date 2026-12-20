@@ -75,3 +75,48 @@ html[data-theme="dark"] .cms-select-btn::after{border-top-color:var(--cms-muted)
 html[data-theme="dark"] .cms-body{--bs-body-bg:var(--cms-bg);--bs-body-color:var(--cms-text)}
 html[data-theme="dark"] .cms-modal{--bs-modal-bg:var(--cms-surface);--bs-modal-color:var(--cms-text)}
 html[data-theme="dark"] .cms-modal .btn-close{filter:invert(1) grayscale(1)}
+
+/* ---------- Campus Dark: components whose CSS hard-codes white ---------- */
+html[data-theme="dark"] .summary-card,
+html[data-theme="dark"] .overview-panel,
+html[data-theme="dark"] .content-thumbnail,
+html[data-theme="dark"] .res-pv-block,
+html[data-theme="dark"] .res-move,
+html[data-theme="dark"] .event-calendar-nav,
+html[data-theme="dark"] .event-calendar-today,
+html[data-theme="dark"] .event-calendar-day,
+html[data-theme="dark"] .cms-combobox-menu,
+html[data-theme="dark"] .cms-select-menu{
+  background:var(--cms-surface);
+  border-color:var(--cms-border);
+  color:var(--cms-text);
+  box-shadow:none;
+}
+html[data-theme="dark"] .summary-card strong{color:var(--cms-text)}
+html[data-theme="dark"] .summary-card p,
+html[data-theme="dark"] .panel-heading p,
+html[data-theme="dark"] .published-item time,
+html[data-theme="dark"] .activity-table time{color:var(--cms-muted)}
+html[data-theme="dark"] .quick-action{background:var(--cms-thumb);border-color:var(--cms-border);color:var(--cms-primary-text)}
+html[data-theme="dark"] .quick-action:hover{background:var(--cms-primary-soft);border-color:var(--cms-border-strong)}
+html[data-theme="dark"] .quick-action.primary-action{background:var(--cms-primary);border-color:var(--cms-primary);color:#fff}
+html[data-theme="dark"] .quick-action.primary-action:hover{background:var(--cms-primary-dark);border-color:var(--cms-primary-dark)}
+html[data-theme="dark"] .status-badge{background:var(--cms-blue-bg);color:var(--cms-blue)}
+html[data-theme="dark"] .published-item,
+html[data-theme="dark"] .activity-table td{border-bottom-color:var(--cms-border)}
+html[data-theme="dark"] .res-pv-banner{background:var(--cms-blue-bg)}
+html[data-theme="dark"] .activity-table th{color:var(--cms-muted);border-bottom-color:var(--cms-border)}
+html[data-theme="dark"] .published-copy strong>span:first-child,
+html[data-theme="dark"] .activity-table td,
+html[data-theme="dark"] .activity-item,
+html[data-theme="dark"] .published-item{color:var(--cms-text)}
+html[data-theme="dark"] .chart-total{background:var(--cms-primary-soft);border-color:var(--cms-border);color:var(--cms-primary-text)}
+html[data-theme="dark"] .published-copy>span,
+html[data-theme="dark"] .chart-legend,
+html[data-theme="dark"] .chart-data-table,
+html[data-theme="dark"] .dashboard-empty,
+html[data-theme="dark"] .breadcrumbs,
+html[data-theme="dark"] .breadcrumbs a,
+html[data-theme="dark"] .page-description{color:var(--cms-muted)}
+html[data-theme="dark"] .breadcrumbs [aria-current="page"]{color:var(--cms-text)}
+html[data-theme="dark"] .published-item:hover .published-copy strong>span:first-child{color:var(--cms-primary-text)}
