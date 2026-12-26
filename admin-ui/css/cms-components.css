@@ -160,6 +160,21 @@
 .cms-prose{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
 .cms-prose p,.cms-prose div{margin:0 0 8px}
 .cms-prose ul,.cms-prose ol{margin:0 0 8px;padding-left:22px}
+/* HTML typed in the editor's "Source" mode: headings, quotes, tables, code, rules (details pages) */
+.cms-prose h1,.cms-prose h2,.cms-prose h3,.cms-prose h4,.cms-prose h5,.cms-prose h6{margin:16px 0 8px;line-height:1.25;font-weight:700}
+.cms-prose h1{font-size:24px}.cms-prose h2{font-size:20px}.cms-prose h3{font-size:17px}.cms-prose h4,.cms-prose h5,.cms-prose h6{font-size:15px}
+.cms-prose>:first-child{margin-top:0}
+.cms-prose blockquote{margin:0 0 10px;padding:4px 0 4px 14px;border-left:4px solid var(--cms-border-strong);color:var(--cms-muted)}
+.cms-prose hr{margin:14px 0;border:0;border-top:1px solid var(--cms-border-strong)}
+.cms-prose pre{margin:0 0 10px;padding:10px 12px;overflow:auto;border:1px solid var(--cms-border);border-radius:6px;background:var(--cms-bg);font-size:13px}
+.cms-prose code{padding:1px 4px;border-radius:4px;background:var(--cms-bg);font-size:.92em}
+.cms-prose pre code{padding:0;background:none}
+.cms-prose figure{margin:0 0 10px}
+.cms-prose figure.table,.cms-prose figure.image{max-width:100%;overflow-x:auto}
+.cms-prose table{width:100%;margin:0 0 10px;border-collapse:collapse}
+.cms-prose th,.cms-prose td{padding:6px 10px;border:1px solid var(--cms-border-strong);vertical-align:top}
+.cms-prose th{background:var(--cms-bg);font-weight:700;text-align:left}
+.cms-prose caption{padding:4px 0;color:var(--cms-muted);font-size:13px;text-align:left}
 
 /* ---------- Toasts (solid colors, top right, as in the design) ---------- */
 .cms-toast-stack{position:fixed;top:24px;right:24px;z-index:2000;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:calc(100vw - 32px);pointer-events:none}
