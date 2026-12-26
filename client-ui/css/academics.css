@@ -61,7 +61,25 @@
 .ac-filters .ac-select { flex: 0 0 240px; width: 240px; }
 .ac-filters--two .ac-select { flex-basis: 200px; width: 200px; }
 
-.ac-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
+.ac-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); }
+
+/* 4 cards per row (Colleges, Departments). Opt-in via .ac-grid--4 so other grids are untouched. */
+.ac-grid.ac-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* ---------- Scroll reveal ----------
+   ac-reveal.js tags each card with .ac-reveal and adds .is-visible when its row scrolls into view.
+   A keyframe animation (not a transition) is used so that, once it ends, the card falls back to its
+   normal styles and the .ac-card:hover lift keeps working. Cards stay visible without JS. */
+.ac-reveal:not(.is-visible) { opacity: 0; }
+.ac-reveal.is-visible { animation: ac-fade-up .55s cubic-bezier(.22, .61, .36, 1) backwards; }
+@keyframes ac-fade-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-reveal:not(.is-visible) { opacity: 1; }
+  .ac-reveal.is-visible { animation: none; }
+}
 
 /* ---------- Cards ---------- */
 .ac-card {
@@ -209,8 +227,11 @@
 .ac-subject__units { color: var(--text-muted); white-space: nowrap; }
 
 /* ---------- Responsive ---------- */
+@media (max-width: 1200px) {
+  .ac-grid.ac-grid--4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 1100px) {
-  .ac-grid, .ac-people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ac-grid, .ac-people, .ac-grid.ac-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ac-detail { grid-template-columns: minmax(0, 1fr) 280px; gap: var(--sp-5); }
 }
 @media (max-width: 900px) {
@@ -222,7 +243,7 @@
 @media (max-width: 700px) {
   .ac-filters { flex-direction: column; }
   .ac-filters .ac-select, .ac-filters--two .ac-select { flex-basis: auto; width: 100%; }
-  .ac-grid, .ac-people, .ac-twocol { grid-template-columns: minmax(0, 1fr); }
+  .ac-grid, .ac-people, .ac-twocol, .ac-grid.ac-grid--4 { grid-template-columns: minmax(0, 1fr); }
   .ac-detail__aside { grid-template-columns: minmax(0, 1fr); }
   .ac-hero__row { align-items: flex-start; gap: var(--sp-3); }
   .ac-logo--lg { width: 64px; height: 64px; font-size: 17px; }

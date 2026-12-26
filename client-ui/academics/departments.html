@@ -17,6 +17,7 @@
   <script src="../js/academics-data.js" defer></script>
   <script src="../js/academics-common.js" defer></script>
   <script src="../js/departments.js" defer></script>
+  <script src="../js/ac-reveal.js" defer></script>
 </head>
 <body class="ac-page" data-root="../../" data-nav="academics">
   <!-- Shared header (client-ui/includes/header.html). PHP: include 'client-ui/includes/header.php' -->
@@ -43,7 +44,7 @@
         <select class="ac-select" id="departmentCampus"></select>
       </div>
       <p class="visually-hidden" id="departmentStatus" role="status" aria-live="polite"></p>
-      <div class="ac-grid" id="departmentGrid"></div>
+      <div class="ac-grid ac-grid--4" id="departmentGrid"></div>
       <div class="ac-empty" id="departmentEmpty" hidden>
         <p class="ac-empty__title">No departments found</p>
         <p class="ac-empty__text">Try a different search, college or campus.</p>
