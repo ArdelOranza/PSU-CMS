@@ -3,7 +3,7 @@
 $pageTitle  = 'News';
 $activeNav  = 'news';
 $pageStyles = ['page.css', 'news.css'];
-$pageScripts = array_merge(require __DIR__ . '/../includes/data-scripts.php', ['client-ui/js/news.js']);
+$pageScripts = array_merge(require __DIR__ . '/../includes/data-scripts.php', ['client-ui/js/news.js', 'client-ui/js/news-reveal.js']);
 require_once __DIR__ . '/../includes/page-open.php';
 ?>
 <main id="main">
