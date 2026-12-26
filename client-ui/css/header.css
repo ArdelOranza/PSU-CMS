@@ -41,6 +41,9 @@
   transition: background var(--ease), color var(--ease);
 }
 .dropdown a:hover, .dropdown a:focus-visible { background: var(--primary-tint); color: var(--primary); }
+/* Current page inside a dropdown: tint + bold + accent bar (not colour alone), matching the yellow active navbar item. */
+.dropdown a.is-active { background: var(--primary-tint); color: var(--primary-dark); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
+.dropdown a.is-active:hover, .dropdown a.is-active:focus-visible { background: var(--primary-tint); color: var(--primary); }
 
 .site-nav__toggle { display: none; align-items: center; gap: 10px; min-height: 52px; padding: 0 4px; background: none; border: 0; color: #fff; font: 600 15px var(--font); cursor: pointer; }
 .site-nav__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -85,6 +88,8 @@
   .has-dropdown.is-open > .dropdown { display: block; }
   .dropdown a { color: #fff; }
   .dropdown a:hover, .dropdown a:focus-visible { background: rgba(255,255,255,.12); color: var(--accent); }
+  .dropdown a.is-active { background: rgba(255,255,255,.14); color: var(--accent); }
+  .dropdown a.is-active:hover, .dropdown a.is-active:focus-visible { background: rgba(255,255,255,.2); color: var(--accent); }
 }
 
 
