@@ -291,9 +291,7 @@ CMS.layout = (function () {
     }
 
     function formatDate(value) {
-      if (!value) return '';
-      var date = new Date(String(value).replace(' ', 'T'));
-      return isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+      return CMS.ui.formatWithAgo(value) || String(value || '');
     }
 
     function renderNotifications() {

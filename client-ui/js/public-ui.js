@@ -143,6 +143,6 @@ PSU.ui = (function () {
     getParams: getParams, setParams: setParams, fillCampusSelect: fillCampusSelect, renderChips: renderChips,
     renderPagination: renderPagination, renderEmpty: renderEmpty, toast: toast, attachmentCard: attachmentCard,
     renderRichText: renderRichText, renderParagraphs: renderParagraphs,
-    formatDate: cms.formatDate, formatTime: cms.formatTime, debounce: cms.debounce
+    formatDate: cms.formatDate, formatWithAgo: cms.formatWithAgo, formatTime: cms.formatTime, debounce: cms.debounce
   };
 })();

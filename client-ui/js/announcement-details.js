@@ -24,7 +24,7 @@
     tags.appendChild(ui.pill(urgent ? 'Urgent' : 'Normal', urgent ? 'accent' : 'tint'));
     tags.appendChild(el('span', { class: 'pill pill-campus', text: ui.campusLabel(a.campus) }));
     title.textContent = a.title;
-    meta.appendChild(el('span', { text: ui.formatDate(a.publishedAt) }));
+    meta.appendChild(el('span', { text: 'Posted ' + ui.formatWithAgo(a.publishedAt) }));
     if (a.expiresAt) meta.appendChild(el('span', { text: 'Expires ' + ui.formatDate(a.expiresAt) }));
     meta.appendChild(el('span', { text: 'Posted by ' + a.author }));
 

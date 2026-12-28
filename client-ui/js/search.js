@@ -50,7 +50,7 @@
         type: 'news',
         typeLabel: 'News',
         title: n.title || 'Untitled News',
-        meta: [n.category, n.campus, n.publishedAt].filter(Boolean).join(' \u00B7 '),
+        meta: [n.category, n.campus, window.CMS.ui.formatWithAgo(n.publishedAt)].filter(Boolean).join(' \u00B7 '),
         desc: excerpt(n.shortDescription || stripHtml(n.content), 170),
         href: '../news/news-details.php?id=' + encodeURIComponent(n.id),
         action: 'Read article'
@@ -61,7 +61,7 @@
         type: 'announcements',
         typeLabel: 'Announcement',
         title: a.title || 'Untitled Announcement',
-        meta: [a.category, a.campus, a.publishedAt].filter(Boolean).join(' \u00B7 '),
+        meta: [a.category, a.campus, window.CMS.ui.formatWithAgo(a.publishedAt)].filter(Boolean).join(' \u00B7 '),
         desc: excerpt(stripHtml(a.content), 170),
         href: '../announcements/announcement-details.php?id=' + encodeURIComponent(a.id),
         action: 'View announcement'
