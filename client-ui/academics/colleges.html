@@ -17,6 +17,7 @@
   <script src="../js/academics-data.js" defer></script>
   <script src="../js/academics-common.js" defer></script>
   <script src="../js/colleges.js" defer></script>
+  <script src="../js/ac-reveal.js" defer></script>
 </head>
 <body class="ac-page" data-root="../../" data-nav="academics">
   <!-- Shared header (client-ui/includes/header.html). PHP: include 'client-ui/includes/header.php' -->
@@ -41,7 +42,7 @@
         <select class="ac-select" id="collegeCampus"></select>
       </div>
       <p class="visually-hidden" id="collegeStatus" role="status" aria-live="polite"></p>
-      <div class="ac-grid" id="collegeGrid"></div>
+      <div class="ac-grid ac-grid--4" id="collegeGrid"></div>
       <div class="ac-empty" id="collegeEmpty" hidden>
         <p class="ac-empty__title">No colleges found</p>
         <p class="ac-empty__text">Try a different search or campus.</p>

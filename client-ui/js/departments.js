@@ -1,5 +1,5 @@
 /* departments.js — Departments directory (client-ui/academics/departments.html)
-   Search by department name + college filter + campus filter, 9 cards per page (3 x 3).
+   Search by department name + college filter + campus filter, 12 cards per page (4 x 3).
    A department is available at the campuses of its college. */
 (function () {
   'use strict';
@@ -36,7 +36,7 @@
       if (s.campus && D.departmentCampuses(d).indexOf(s.campus) === -1) return false;
       return !s.q || d.name.toLowerCase().indexOf(s.q.toLowerCase()) !== -1;
     },
-    pageSize: 9,
+    pageSize: 12,
     render: function (list) { U.clear(grid); list.forEach(function (d) { grid.appendChild(card(d)); }); },
     status: document.getElementById('departmentStatus'), pager: document.getElementById('departmentPager'),
     empty: document.getElementById('departmentEmpty'), listEl: grid
