@@ -5,7 +5,7 @@
    ========================================================================== */
 (function () {
   var ui = PSU.ui, el = ui.el, data = PSU.data.news;
-  var PER_PAGE = 6;
+  var PER_PAGE = 12;   // 3 cards per row x 4 rows
 
   function init() {
     var params = ui.getParams();

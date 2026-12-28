@@ -11,5 +11,12 @@
 .news-card-excerpt{margin-top:var(--space-1);font-size:var(--fs-body-sm);line-height:1.5;color:var(--text-muted)}
 .news-card .link-more{margin-top:auto;padding-top:var(--space-2)}
 .news-card:focus-within{outline:2px solid var(--primary);outline-offset:2px}
+/* Scroll reveal: news-reveal.js tags each card with .news-reveal and adds .is-visible when its row
+   enters the viewport. A keyframe animation (not a transition) is used so that, once it ends, the card
+   returns to its normal styles. Cards stay visible without JS. */
+.news-reveal:not(.is-visible){opacity:0}
+.news-reveal.is-visible{animation:news-fade-up .55s cubic-bezier(.22,.61,.36,1) backwards}
+@keyframes news-fade-up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.news-reveal:not(.is-visible){opacity:1}.news-reveal.is-visible{animation:none}}
 @media (max-width:1023.98px){.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:639.98px){.news-grid{grid-template-columns:minmax(0,1fr)}.news-card-media{height:190px}}
