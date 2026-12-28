@@ -1,0 +1,65 @@
+/* Contact Us pop-up on the home page. Base field and error styles come from contact.css. */
+.contact-dialog {
+  --dialog-navy: #0f1f54;
+  width: min(877px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: auto;
+  border: 0; border-radius: var(--radius-lg);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-md);
+}
+.contact-dialog::backdrop { background: rgb(2 8 60 / 65%); }
+body:has(.contact-dialog[open]) { overflow: hidden; }
+
+.contact-dialog__head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 27px 20px 40px; border-bottom: 1px solid var(--border);
+}
+.contact-dialog__head h2 { margin: 0; font-size: var(--fs-sub); }
+.contact-dialog__close {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 0; border-radius: var(--radius); background: transparent; color: var(--text-muted); cursor: pointer;
+}
+
+.contact-dialog__body {
+  display: grid; grid-template-columns: minmax(0, 1fr) 252px; padding: 32px 40px;
+}
+.contact-dialog__body > div { padding-right: 40px; }
+.contact-dialog .form-grid { gap: 16px; }
+.contact-dialog .field label { font-weight: 500; }
+.contact-dialog .field input:not([type="checkbox"]),
+.contact-dialog .field select { min-height: 40px; }
+.contact-dialog .field textarea { min-height: 132px; }
+
+.contact-dialog__actions {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--sp-3); margin-top: var(--sp-4);
+}
+.contact-dialog__robot { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.contact-dialog__robot input { width: 16px; height: 16px; margin: 0; accent-color: var(--dialog-navy); cursor: pointer; }
+.contact-dialog .contact-dialog__robot label { margin: 0; cursor: pointer; }
+.contact-dialog .btn { font-size: 14px; }
+.contact-dialog .btn--primary { background: var(--dialog-navy); }
+.contact-dialog .btn--primary:hover { background: var(--primary-dark); }
+
+.contact-dialog__info { padding-left: 40px; border-left: 1px solid var(--border); font-size: 13px; }
+.contact-dialog__info h3 { margin: 0 0 4px; font-size: 14px; }
+.contact-dialog__info p { margin: 0 0 var(--sp-4); color: var(--text-muted); }
+.contact-dialog__info dl { display: grid; gap: var(--sp-4); margin: 0; }
+.contact-dialog__info dt { margin-bottom: 4px; color: var(--text-muted); }
+.contact-dialog__info dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.contact-dialog__info a { color: var(--text); text-decoration: none; }
+.contact-dialog__info a:hover { text-decoration: underline; }
+.contact-dialog__info .contact-dialog__map { display: inline-block; padding: 4px 0; color: var(--dialog-navy); font-size: 13px; font-weight: 700; }
+
+.contact-dialog .contact-success { padding: 0; }
+.contact-dialog .success-card { padding: var(--sp-6) var(--sp-4); }
+
+/* Keyboard focus ring that stays visible on the blue banner */
+.home-hero .contact-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+@media (max-width: 700px) {
+  .contact-dialog__head { padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3); }
+  .contact-dialog__body { grid-template-columns: 1fr; padding: var(--sp-3); }
+  .contact-dialog__body > div { padding-right: 0; }
+  .contact-dialog__info { margin-top: var(--sp-4); padding: var(--sp-4) 0 0; border-left: 0; border-top: 1px solid var(--border); }
+  .contact-dialog .field input:not([type="checkbox"]),
+  .contact-dialog .field select { min-height: 44px; }
+}
