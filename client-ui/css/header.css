@@ -26,10 +26,10 @@
 [aria-expanded="true"] > .chev { transform: rotate(180deg); }
 
 .dropdown {
-  position: absolute; left: 0; top: 100%; min-width: 220px; margin: 0; padding: 8px; list-style: none;
-  background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--accent);
-  border-radius: 0 0 var(--radius) var(--radius); box-shadow: 0 16px 32px rgba(3, 13, 115, .18);
-  opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity var(--ease), transform var(--ease), visibility var(--ease);
+  position: absolute; left: 0; top: calc(100% - 2px); min-width: 216px; margin: 0; padding: 6px; list-style: none;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: 0 14px 30px rgba(3, 13, 115, .16);
+  opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity var(--ease), transform var(--ease), visibility var(--ease);
 }
 .has-dropdown.is-open > .dropdown { opacity: 1; visibility: visible; transform: none; }
 @media (hover: hover) and (min-width: 901px) {
@@ -37,13 +37,22 @@
   .has-dropdown:hover > .site-nav__link { color: var(--accent); }
 }
 .dropdown a {
-  display: block; padding: 10px 12px; border-radius: 6px; color: var(--text); font-size: 14px; font-weight: 500; text-decoration: none;
-  transition: background var(--ease), color var(--ease);
+  display: block; padding: 9px 10px; border-radius: var(--radius-sm); color: var(--text); font-size: 13.5px; font-weight: 500; line-height: 1.35; text-decoration: none;
+  transition: background-color var(--ease), color var(--ease);
 }
-.dropdown a:hover, .dropdown a:focus-visible { background: var(--primary-tint); color: var(--primary); }
-/* Current page inside a dropdown: tint + bold + accent bar (not colour alone), matching the yellow active navbar item. */
-.dropdown a.is-active { background: var(--primary-tint); color: var(--primary-dark); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
+.dropdown a:hover, .dropdown a:focus-visible { background: rgba(10, 39, 216, .06); color: var(--primary); }
+.dropdown a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+/* Current page inside a dropdown: tint + bold, matching the selected campus row. */
+.dropdown a.is-active { background: var(--primary-tint); color: var(--primary); font-weight: 700; }
 .dropdown a.is-active:hover, .dropdown a.is-active:focus-visible { background: var(--primary-tint); color: var(--primary); }
+@media (min-width: 901px) {
+  :root[data-theme="dark"] .dropdown a:hover,
+  :root[data-theme="dark"] .dropdown a:focus-visible { background: rgba(255, 255, 255, .06); color: #93C5FD; }
+  :root[data-theme="dark"] .dropdown a:focus-visible { outline-color: #93C5FD; }
+  :root[data-theme="dark"] .dropdown a.is-active { background: rgba(255, 255, 255, .1); color: #E2E8F0; }
+  :root[data-theme="dark"] .dropdown a.is-active:hover,
+  :root[data-theme="dark"] .dropdown a.is-active:focus-visible { background: rgba(255, 255, 255, .1); color: #E2E8F0; }
+}
 
 .site-nav__toggle { display: none; align-items: center; gap: 10px; min-height: 52px; padding: 0 4px; background: none; border: 0; color: #fff; font: 600 15px var(--font); cursor: pointer; }
 .site-nav__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -81,38 +90,44 @@
 }
 .campus__trigger:hover, .campus__trigger[aria-expanded="true"] { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.65); }
 .campus__trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.campus__pin { color: var(--accent); flex: none; }
 
 .campus__panel {
-  position: absolute; right: 0; top: calc(100% + 8px); z-index: 120; width: 272px;
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 120; width: 256px;
   display: flex; flex-direction: column; max-height: max(260px, min(600px, calc(100vh - 160px))); overflow: hidden;
   background: var(--surface); color: var(--text); text-align: left;
-  border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 16px 32px rgba(3, 13, 115, .18);
+  border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 14px 30px rgba(3, 13, 115, .16);
 }
 .campus__panel[hidden] { display: none; }
-.campus__title, .campus__group { margin: 0; color: var(--text-muted); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.campus__title { padding: 12px 14px 8px; border-bottom: 1px solid var(--border); }
-.campus__list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 4px; }
-.campus__group { padding: 8px 14px 3px; }
-.campus__option { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 4px 14px; cursor: pointer; transition: background var(--ease); }
-.campus__option:hover, .campus__option:focus-within, .campus__option:has(:checked) { background: var(--primary-tint); }
-.campus__radio { appearance: none; -webkit-appearance: none; flex: none; width: 14px; height: 14px; margin: 0; border: 1.5px solid var(--border); border-radius: 50%; background: var(--surface); cursor: pointer; }
-.campus__radio:checked { border-color: var(--primary); background: radial-gradient(circle, var(--primary) 0 3px, var(--surface) 3.5px); }
-.campus__radio:focus-visible, .campus__switch:focus-visible { outline: none; box-shadow: var(--focus); }
-.campus__text { flex: 1; display: grid; gap: 1px; }
-.campus__name { font-size: 13px; font-weight: 600; line-height: 1.3; }
-.campus__note { font-size: 11px; line-height: 1.3; color: var(--text-muted); }
+/* Title stays as the radiogroup's accessible name without adding a visible heading. */
+.campus__title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); border: 0; white-space: nowrap; }
+.campus__list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
+.campus__group { margin: 8px 0 0; padding: 6px 10px 4px; color: var(--text-muted); font-size: 11px; font-weight: 600; letter-spacing: 0; line-height: 1.3; text-transform: none; }
+.campus__option { position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 7px 10px; border-radius: var(--radius-sm); cursor: pointer; transition: background-color var(--ease); }
+.campus__option:hover { background: rgba(10, 39, 216, .06); }
+.campus__option:has(:checked) { background: var(--primary-tint); }
+.campus__option:has(.campus__radio:focus-visible) { outline: 2px solid var(--primary); outline-offset: -2px; }
+/* Native radio kept for keyboard and form behaviour, hidden in favour of one check mark. */
+.campus__radio { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.campus__text { flex: 1; min-width: 0; }
+.campus__name { display: block; color: var(--text); font-size: 13.5px; font-weight: 500; line-height: 1.35; }
+.campus__note { display: none; }
 .campus__check { flex: none; color: var(--primary); visibility: hidden; }
 .campus__radio:checked ~ .campus__text .campus__name { color: var(--primary); font-weight: 700; }
 .campus__radio:checked ~ .campus__check { visibility: visible; }
-.campus__remember { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--border); font-size: 12px; font-weight: 500; cursor: pointer; }
-.campus__switch { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 30px; height: 17px; margin: 0; border-radius: 999px; background: #9AA0B4; cursor: pointer; transition: background var(--ease); }
-.campus__switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; transition: transform var(--ease); }
+.campus__remember { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 11.5px; font-weight: 500; line-height: 1.3; cursor: pointer; }
+.campus__switch { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 28px; height: 16px; margin: 0; border: 0; border-radius: 999px; background: #7A8399; cursor: pointer; transition: background-color var(--ease); }
+.campus__switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform var(--ease); }
 .campus__switch:checked { background: var(--primary); }
-.campus__switch:checked::after { transform: translateX(13px); }
+.campus__switch:checked::after { transform: translateX(12px); }
+.campus__switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+:root[data-theme="dark"] .campus__option:hover { background: rgba(255, 255, 255, .06); }
+:root[data-theme="dark"] .campus__option:has(:checked) { background: rgba(255, 255, 255, .1); }
 :root[data-theme="dark"] .campus__radio:checked ~ .campus__text .campus__name,
 :root[data-theme="dark"] .campus__check { color: #E2E8F0; }
-:root[data-theme="dark"] .campus__option:has(:checked), :root[data-theme="dark"] .campus__option:hover { background: rgba(255,255,255,.08); }
+:root[data-theme="dark"] .campus__option:has(.campus__radio:focus-visible) { outline-color: #93C5FD; }
+:root[data-theme="dark"] .campus__switch { background: #64748B; }
+:root[data-theme="dark"] .campus__switch:checked { background: #60A5FA; }
+:root[data-theme="dark"] .campus__switch:focus-visible { outline-color: #93C5FD; }
 /* Keep hover menus from opening over the campus panel. */
 .site-nav__list:has(.site-nav__campus.is-open) > .has-dropdown:not(.is-open):hover > .dropdown { opacity: 0; visibility: hidden; }
 
