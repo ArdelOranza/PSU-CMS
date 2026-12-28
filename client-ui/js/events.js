@@ -6,7 +6,7 @@
    ========================================================================== */
 (function () {
   var ui = PSU.ui, el = ui.el, data = PSU.data.events;
-  var PER_PAGE = 6;
+  var PER_PAGE = 1000;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var STATUS_TABS = [{ value: '', label: 'All' }, { value: 'upcoming', label: 'Upcoming' }, { value: 'ongoing', label: 'Ongoing' }, { value: 'completed', label: 'Completed' }];
   var STATUS_PILL = { upcoming: 'tint', ongoing: 'accent', completed: 'gray' };
@@ -18,8 +18,10 @@
   function init() {
     var params = ui.getParams();
     var month = /^\d{4}-(0[1-9]|1[0-2])$/.test(params.get('month') || '') ? params.get('month') : currentMonth();
-    var state = { q: params.get('q') || '', campus: params.get('campus') || '', category: params.get('category') || '', status: params.get('status') || '',
-                  page: parseInt(params.get('page'), 10) || 1, view: params.get('view') === 'calendar' ? 'calendar' : 'list', month: month };
+    var state = {
+      q: params.get('q') || '', campus: params.get('campus') || '', category: params.get('category') || '', status: params.get('status') || '',
+      page: parseInt(params.get('page'), 10) || 1, view: params.get('view') === 'calendar' ? 'calendar' : 'list', month: month
+    };
     var search = document.getElementById('eventSearch');
     var campus = document.getElementById('eventCampus');
     var listFilters = document.getElementById('eventListFilters');
@@ -74,9 +76,11 @@
       grid.replaceChildren();
       if (!rows.length) {
         grid.hidden = true;
-        ui.renderEmpty(empty, { title: 'No events found', text: 'Try a different campus, category or status.', actionLabel: 'Clear filters', onAction: function () {
-          state.q = ''; state.campus = ''; state.category = ''; state.status = ''; state.page = 1; search.value = ''; campus.value = ''; render();
-        } });
+        ui.renderEmpty(empty, {
+          title: 'No events found', text: 'Try a different campus, category or status.', actionLabel: 'Clear filters', onAction: function () {
+            state.q = ''; state.campus = ''; state.category = ''; state.status = ''; state.page = 1; search.value = ''; campus.value = ''; render();
+          }
+        });
         pager.replaceChildren();
         return;
       }
@@ -104,8 +108,10 @@
             var end = e.endDate && e.endDate >= e.startDate ? e.endDate : e.startDate;
             return e.startDate <= iso && iso <= end;
           }).sort(function (a, b) { return String(a.startTime || '').localeCompare(String(b.startTime || '')); }).forEach(function (e) {
-            td.appendChild(el('a', { class: 'calendar-event is-' + data.status(e), href: 'event-details.php?id=' + encodeURIComponent(e.id),
-                                     title: e.title + ' (' + data.statusLabel(data.status(e)) + ')', text: e.title }));
+            td.appendChild(el('a', {
+              class: 'calendar-event is-' + data.status(e), href: 'event-details.php?id=' + encodeURIComponent(e.id),
+              title: e.title + ' (' + data.statusLabel(data.status(e)) + ')', text: e.title
+            }));
           });
           tr.appendChild(td);
         }
@@ -127,8 +133,10 @@
       document.getElementById('viewCalendar').setAttribute('aria-pressed', cal ? 'true' : 'false');
       subtitle.textContent = cal ? 'Browse events by date.' : 'Upcoming activities, programs, and celebrations.';
       listFilters.hidden = cal; results.hidden = cal; calendar.hidden = !cal;
-      ui.setParams({ view: cal ? 'calendar' : '', q: state.q, campus: state.campus, category: cal ? '' : state.category, status: cal ? '' : state.status,
-                     page: !cal && state.page > 1 ? String(state.page) : '', month: cal && state.month !== currentMonth() ? state.month : '' });
+      ui.setParams({
+        view: cal ? 'calendar' : '', q: state.q, campus: state.campus, category: cal ? '' : state.category, status: cal ? '' : state.status,
+        page: !cal && state.page > 1 ? String(state.page) : '', month: cal && state.month !== currentMonth() ? state.month : ''
+      });
       if (cal) renderCalendar(); else renderList();
     }
 
