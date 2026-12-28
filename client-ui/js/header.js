@@ -37,6 +37,101 @@
     return svg;
   }
 
+  /* Campus dropdown: open/close, selection, and the optional saved choice. */
+  function initCampus(header, closeOthers) {
+    var item = header.querySelector('.site-nav__campus');
+    if (!item) return;
+    var trigger = item.querySelector('.campus__trigger');
+    var panel = item.querySelector('.campus__panel');
+    var label = item.querySelector('.campus__label');
+    var remember = item.querySelector('.campus__switch');
+    var radios = Array.prototype.slice.call(item.querySelectorAll('.campus__radio'));
+    var CHOICE_KEY = 'psu.campus';
+    var REMEMBER_KEY = 'psu.campus.remember';
+
+    function selected() {
+      return radios.filter(function (r) { return r.checked; })[0];
+    }
+
+    function showLabel() {
+  var current = selected();
+
+  if (!label) return;
+
+  if (!current && radios.length) {
+    radios[0].checked = true;
+    current = radios[0];
+  }
+
+  var option = current ? current.closest('.campus__option') : null;
+  var campusName = option ? option.querySelector('.campus__name') : null;
+
+  label.textContent = campusName
+    ? campusName.textContent.trim()
+    : 'All Campuses';
+}
+
+    function save() {
+      try {
+        window.localStorage.setItem(REMEMBER_KEY, remember.checked ? '1' : '0');
+        if (remember.checked) window.localStorage.setItem(CHOICE_KEY, selected().value);
+        else window.localStorage.removeItem(CHOICE_KEY);
+      } catch (e) {}
+    }
+
+    function setOpen(open) {
+      panel.hidden = !open;
+      item.classList.toggle('is-open', open);
+      trigger.setAttribute('aria-expanded', String(open));
+    }
+
+    try {
+      remember.checked = window.localStorage.getItem(REMEMBER_KEY) !== '0';
+      var saved = remember.checked && window.localStorage.getItem(CHOICE_KEY);
+      radios.forEach(function (r) { if (r.value === saved) r.checked = true; });
+    } catch (e) {}
+    showLabel();
+
+    trigger.addEventListener('click', function () {
+      var open = panel.hidden;
+      if (open) closeOthers();
+      setOpen(open);
+    });
+
+    radios.forEach(function (radio) {
+      radio.addEventListener('change', function () { showLabel(); save(); });
+      radio.addEventListener('click', function (e) {
+        // Arrow keys also fire click (detail 0); only a real click or tap closes.
+        if (e.detail > 0) { setOpen(false); trigger.focus(); }
+      });
+      radio.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); setOpen(false); trigger.focus(); }
+      });
+    });
+    // A click on the row text reaches the radio with detail 0, so close from the row too.
+    item.querySelectorAll('.campus__option').forEach(function (row) {
+      row.addEventListener('click', function (e) {
+        if (e.target.classList.contains('campus__radio') || e.detail === 0) return;
+        setTimeout(function () { setOpen(false); trigger.focus(); }, 0);
+      });
+    });
+
+    remember.addEventListener('change', save);
+
+    document.addEventListener('click', function (e) {
+      if (!item.contains(e.target)) setOpen(false);
+    });
+    item.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && !item.contains(e.relatedTarget)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || panel.hidden) return;
+      e.stopImmediatePropagation();
+      setOpen(false);
+      trigger.focus();
+    });
+  }
+
   function init() {
     var header = document.getElementById('site-header');
     if (!header || header.dataset.ready) return;
@@ -202,6 +297,8 @@
         if (focus && searchInput) searchInput.focus();
       }
     }
+
+    initCampus(header, function () { closeDropdowns(); setSearch(false); });
 
     searchBtn.addEventListener('click', function () { setSearch(searchPanel.hidden, true); });
     if (backdrop) backdrop.addEventListener('click', function () { setSearch(false); });

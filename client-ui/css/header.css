@@ -72,6 +72,55 @@
 .site-search__pill.is-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
 .site-search__pill.is-primary:hover, .site-search__pill.is-primary:focus-visible { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
 
+/* Campus dropdown */
+.site-nav__list > .site-nav__campus { display: flex; align-items: center; margin-left: 8px; }
+.campus__trigger {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 14px;
+  font: 600 13px/1 var(--font); color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.4); border-radius: 999px; cursor: pointer;
+  transition: background var(--ease), border-color var(--ease);
+}
+.campus__trigger:hover, .campus__trigger[aria-expanded="true"] { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.65); }
+.campus__trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.campus__pin { color: var(--accent); flex: none; }
+
+.campus__panel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 120; width: 272px;
+  display: flex; flex-direction: column; max-height: max(260px, min(600px, calc(100vh - 160px))); overflow: hidden;
+  background: var(--surface); color: var(--text); text-align: left;
+  border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 16px 32px rgba(3, 13, 115, .18);
+}
+.campus__panel[hidden] { display: none; }
+.campus__title, .campus__group { margin: 0; color: var(--text-muted); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.campus__title { padding: 12px 14px 8px; border-bottom: 1px solid var(--border); }
+.campus__list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 4px; }
+.campus__group { padding: 8px 14px 3px; }
+.campus__option { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 4px 14px; cursor: pointer; transition: background var(--ease); }
+.campus__option:hover, .campus__option:focus-within, .campus__option:has(:checked) { background: var(--primary-tint); }
+.campus__radio { appearance: none; -webkit-appearance: none; flex: none; width: 14px; height: 14px; margin: 0; border: 1.5px solid var(--border); border-radius: 50%; background: var(--surface); cursor: pointer; }
+.campus__radio:checked { border-color: var(--primary); background: radial-gradient(circle, var(--primary) 0 3px, var(--surface) 3.5px); }
+.campus__radio:focus-visible, .campus__switch:focus-visible { outline: none; box-shadow: var(--focus); }
+.campus__text { flex: 1; display: grid; gap: 1px; }
+.campus__name { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.campus__note { font-size: 11px; line-height: 1.3; color: var(--text-muted); }
+.campus__check { flex: none; color: var(--primary); visibility: hidden; }
+.campus__radio:checked ~ .campus__text .campus__name { color: var(--primary); font-weight: 700; }
+.campus__radio:checked ~ .campus__check { visibility: visible; }
+.campus__remember { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--border); font-size: 12px; font-weight: 500; cursor: pointer; }
+.campus__switch { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 30px; height: 17px; margin: 0; border-radius: 999px; background: #9AA0B4; cursor: pointer; transition: background var(--ease); }
+.campus__switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; transition: transform var(--ease); }
+.campus__switch:checked { background: var(--primary); }
+.campus__switch:checked::after { transform: translateX(13px); }
+:root[data-theme="dark"] .campus__radio:checked ~ .campus__text .campus__name,
+:root[data-theme="dark"] .campus__check { color: #E2E8F0; }
+:root[data-theme="dark"] .campus__option:has(:checked), :root[data-theme="dark"] .campus__option:hover { background: rgba(255,255,255,.08); }
+/* Keep hover menus from opening over the campus panel. */
+.site-nav__list:has(.site-nav__campus.is-open) > .has-dropdown:not(.is-open):hover > .dropdown { opacity: 0; visibility: hidden; }
+
+/* Narrow desktop: use a little of the side gutter so the menu stays on one line. */
+@media (min-width: 901px) and (max-width: 960px) {
+  .site-nav__inner { padding: 0 16px; }
+}
+
 /* Mobile / tablet */
 @media (max-width: 900px) {
   .site-header__brand { padding: var(--sp-3) var(--gutter); }
@@ -90,6 +139,9 @@
   .dropdown a:hover, .dropdown a:focus-visible { background: rgba(255,255,255,.12); color: var(--accent); }
   .dropdown a.is-active { background: rgba(255,255,255,.14); color: var(--accent); }
   .dropdown a.is-active:hover, .dropdown a.is-active:focus-visible { background: rgba(255,255,255,.2); color: var(--accent); }
+  .site-nav__list > .site-nav__campus { flex-direction: column; align-items: stretch; margin-left: 0; padding: 8px 0; }
+  .campus__trigger { justify-content: center; min-height: 44px; font-size: 15px; }
+  .campus__panel { position: static; width: 100%; margin-top: 8px; max-height: 60vh; }
 }
 
 
