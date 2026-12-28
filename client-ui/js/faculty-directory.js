@@ -190,6 +190,11 @@
         populateSelect(deptSelect, 'All departments', deptItems);
         populateSelect(campusSelect, 'All Campuses', campusItems);
         filterPeople();
+
+        // Navbar dropdown: ?filter=department or ?filter=campus jumps to that filter
+        var wanted = new URLSearchParams(window.location.search).get('filter');
+        if (wanted === 'department') deptSelect.focus();
+        if (wanted === 'campus') campusSelect.focus();
       })
       .catch(showError);
   }
