@@ -64,6 +64,51 @@
       if (active) { active.classList.add('is-active'); active.setAttribute('aria-current', 'page'); }
     }
 
+    // Active dropdown item: the dropdown must agree with the navbar (same page = same highlight).
+    // Which link is "current", in this order:
+    //   1. <body data-nav-item="colleges">  (detail pages, where several links share one folder)
+    //   2. the dropdown link that points at this very page
+    //   3. the only dropdown link in this page's folder (e.g. news-details.php -> News)
+    // Show the current page's name on the navbar button instead of the section name
+    // (on Announcements the button says "Announcements", not "News"). Set to false to keep section names.
+    var SHOW_CURRENT_ITEM_IN_NAVBAR = true;
+    var activeDropdownItem = null;
+    (function markActiveDropdownItem() {
+      function pathOf(a) { return a.pathname.replace(/\/index\.(html|php)$/i, '/').replace(/\/+$/, ''); }
+      function dirOf(p) { return p.slice(0, p.lastIndexOf('/')); }
+      var topButton = current ? header.querySelector('[data-nav-id="' + current + '"]') : null;
+      var topGroup = topButton ? topButton.closest('.has-dropdown') : null;
+      // Stay inside the group the navbar says is active; with no group (page has no data-nav) look at all of them.
+      var pool = Array.prototype.slice.call((topGroup || header).querySelectorAll('.dropdown a'));
+      var here = window.location.pathname.replace(/\/index\.(html|php)$/i, '/').replace(/\/+$/, '');
+      var wanted = document.body.getAttribute('data-nav-item');
+      var match = null;
+      if (wanted) match = pool.filter(function (a) { return a.getAttribute('data-nav-item') === wanted; })[0] || null;
+      if (!match) match = pool.filter(function (a) { return pathOf(a) === here; })[0] || null;
+      if (!match) {
+        var sameFolder = pool.filter(function (a) { return dirOf(pathOf(a)) === dirOf(here); });
+        if (sameFolder.length === 1) match = sameFolder[0];
+      }
+      if (!match) return;
+      match.classList.add('is-active');
+      match.setAttribute('aria-current', 'page');
+      activeDropdownItem = match.closest('.has-dropdown');
+      // Navbar and dropdown must name the same option, so also light up the parent navbar button.
+      var parentButton = activeDropdownItem && activeDropdownItem.querySelector('button.site-nav__link');
+      if (parentButton && !parentButton.classList.contains('is-active')) {
+        parentButton.classList.add('is-active');
+        parentButton.setAttribute('aria-current', 'page');
+      }
+      var labelEl = parentButton && parentButton.querySelector('.site-nav__label');
+      var itemName = match.textContent.trim();
+      if (SHOW_CURRENT_ITEM_IN_NAVBAR && labelEl && labelEl.textContent.trim() !== itemName) {
+        var sectionName = labelEl.textContent.trim();
+        labelEl.textContent = itemName;
+        parentButton.setAttribute('title', sectionName);                       // hover still tells the section
+        parentButton.setAttribute('aria-label', itemName + ', ' + sectionName + ' menu');
+      }
+    })();
+
     function closeDropdowns(except) {
       dropdownItems.forEach(function (li) {
         if (li === except) return;
@@ -87,6 +132,12 @@
       list.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', String(open));
       if (!open) closeDropdowns();
+      // Phone menu: open the section you are in, so the highlighted page is visible right away.
+      if (open && activeDropdownItem && window.matchMedia('(max-width: 900px)').matches) {
+        closeDropdowns(activeDropdownItem);
+        activeDropdownItem.classList.add('is-open');
+        activeDropdownItem.querySelector('button').setAttribute('aria-expanded', 'true');
+      }
     });
 
     function renderSuggestions(items) {
