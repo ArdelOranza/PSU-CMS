@@ -26,7 +26,7 @@
       return el('li', { class: 'announcement-item' }, [
         el('div', { class: 'announcement-top' }, [
           ui.pill(urgent ? 'Urgent' : 'Normal', urgent ? 'accent' : 'tint'),
-          el('span', { class: 'announcement-date', text: ui.formatDate(a.publishedAt) + ' \u00B7 ' + (a.campus || '') })
+          el('span', { class: 'announcement-date', text: 'Posted ' + ui.formatWithAgo(a.publishedAt) + ' \u00B7 ' + (a.campus || '') })
         ]),
         el('h2', { class: 'announcement-title' }, [el('a', { href: 'announcement-details.php?id=' + encodeURIComponent(a.id), text: a.title })]),
         meta

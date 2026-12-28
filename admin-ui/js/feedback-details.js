@@ -47,7 +47,7 @@
       item('Category', m.category || '\u2014'),
       item('Rating', rating),
       item('Message', m.message),
-      item('Date', ui.formatDate(m.submittedAt)),
+      item('Date', ui.formatWithAgo(m.submittedAt)),
       item('Status', el('div', {}, [store.statusBadge(m, true)]))
     ])
   ]));

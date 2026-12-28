@@ -21,7 +21,7 @@
     if (cfg.features.priority && a.priority === 'urgent') badges.appendChild(ui.badge('urgent', 'Urgent'));
 
     put('detailTitle', a.title);
-    put('detailByline', 'Posted by ' + a.author + ' \u00B7 ' + ui.formatDate(a.publishedAt));
+    put('detailByline', 'Posted by ' + a.author + ' \u00B7 ' + ui.formatWithAgo(a.publishedAt));
     document.title = a.title + ' | PSU CMS';
 
     var body = document.getElementById('detailBody');
@@ -46,7 +46,7 @@
     var infoStatus = document.getElementById('infoStatus');
     infoStatus.appendChild(ui.badge(status, rules.statusLabel(status)));
     put('infoCategory', a.category); put('infoAuthor', a.author);
-    put('infoPosted', ui.formatDate(a.publishedAt));
+    put('infoPosted', ui.formatWithAgo(a.publishedAt));
     put('infoExpires', a.expiresAt ? ui.formatDate(a.expiresAt) : 'No expiration');
     if (cfg.features.campus) put('infoCampus', a.campus || '');
     if (cfg.features.priority) put('infoPriority', a.priority === 'urgent' ? 'Urgent' : 'Normal');

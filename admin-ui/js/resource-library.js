@@ -9,7 +9,7 @@
   }
 
   function formattedDate(value) {
-    return ui.formatDate(value) || '—';
+    return ui.formatDateTime(value) || '—';
   }
 
   function actionLink(label, href, accessibleName) {

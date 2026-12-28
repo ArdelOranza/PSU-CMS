@@ -48,6 +48,58 @@ CMS.ui = (function () {
     h = h % 12 || 12;
     return h + ':' + m[2] + ' ' + suffix;
   }
+  /* API timestamps without a zone are Asia/Manila (the Laravel app timezone).
+     An exact midnight means only a date was chosen, so no time is shown. */
+  var MANILA = 8 * 3600000;
+  function parseStamp(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?$/.exec(String(value || ''));
+    if (!m) return null;
+    var hasTime = !!m[4] && !(m[4] === '00' && m[5] === '00' && !+m[6] && !m[7]);
+    var ms = Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    if (m[7] && m[7] !== 'Z') {
+      var z = m[7].replace(':', '');
+      ms -= (z.charAt(0) === '-' ? -1 : 1) * (z.slice(1, 3) * 60 + +z.slice(3)) * 60000;
+    } else if (!m[7]) ms -= MANILA;
+    return { ms: ms, hasTime: hasTime };
+  }
+  /* -> 'Dec 28, 2026 • 9:30 AM', or 'Dec 28, 2026' when there is no time */
+  function formatDateTime(value) {
+    var p = parseStamp(value);
+    if (!p) return '';
+    var iso = new Date(p.ms + MANILA).toISOString();
+    return formatDate(iso) + (p.hasTime ? ' \u2022 ' + formatTime(iso.slice(11, 16)) : '');
+  }
+  function agoUnit(n, unit) { return n + ' ' + unit + (n === 1 ? '' : 's') + ' ago'; }
+  function daysAgo(days) {
+    if (days < 30) return agoUnit(days, 'day');
+    if (days < 365) return agoUnit(Math.floor(days / 30), 'month');
+    return agoUnit(Math.floor(days / 365), 'year');
+  }
+  function agoFromSeconds(s) {
+    if (typeof s !== 'number' || !(s >= 0)) return '';
+    if (s < 60) return 'Just now';
+    if (s < 3600) return agoUnit(Math.floor(s / 60), 'minute');
+    if (s < 86400) return agoUnit(Math.floor(s / 3600), 'hour');
+    return daysAgo(Math.floor(s / 86400));
+  }
+  /* Date-only values count calendar days; future values return ''. */
+  function timeAgo(value) {
+    var p = parseStamp(value);
+    if (!p) return '';
+    if (p.hasTime) return agoFromSeconds(Math.floor((Date.now() - p.ms) / 1000));
+    var days = Math.floor((Date.now() + MANILA) / 86400000) - Math.floor((p.ms + MANILA) / 86400000);
+    return days < 0 ? '' : days === 0 ? 'Today' : daysAgo(days);
+  }
+  /* -> 'Dec 26, 2026 (2 days ago)' */
+  function formatWithAgo(value) {
+    var ago = timeAgo(value);
+    return formatDateTime(value) + (ago ? ' (' + ago + ')' : '');
+  }
+  /* table cell: date (and time) with the relative time underneath */
+  function timeCell(value) {
+    var ago = timeAgo(value);
+    return el('td', {}, [formatDateTime(value) || '\u2014', ago ? el('span', { class: 'cms-cell-sub', text: ago }) : null]);
+  }
   function formatSize(bytes) {
     if (!bytes && bytes !== 0) return '';
     if (bytes < 1024) return bytes + ' B';
@@ -396,7 +448,8 @@ CMS.ui = (function () {
 
   return {
     el: el, icon: icon, clear: clear, getParam: getParam, debounce: debounce,
-    formatDate: formatDate, formatTime: formatTime, formatSize: formatSize, todayISO: todayISO,
+    formatDate: formatDate, formatTime: formatTime, formatDateTime: formatDateTime,
+    timeAgo: timeAgo, agoFromSeconds: agoFromSeconds, formatWithAgo: formatWithAgo, timeCell: timeCell, formatSize: formatSize, todayISO: todayISO,
     badge: badge, toast: toast, flash: flash, showFlash: showFlash,
     confirmDialog: confirmDialog, showDetails: showDetails, openModal: openModal, modalShell: modalShell,
     renderFooter: renderFooter, renderEmpty: renderEmpty,

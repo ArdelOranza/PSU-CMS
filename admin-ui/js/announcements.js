@@ -59,7 +59,7 @@
       tr.appendChild(titleCell);
       tr.appendChild(el('td', { text: a.category }));
       tr.appendChild(el('td', { text: a.author }));
-      tr.appendChild(el('td', { text: ui.formatDate(a.publishedAt) }));
+      tr.appendChild(ui.timeCell(a.publishedAt));
       tr.appendChild(el('td', { text: a.expiresAt ? ui.formatDate(a.expiresAt) : '\u2014' }));
       tr.appendChild(el('td', {}, [ui.badge(status, rules.statusLabel(status))]));
       var view = el('button', { type: 'button', class: 'cms-action', 'aria-label': 'View ' + a.title, text: 'View' });
@@ -109,7 +109,7 @@
       var rows = [['Title', a.title], ['Category', a.category], ['Author', a.author]];
       if (cfg.features.campus) rows.push(['Campus', a.campus]);
       if (cfg.features.priority) rows.push(['Priority', priorityLabel(a.priority)]);
-      rows.push(['Date posted', ui.formatDate(a.publishedAt)], ['Expiration', a.expiresAt ? ui.formatDate(a.expiresAt) : 'No expiration'],
+      rows.push(['Date posted', ui.formatWithAgo(a.publishedAt)], ['Expiration', a.expiresAt ? ui.formatDate(a.expiresAt) : 'No expiration'],
                 ['Status', rules.statusLabel(status)], ['Attachment', fileLink(a.attachment)]);
       ui.showDetails({ title: 'Announcement', rows: rows, contentHtml: a.content });
     }

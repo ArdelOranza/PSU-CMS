@@ -38,14 +38,6 @@
     return m ? MONTHS[parseInt(m[2], 10) - 1] + ' ' + parseInt(m[3], 10) : '';
   }
 
-  function ago(seconds, day) {
-    if (seconds < 60) return 'Just now';
-    if (seconds < 3600) return Math.floor(seconds / 60) + ' min ago';
-    if (seconds < 86400) return Math.floor(seconds / 3600) + ' hr ago';
-    if (seconds < 172800) return 'Yesterday';
-    return shortDate(day);
-  }
-
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
 
   /* ---------- summary cards ---------- */
@@ -111,7 +103,7 @@
           thumb,
           el('span', { 'class': 'published-copy' }, [
             el('strong', {}, [el('span', { text: item.title }), el('span', { 'class': 'published-status', text: 'Published' })]),
-            el('span', {}, [type.label + ' ', el('span', { 'class': 'content-date', text: '\u00b7 ' + shortDate(item.date) })])
+            el('span', {}, [type.label + ' ', el('span', { 'class': 'content-date', text: '\u00b7 ' + (CMS.ui.timeAgo(item.date) || shortDate(item.date)) })])
           ])
         ])
       ]));
@@ -131,7 +123,7 @@
         el('td', { text: row.user || 'Unknown user' }),
         el('td', { text: row.activity }),
         el('td', { text: row.content }),
-        el('td', {}, [el('time', { datetime: row.date, text: ago(row.ageSeconds, row.date) })])
+        el('td', {}, [el('time', { datetime: row.date, text: CMS.ui.agoFromSeconds(row.ageSeconds) || shortDate(row.date), title: CMS.ui.formatDate(row.date) })])
       ]));
     });
   }

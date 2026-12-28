@@ -38,7 +38,7 @@
       el('span', { class: 'message-avatar', 'aria-hidden': 'true', text: store.initials(m.fullName) }),
       el('div', { class: 'message-detail-who' }, [
         el('div', { class: 'message-detail-name', text: m.fullName }),
-        el('div', { class: 'message-detail-meta', text: m.email + ' \u00B7 Received ' + store.formatDateTime(m.submittedAt) })
+        el('div', { class: 'message-detail-meta', text: m.email + ' \u00B7 Received ' + CMS.ui.formatWithAgo(m.submittedAt) })
       ]),
       store.statusBadge(m, false)
     ]);
@@ -67,7 +67,7 @@
       details.length ? el('p', { class: 'message-detail-extra' }, details) : null,
       el('p', { class: 'message-detail-body', text: m.message }),                 // textContent: never HTML
       m.reply ? el('div', { class: 'message-reply' }, [
-        el('div', { class: 'message-reply-title', text: 'Your reply \u00B7 ' + store.formatDateTime(m.reply.sentAt) + ' (simulated)' }),
+        el('div', { class: 'message-reply-title', text: 'Your reply \u00B7 ' + CMS.ui.formatWithAgo(m.reply.sentAt) + ' (simulated)' }),
         el('div', { class: 'message-reply-subject', text: m.reply.subject }),
         el('p', { class: 'message-detail-body', text: m.reply.body })
       ]) : null,

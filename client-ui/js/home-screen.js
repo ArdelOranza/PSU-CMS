@@ -108,7 +108,7 @@
 
     var lead = items[0];
     var leadHref = '../news/news-details.php?id=' + encodeURIComponent(lead.id);
-    var leadMeta = [formatDate(lead.publishedAt), lead.campus || 'All Campuses'].filter(Boolean).join(' \u00B7 ');
+    var leadMeta = ['Posted ' + window.CMS.ui.formatWithAgo(lead.publishedAt), lead.campus || 'All Campuses'].filter(Boolean).join(' \u00B7 ');
     var mainCard = el('a', { class: 'featured-main-card', href: leadHref }, [
       lead.image ? el('img', { class: 'featured-main-photo', src: lead.image, alt: lead.title || '' }) : null,
       el('div', { class: 'featured-main-overlay' }, [
@@ -125,7 +125,7 @@
     var listWrap = el('div', { class: 'featured-news-list' });
     items.slice(1).forEach(function (n) {
       var href = '../news/news-details.php?id=' + encodeURIComponent(n.id);
-      var meta = [formatDate(n.publishedAt), n.campus || 'All Campuses'].filter(Boolean).join(' \u00B7 ');
+      var meta = ['Posted ' + window.CMS.ui.formatWithAgo(n.publishedAt), n.campus || 'All Campuses'].filter(Boolean).join(' \u00B7 ');
       listWrap.appendChild(el('a', { class: 'featured-list-card', href: href }, [
         n.image ? el('img', { class: 'featured-list-photo', src: n.image, alt: '' }) : el('div', { class: 'featured-list-photo featured-list-photo--empty', 'aria-hidden': 'true' }),
         el('div', { class: 'featured-list-copy' }, [
@@ -210,7 +210,7 @@
     items.forEach(function (a) {
       var href = '../announcements/announcement-details.php?id=' + encodeURIComponent(a.id);
       var isUrgent = String(a.priority || '').toLowerCase() === 'urgent';
-      var metaText = [formatDate(a.publishedAt), a.campus || 'All Campuses'].filter(Boolean).join(' \u00B7 ');
+      var metaText = ['Posted ' + window.CMS.ui.formatWithAgo(a.publishedAt), a.campus || 'All Campuses'].filter(Boolean).join(' \u00B7 ');
       var card = el('a', { class: 'announcement-card' + (isUrgent ? ' announcement-urgent' : ''), href: href }, [
         el('div', { class: 'announcement-meta' }, [
           el('span', { class: isUrgent ? 'announcement-priority' : 'announcement-normal', text: isUrgent ? 'Urgent' : 'Normal' }),
