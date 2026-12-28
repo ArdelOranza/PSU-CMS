@@ -37,6 +37,101 @@
     return svg;
   }
 
+  /* Campus dropdown: open/close, selection, and the optional saved choice. */
+  function initCampus(header, closeOthers) {
+    var item = header.querySelector('.site-nav__campus');
+    if (!item) return;
+    var trigger = item.querySelector('.campus__trigger');
+    var panel = item.querySelector('.campus__panel');
+    var label = item.querySelector('.campus__label');
+    var remember = item.querySelector('.campus__switch');
+    var radios = Array.prototype.slice.call(item.querySelectorAll('.campus__radio'));
+    var CHOICE_KEY = 'psu.campus';
+    var REMEMBER_KEY = 'psu.campus.remember';
+
+    function selected() {
+      return radios.filter(function (r) { return r.checked; })[0];
+    }
+
+    function showLabel() {
+  var current = selected();
+
+  if (!label) return;
+
+  if (!current && radios.length) {
+    radios[0].checked = true;
+    current = radios[0];
+  }
+
+  var option = current ? current.closest('.campus__option') : null;
+  var campusName = option ? option.querySelector('.campus__name') : null;
+
+  label.textContent = campusName
+    ? campusName.textContent.trim()
+    : 'All Campuses';
+}
+
+    function save() {
+      try {
+        window.localStorage.setItem(REMEMBER_KEY, remember.checked ? '1' : '0');
+        if (remember.checked) window.localStorage.setItem(CHOICE_KEY, selected().value);
+        else window.localStorage.removeItem(CHOICE_KEY);
+      } catch (e) {}
+    }
+
+    function setOpen(open) {
+      panel.hidden = !open;
+      item.classList.toggle('is-open', open);
+      trigger.setAttribute('aria-expanded', String(open));
+    }
+
+    try {
+      remember.checked = window.localStorage.getItem(REMEMBER_KEY) !== '0';
+      var saved = remember.checked && window.localStorage.getItem(CHOICE_KEY);
+      radios.forEach(function (r) { if (r.value === saved) r.checked = true; });
+    } catch (e) {}
+    showLabel();
+
+    trigger.addEventListener('click', function () {
+      var open = panel.hidden;
+      if (open) closeOthers();
+      setOpen(open);
+    });
+
+    radios.forEach(function (radio) {
+      radio.addEventListener('change', function () { showLabel(); save(); });
+      radio.addEventListener('click', function (e) {
+        // Arrow keys also fire click (detail 0); only a real click or tap closes.
+        if (e.detail > 0) { setOpen(false); trigger.focus(); }
+      });
+      radio.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); setOpen(false); trigger.focus(); }
+      });
+    });
+    // A click on the row text reaches the radio with detail 0, so close from the row too.
+    item.querySelectorAll('.campus__option').forEach(function (row) {
+      row.addEventListener('click', function (e) {
+        if (e.target.classList.contains('campus__radio') || e.detail === 0) return;
+        setTimeout(function () { setOpen(false); trigger.focus(); }, 0);
+      });
+    });
+
+    remember.addEventListener('change', save);
+
+    document.addEventListener('click', function (e) {
+      if (!item.contains(e.target)) setOpen(false);
+    });
+    item.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && !item.contains(e.relatedTarget)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || panel.hidden) return;
+      e.stopImmediatePropagation();
+      setOpen(false);
+      trigger.focus();
+    });
+  }
+
   function init() {
     var header = document.getElementById('site-header');
     if (!header || header.dataset.ready) return;
@@ -64,6 +159,51 @@
       if (active) { active.classList.add('is-active'); active.setAttribute('aria-current', 'page'); }
     }
 
+    // Active dropdown item: the dropdown must agree with the navbar (same page = same highlight).
+    // Which link is "current", in this order:
+    //   1. <body data-nav-item="colleges">  (detail pages, where several links share one folder)
+    //   2. the dropdown link that points at this very page
+    //   3. the only dropdown link in this page's folder (e.g. news-details.php -> News)
+    // Show the current page's name on the navbar button instead of the section name
+    // (on Announcements the button says "Announcements", not "News"). Set to false to keep section names.
+    var SHOW_CURRENT_ITEM_IN_NAVBAR = true;
+    var activeDropdownItem = null;
+    (function markActiveDropdownItem() {
+      function pathOf(a) { return a.pathname.replace(/\/index\.(html|php)$/i, '/').replace(/\/+$/, ''); }
+      function dirOf(p) { return p.slice(0, p.lastIndexOf('/')); }
+      var topButton = current ? header.querySelector('[data-nav-id="' + current + '"]') : null;
+      var topGroup = topButton ? topButton.closest('.has-dropdown') : null;
+      // Stay inside the group the navbar says is active; with no group (page has no data-nav) look at all of them.
+      var pool = Array.prototype.slice.call((topGroup || header).querySelectorAll('.dropdown a'));
+      var here = window.location.pathname.replace(/\/index\.(html|php)$/i, '/').replace(/\/+$/, '');
+      var wanted = document.body.getAttribute('data-nav-item');
+      var match = null;
+      if (wanted) match = pool.filter(function (a) { return a.getAttribute('data-nav-item') === wanted; })[0] || null;
+      if (!match) match = pool.filter(function (a) { return pathOf(a) === here; })[0] || null;
+      if (!match) {
+        var sameFolder = pool.filter(function (a) { return dirOf(pathOf(a)) === dirOf(here); });
+        if (sameFolder.length === 1) match = sameFolder[0];
+      }
+      if (!match) return;
+      match.classList.add('is-active');
+      match.setAttribute('aria-current', 'page');
+      activeDropdownItem = match.closest('.has-dropdown');
+      // Navbar and dropdown must name the same option, so also light up the parent navbar button.
+      var parentButton = activeDropdownItem && activeDropdownItem.querySelector('button.site-nav__link');
+      if (parentButton && !parentButton.classList.contains('is-active')) {
+        parentButton.classList.add('is-active');
+        parentButton.setAttribute('aria-current', 'page');
+      }
+      var labelEl = parentButton && parentButton.querySelector('.site-nav__label');
+      var itemName = match.textContent.trim();
+      if (SHOW_CURRENT_ITEM_IN_NAVBAR && labelEl && labelEl.textContent.trim() !== itemName) {
+        var sectionName = labelEl.textContent.trim();
+        labelEl.textContent = itemName;
+        parentButton.setAttribute('title', sectionName);                       // hover still tells the section
+        parentButton.setAttribute('aria-label', itemName + ', ' + sectionName + ' menu');
+      }
+    })();
+
     function closeDropdowns(except) {
       dropdownItems.forEach(function (li) {
         if (li === except) return;
@@ -87,6 +227,12 @@
       list.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', String(open));
       if (!open) closeDropdowns();
+      // Phone menu: open the section you are in, so the highlighted page is visible right away.
+      if (open && activeDropdownItem && window.matchMedia('(max-width: 900px)').matches) {
+        closeDropdowns(activeDropdownItem);
+        activeDropdownItem.classList.add('is-open');
+        activeDropdownItem.querySelector('button').setAttribute('aria-expanded', 'true');
+      }
     });
 
     function renderSuggestions(items) {
@@ -151,6 +297,8 @@
         if (focus && searchInput) searchInput.focus();
       }
     }
+
+    initCampus(header, function () { closeDropdowns(); setSearch(false); });
 
     searchBtn.addEventListener('click', function () { setSearch(searchPanel.hidden, true); });
     if (backdrop) backdrop.addEventListener('click', function () { setSearch(false); });
