@@ -21,7 +21,7 @@
     ui.fillCampusSelect(campus, state.campus);
 
     function card(n) {
-      var meta = ui.formatDate(n.publishedAt) + ' \u00B7 ' + (n.campus || '');
+      var meta = 'Posted ' + ui.formatWithAgo(n.publishedAt) + ' \u00B7 ' + (n.campus || '');
       var media = el('div', { class: 'news-card-media' }, [n.image ? el('img', { src: n.image, alt: '', loading: 'lazy' }) : ui.placeholderMedia()]);
       var title = el('h2', { class: 'news-card-title' }, [el('a', { href: 'news-details.php?id=' + encodeURIComponent(n.id), text: n.title })]);
       var more = el('span', { class: 'link-more' }, ['Read more', ui.icon('arrow-right')]);
