@@ -2,8 +2,8 @@
 /** News — public list with search, campus and category filters. */
 $pageTitle  = 'News';
 $activeNav  = 'news';
-$pageStyles = ['page.css', 'news.css'];
-$pageScripts = array_merge(require __DIR__ . '/../includes/data-scripts.php', ['client-ui/js/news.js', 'client-ui/js/news-reveal.js']);
+$pageStyles = ['page.css', 'news.css', 'lazy-cards.css'];
+$pageScripts = array_merge(require __DIR__ . '/../includes/data-scripts.php', ['client-ui/js/news.js', 'client-ui/js/lazy-cards.js']);
 require_once __DIR__ . '/../includes/page-open.php';
 ?>
 <main id="main">
@@ -38,7 +38,7 @@ require_once __DIR__ . '/../includes/page-open.php';
 
       <!-- PHP: the cards below are drawn by assets/js/news.js from the published news; a database loop can replace it -->
       <div class="results" id="newsResults" aria-live="polite">
-        <div class="news-grid" id="newsGrid"></div>
+        <div class="news-grid" id="newsGrid" data-lazy-grid></div>
         <div id="newsEmpty"></div>
       </div>
       <div id="newsPagination"></div>

@@ -5,7 +5,7 @@
    ========================================================================== */
 (function () {
   var ui = PSU.ui, el = ui.el, data = PSU.data.news;
-  var PER_PAGE = 12;   // 3 cards per row x 4 rows
+  var PER_PAGE = 1000;
 
   function init() {
     var params = ui.getParams();
@@ -44,9 +44,11 @@
       grid.replaceChildren();
       if (!rows.length) {
         grid.hidden = true;
-        ui.renderEmpty(empty, { title: 'No news found', text: 'Try a different campus or category.', actionLabel: 'Clear filters', onAction: function () {
-          state.q = ''; state.campus = ''; state.category = ''; state.page = 1; search.value = ''; campus.value = ''; render();
-        } });
+        ui.renderEmpty(empty, {
+          title: 'No news found', text: 'Try a different campus or category.', actionLabel: 'Clear filters', onAction: function () {
+            state.q = ''; state.campus = ''; state.category = ''; state.page = 1; search.value = ''; campus.value = ''; render();
+          }
+        });
         pager.replaceChildren();
         return;
       }

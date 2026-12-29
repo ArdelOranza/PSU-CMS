@@ -2,8 +2,8 @@
 /** Events — public list and calendar of published events. */
 $pageTitle  = 'Events';
 $activeNav  = 'events';
-$pageStyles = ['page.css', 'events.css'];
-$pageScripts = array_merge(require __DIR__ . '/../includes/data-scripts.php', ['client-ui/js/events.js']);
+$pageStyles = ['page.css', 'events.css', 'lazy-cards.css'];
+$pageScripts = array_merge(require __DIR__ . '/../includes/data-scripts.php', ['client-ui/js/events.js', 'client-ui/js/lazy-cards.js']);
 require_once __DIR__ . '/../includes/page-open.php';
 ?>
 <main id="main">
@@ -47,7 +47,7 @@ require_once __DIR__ . '/../includes/page-open.php';
 
       <!-- PHP: the cards below are drawn by assets/js/events.js from the published events -->
       <div class="results" id="eventResults" aria-live="polite">
-        <div class="event-grid" id="eventGrid"></div>
+        <div class="event-grid" id="eventGrid" data-lazy-grid></div>
         <div id="eventEmpty"></div>
         <div id="eventPagination"></div>
       </div>

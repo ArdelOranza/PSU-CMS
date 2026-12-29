@@ -1,0 +1,179 @@
+/* 4 cards per row on desktop, fewer on smaller screens */
+.lazy-grid.lazy-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+@media (max-width: 1024px) {
+  .lazy-grid.lazy-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .lazy-grid.lazy-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lazy-hidden {
+  display: none !important;
+}
+
+.lazy-marker {
+  height: 1px;
+}
+
+.lazy-show {
+  animation: lazy-fade 0.4s ease-out;
+}
+
+@keyframes lazy-fade {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lazy-show {
+    animation: none;
+  }
+}
+
+/* Keep the grid hidden when a search finds nothing */
+.lazy-grid[hidden] {
+  display: none !important;
+}
+
+/* Announcements: separate cards instead of one big box */
+#announcementList.lazy-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 1.25rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+#announcementList.lazy-grid .announcement-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 190px;
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid #d9deea;
+  border-top: 4px solid #0a1a9c;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(10, 20, 90, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+#announcementList.lazy-grid .announcement-item:hover,
+#announcementList.lazy-grid .announcement-item:focus-within {
+  transform: translateY(-4px);
+  border-top-color: #f5b800;
+  box-shadow: 0 10px 24px rgba(10, 20, 90, 0.14);
+}
+
+#announcementList.lazy-grid .announcement-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+}
+
+#announcementList.lazy-grid .announcement-title {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* Makes the whole card clickable, not only the title */
+#announcementList.lazy-grid .announcement-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+
+#announcementList.lazy-grid .announcement-item:hover .announcement-title a {
+  color: #0a1a9c;
+}
+
+/* Keeps "Valid until" at the bottom so every card lines up */
+#announcementList.lazy-grid .announcement-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: auto 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e8ebf3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #announcementList.lazy-grid .announcement-item {
+    transition: none;
+  }
+
+  #announcementList.lazy-grid .announcement-item:hover,
+  #announcementList.lazy-grid .announcement-item:focus-within {
+    transform: none;
+  }
+}
+
+/* Slower fade, with cards appearing one after another */
+@media (prefers-reduced-motion: no-preference) {
+  .lazy-show {
+    --col: 0;
+    --row: 0;
+    animation: lazy-fade 0.8s ease-out backwards;
+    animation-delay: calc(var(--col) * 0.12s + var(--row) * 0.25s);
+  }
+
+  .lazy-show:nth-child(4n+2) {
+    --col: 1;
+  }
+
+  .lazy-show:nth-child(4n+3) {
+    --col: 2;
+  }
+
+  .lazy-show:nth-child(4n+4) {
+    --col: 3;
+  }
+
+  .lazy-show:nth-child(16n+5),
+  .lazy-show:nth-child(16n+6),
+  .lazy-show:nth-child(16n+7),
+  .lazy-show:nth-child(16n+8) {
+    --row: 1;
+  }
+
+  .lazy-show:nth-child(16n+9),
+  .lazy-show:nth-child(16n+10),
+  .lazy-show:nth-child(16n+11),
+  .lazy-show:nth-child(16n+12) {
+    --row: 2;
+  }
+
+  .lazy-show:nth-child(16n+13),
+  .lazy-show:nth-child(16n+14),
+  .lazy-show:nth-child(16n+15),
+  .lazy-show:nth-child(16n+16) {
+    --row: 3;
+  }
+}
