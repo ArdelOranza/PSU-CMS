@@ -18,11 +18,14 @@
     <link rel="stylesheet" href="../css/footer.css" />
     <link rel="stylesheet" href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../css/home-screen.css?v=13" />
+    <link rel="stylesheet" href="../css/contact.css" />
+    <link rel="stylesheet" href="../css/contact-dialog.css" />
     <script src="../../admin-ui/js/config.js" defer></script>
     <script src="../js/header.js" defer></script>
     <script src="../js/includes.js" defer></script>
     <script src="../../admin-ui/js/ui.js" defer></script>
     <script src="../js/home-screen.js" defer></script>
+    <script src="../js/contact-dialog.js" defer></script>
   </head>
   <body data-root="../../" data-nav="home">
     <div data-include="header"></div>
@@ -401,6 +404,102 @@
         </div>
       </section>
     </main>
+
+    <!-- Contact Us pop-up. Field IDs and names match contact/contact.html so js/contact.js handles validation and submit. -->
+    <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title">
+      <div class="contact-dialog__head">
+        <h2 id="contact-dialog-title">Contact</h2>
+        <button class="contact-dialog__close" type="button" data-contact-close aria-label="Close contact form">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="contact-dialog__body" id="contact-form-section">
+        <div>
+          <div class="form-alert" id="form-alert" role="alert" tabindex="-1" hidden>
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <span id="form-alert-text"></span>
+          </div>
+          <form id="contact-form" novalidate aria-labelledby="contact-dialog-title">
+            <div class="form-grid">
+              <div class="field">
+                <label for="name">Full name</label>
+                <input id="name" name="name" type="text" autocomplete="name" maxlength="120" placeholder="Juan Dela Cruz" required>
+                <p class="field-error" id="name-error" role="alert" hidden></p>
+              </div>
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" maxlength="190" placeholder="you@example.com" required>
+                <p class="field-error" id="email-error" role="alert" hidden></p>
+              </div>
+              <div class="field">
+                <label for="campus">Campus or office</label>
+                <select id="campus" name="campus" required>
+                  <option value="" selected disabled>Select destination</option>
+                  <option value="Lingayen (Main Campus)">Lingayen (Main Campus)</option>
+                  <option value="Alaminos City">Alaminos City</option>
+                  <option value="Asingan">Asingan</option>
+                  <option value="Bayambang">Bayambang</option>
+                  <option value="Binmaley">Binmaley</option>
+                  <option value="Infanta">Infanta</option>
+                  <option value="San Carlos City">San Carlos City</option>
+                  <option value="Santa Maria">Santa Maria</option>
+                  <option value="Urdaneta">Urdaneta</option>
+                  <option value="School of Advanced Studies">School of Advanced Studies</option>
+                  <option value="Open University Systems">Open University Systems</option>
+                </select>
+                <p class="field-error" id="campus-error" role="alert" hidden></p>
+              </div>
+              <div class="field">
+                <label for="subject">Subject</label>
+                <input id="subject" name="subject" type="text" maxlength="220" placeholder="What is this regarding?" required>
+                <p class="field-error" id="subject-error" role="alert" hidden></p>
+              </div>
+              <div class="field full">
+                <label for="message">Message</label>
+                <textarea id="message" name="message" maxlength="5000" placeholder="Write your message here" required></textarea>
+                <p class="field-error" id="message-error" role="alert" hidden></p>
+              </div>
+            </div>
+            <div class="contact-dialog__actions">
+              <!-- Front-end demo only. Not a real CAPTCHA. -->
+              <div class="field">
+                <div class="contact-dialog__robot">
+                  <input id="robot" name="robot" type="checkbox">
+                  <label for="robot">I'm not a robot</label>
+                </div>
+                <p class="field-error" id="robot-error" role="alert" hidden></p>
+              </div>
+              <button class="btn btn--primary" type="submit">Send message</button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="contact-dialog__info" aria-labelledby="contact-dialog-office">
+          <h3 id="contact-dialog-office">Main Campus &middot; PRPIO</h3>
+          <p>Public Relations &amp; Information Office</p>
+          <dl>
+            <div>
+              <dt>Address</dt>
+              <dd>Alvear St., Poblacion, Lingayen,<br>2401 Pangasinan</dd>
+              <dd><a class="contact-dialog__map" href="https://www.google.com/maps/search/?api=1&amp;query=Pangasinan+State+University+Alvear+St+Lingayen" target="_blank" rel="noopener">Map <i class="bi bi-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden">(opens in a new tab)</span></a></dd>
+            </div>
+            <div><dt>Email</dt><dd><a href="mailto:prpio@psu.edu.ph">prpio@psu.edu.ph</a></dd></div>
+            <div><dt>Phone</dt><dd><a href="tel:+63756326513">(075) 632-6513</a></dd></div>
+            <div><dt>Hours</dt><dd>Mon &ndash; Fri &middot; 8:00 AM&ndash;5:00 PM</dd></div>
+          </dl>
+        </aside>
+      </div>
+
+      <div class="contact-success" id="contact-success" hidden>
+        <div class="success-card">
+          <div class="success-icon" aria-hidden="true"><i class="bi bi-check-lg"></i></div>
+          <h2 id="success-title" tabindex="-1">Message sent</h2>
+          <p>Thank you for contacting us. We will reply to the email address you provided as soon as we can.</p>
+          <button class="btn btn--primary" type="button" data-contact-close>Close</button>
+        </div>
+      </div>
+    </dialog>
 
     <div data-include="footer"></div>
     
