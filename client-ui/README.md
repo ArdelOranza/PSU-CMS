@@ -44,6 +44,15 @@ News, Announcements and Events (`client-ui/news|announcements|events`) load publ
   <div data-include="footer"></div>
 ```
 `data-nav` values: `home`, `news`, `events`, `academics`, `faculty`, `resources`, `contact`.
+
+**Active state in the dropdown.** `header.js` also highlights the matching item inside the open dropdown, and keeps it
+in step with the navbar (the parent button is active too). It picks the item automatically: the dropdown link that
+points at the current page, or the only dropdown link in the page's folder (so `news-details.php` highlights News).
+Only when several dropdown links share a folder, as on the Academics detail pages, add the item's id:
+`<body data-nav="academics" data-nav-item="colleges">`. The navbar button then shows that page's name (on Announcements
+it reads "Announcements", with the section "News" kept as its tooltip and screen-reader label). To keep the section name
+instead, set `SHOW_CURRENT_ITEM_IN_NAVBAR = false` at the top of that block in `js/header.js`. Ids are the `data-nav-item` values in `includes/header.html`
+(`news`, `announcements`, `colleges`, `departments`, `programs`, `documents`, `media`).
 In both components every internal link starts with `@/` (= repository root).
 
 ## PHP integration
@@ -120,3 +129,14 @@ opens `placeholder-curriculum.pdf` and says it is a placeholder.
 
 **Not included:** a programs list inside Department Details (it is not in the UX screen), real login/admin editing of this data
 (the admin screens use their own sample data and are not connected yet), and the brand font files (see "Known limits / TODO" above; the Academics pages use the shared font stack automatically once it is added).
+
+---
+
+## Images in News and Announcements
+
+News pictures are always shown whole, at their own aspect ratio, never cropped (`object-fit: contain`, not `cover`):
+the list cards (`news.css`), the detail-page cover (`.detail-cover` in `page.css`, also used by Events) and the
+Featured news block on the home page (`home-screen.css`). A tinted box shows around pictures that do not match the
+box's shape. Announcements have no cover picture; pictures inside announcement or news text keep their own
+proportions. Use `contain` for any new news or announcement picture; `cover` is only for decorative backgrounds and
+profile photos.

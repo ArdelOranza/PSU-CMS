@@ -22,7 +22,7 @@
     tags.appendChild(ui.pill(n.category, 'tint'));
     tags.appendChild(el('span', { class: 'pill pill-campus', text: ui.campusLabel(n.campus) }));
     title.textContent = n.title;
-    meta.appendChild(el('span', { text: ui.formatDate(n.publishedAt) }));
+    meta.appendChild(el('span', { text: 'Posted ' + ui.formatWithAgo(n.publishedAt) }));
     if (n.author) meta.appendChild(el('span', { text: 'Posted by ' + n.author }));
 
     if (n.image) main.appendChild(el('img', { class: 'detail-cover', src: n.image, alt: '' }));

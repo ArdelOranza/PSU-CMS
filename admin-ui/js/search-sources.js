@@ -38,7 +38,7 @@ CMS.searchSources = (function () {
           return rows.filter(function (n) { return n.status === 'published' && campusOk(n, ctx.campus); }).map(function (n) {
           var rows = [['Title', n.title], ['Category', n.category], ['Author', n.author]];
           if (cfg.features.campus) rows.push(['Campus', n.campus]);
-          rows.push(['Date published', ui.formatDate(n.publishedAt)], ['Summary', n.shortDescription]);
+          rows.push(['Date published', ui.formatWithAgo(n.publishedAt)], ['Summary', n.shortDescription]);
           return { title: n.title, date: n.publishedAt, summary: n.shortDescription || plain(n.content),
                    extra: [n.category, n.author, plain(n.content)],
                    details: function () { return { title: 'News article', cover: n.image, rows: rows, contentHtml: n.content }; } };
@@ -54,7 +54,7 @@ CMS.searchSources = (function () {
           var rows = [['Title', a.title], ['Category', a.category], ['Author', a.author]];
           if (cfg.features.campus) rows.push(['Campus', a.campus]);
           if (cfg.features.priority) rows.push(['Priority', a.priority === 'urgent' ? 'Urgent' : 'Normal']);
-          rows.push(['Date posted', ui.formatDate(a.publishedAt)], ['Expiration', a.expiresAt ? ui.formatDate(a.expiresAt) : 'No expiration'], ['Attachment', fileLink(a.attachment)]);
+          rows.push(['Date posted', ui.formatWithAgo(a.publishedAt)], ['Expiration', a.expiresAt ? ui.formatDate(a.expiresAt) : 'No expiration'], ['Attachment', fileLink(a.attachment)]);
           return { title: a.title, date: a.publishedAt, summary: plain(a.content), extra: [a.category, a.author],
                    details: function () { return { title: 'Announcement', rows: rows, contentHtml: a.content }; } };
           });

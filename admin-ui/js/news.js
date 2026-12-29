@@ -51,7 +51,7 @@
       tr.appendChild(titleCell);
       tr.appendChild(el('td', { text: n.category }));
       tr.appendChild(el('td', { text: n.author }));
-      tr.appendChild(el('td', { text: ui.formatDate(n.publishedAt) }));
+      tr.appendChild(ui.timeCell(n.publishedAt));
       tr.appendChild(el('td', {}, [ui.badge(n.status, statusLabel(n.status))]));
 
       var view = el('button', { type: 'button', class: 'cms-action', 'aria-label': 'View ' + n.title, text: 'View' });
@@ -100,7 +100,7 @@
     function showNews(n) {
       var rows = [['Title', n.title], ['Category', n.category], ['Author', n.author]];
       if (cfg.features.campus) rows.push(['Campus', n.campus]);
-      rows.push(['Date published', ui.formatDate(n.publishedAt)], ['Status', statusLabel(n.status)], ['Summary', n.shortDescription]);
+      rows.push(['Date published', ui.formatWithAgo(n.publishedAt)], ['Status', statusLabel(n.status)], ['Summary', n.shortDescription]);
       ui.showDetails({ title: 'News article', cover: n.image, rows: rows, contentHtml: n.content });
     }
 

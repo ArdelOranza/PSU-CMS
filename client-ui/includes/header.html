@@ -4,6 +4,8 @@
        rewritten at load time by js/includes.js (static pages) or by
        includes/header.php (PHP pages).
      - To change navigation, edit this file only.
+     - Keep SVG closing tags written with a space before ">". Live Server inserts
+       its reload script at the unspaced form, which cuts off this file.
      - Mark the current page with <body data-nav="contact"> (matches data-nav-id).
      ========================================================================== -->
 <header class="site-header" id="site-header">
@@ -23,7 +25,7 @@
   <nav class="site-nav" aria-label="Main navigation">
     <div class="site-nav__inner">
       <button class="site-nav__toggle" type="button" aria-expanded="false" aria-controls="site-nav-list">
-        <svg class="icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg >
         <span>Menu</span>
       </button>
 
@@ -31,37 +33,46 @@
         <li><a class="site-nav__link" data-nav-id="home" href="@/client-ui/home/home-screen.html">Home</a></li>
 
         <li class="has-dropdown">
-          <button class="site-nav__link" type="button" data-nav-id="news" aria-expanded="false" aria-haspopup="true">News
-            <svg class="chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <button class="site-nav__link" type="button" data-nav-id="news" aria-expanded="false" aria-haspopup="true"><span class="site-nav__label">News</span>
+            <svg class="chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg >
           </button>
           <ul class="dropdown">
-            <li><a href="@/client-ui/news/news.php">News</a></li>
-            <li><a href="@/client-ui/announcements/announcements.php">Announcements</a></li>
+            <li><a href="@/client-ui/news/news.php" data-nav-item="news">News</a></li>
+            <li><a href="@/client-ui/announcements/announcements.php" data-nav-item="announcements">Announcements</a></li>
           </ul>
         </li>
 
         <li><a class="site-nav__link" data-nav-id="events" href="@/client-ui/events/events.php">Events</a></li>
 
         <li class="has-dropdown">
-          <button class="site-nav__link" type="button" data-nav-id="academics" aria-expanded="false" aria-haspopup="true">Academics
-            <svg class="chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <button class="site-nav__link" type="button" data-nav-id="academics" aria-expanded="false" aria-haspopup="true"><span class="site-nav__label">Academics</span>
+            <svg class="chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg >
           </button>
           <ul class="dropdown">
-            <li><a href="@/client-ui/academics/colleges.html">Colleges</a></li>
-            <li><a href="@/client-ui/academics/departments.html">Departments</a></li>
-            <li><a href="@/client-ui/academics/academic-programs.html">Academic Programs</a></li>
+            <li><a href="@/client-ui/academics/colleges.html" data-nav-item="colleges">Colleges</a></li>
+            <li><a href="@/client-ui/academics/departments.html" data-nav-item="departments">Departments</a></li>
+            <li><a href="@/client-ui/academics/academic-programs.html" data-nav-item="programs">Academic Programs</a></li>
           </ul>
         </li>
 
-        <li><a class="site-nav__link" data-nav-id="faculty" href="@/client-ui/faculty/directory.html">Faculty &amp; Staff</a></li>
-
         <li class="has-dropdown">
-          <button class="site-nav__link" type="button" data-nav-id="resources" aria-expanded="false" aria-haspopup="true">Resources
-            <svg class="chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <button class="site-nav__link" type="button" data-nav-id="faculty" aria-expanded="false" aria-haspopup="true">Faculty &amp; Staff
+            <svg class="chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg >
           </button>
           <ul class="dropdown">
-            <li><a href="@/client-ui/resources/documents.html">Documents</a></li>
-            <li><a href="@/client-ui/resources/media.html">Media Library</a></li>
+            <li><a href="@/client-ui/faculty/directory.html">All Faculty &amp; Staff</a></li>
+            <li><a href="@/client-ui/faculty/directory.html?filter=department">By Department</a></li>
+            <li><a href="@/client-ui/faculty/directory.html?filter=campus">By Campus</a></li>
+          </ul>
+        </li>
+
+        <li class="has-dropdown">
+          <button class="site-nav__link" type="button" data-nav-id="resources" aria-expanded="false" aria-haspopup="true"><span class="site-nav__label">Resources</span>
+            <svg class="chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg >
+          </button>
+          <ul class="dropdown">
+            <li><a href="@/client-ui/resources/documents.html" data-nav-item="documents">Documents</a></li>
+            <li><a href="@/client-ui/resources/media.html" data-nav-item="media">Media Library</a></li>
           </ul>
         </li>
 
@@ -70,8 +81,79 @@
 
         <li class="site-nav__search">
           <button class="site-nav__link site-nav__search-btn" type="button" aria-label="Search the website" aria-expanded="false" aria-controls="site-search">
-            <svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg >
           </button>
+        </li>
+
+        <li class="site-nav__campus">
+          <button class="campus__trigger" type="button" aria-expanded="false" aria-controls="campus-panel">
+            <span class="campus__label">All Campuses</span>
+            <svg class="chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg >
+          </button>
+
+          <div class="campus__panel" id="campus-panel" hidden>
+            <p class="campus__title" id="campus-title">Choose your campus</p>
+            <div class="campus__list" role="radiogroup" aria-labelledby="campus-title">
+              <label class="campus__option">
+                <input class="campus__radio" type="radio" name="campus" value="all" checked>
+                <span class="campus__text"><span class="campus__name">All Campuses</span><span class="campus__note">Show news from every campus</span></span>
+                <svg class="campus__check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg >
+              </label>
+
+              <p class="campus__group">Main campus</p>
+              <label class="campus__option">
+                <input class="campus__radio" type="radio" name="campus" value="lingayen">
+                <span class="campus__text"><span class="campus__name">Lingayen-Main</span><span class="campus__note">Alvear St., Poblacion, Lingayen</span></span>
+                <svg class="campus__check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg >
+              </label>
+
+              <p class="campus__group">Campuses</p>
+              <label class="campus__option">
+                <input class="campus__radio" type="radio" name="campus" value="alaminos">
+                <span class="campus__text"><span class="campus__name">Alaminos</span></span>
+                <svg class="campus__check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg >
+              </label>
+              <label class="campus__option">
+                <input class="campus__radio" type="radio" name="campus" value="asingan">
+                <span class="campus__text"><span class="campus__name">Asingan</span></span>
+                <svg class="campus__check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg >
+              </label>
+              <label class="campus__option">
+                <input class="campus__radio" type="radio" name="campus" value="bayambang">
+                <span class="campus__text"><span class="campus__name">Bayambang</span></span>
+                <svg class="campus__check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg >
+              </label>
+              <label class="campus__option">
+                <input class="campus__radio" type="radio" name="campus" value="binmaley">
+                <span class="campus__text"><span class="campus__name">Binmaley</span></span>
+                <svg class="campus__check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg >
+              </label>
+              <label class="campus__option">
+                <input class="campus__radio" type="radio" name="campus" value="infanta">
+                <span class="campus__text"><span class="campus__name">Infanta</span></span>
+                <svg class="campus__check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg >
+              </label>
+              <label class="campus__option">
+                <input class="campus__radio" type="radio" name="campus" value="san-carlos">
+                <span class="campus__text"><span class="campus__name">San Carlos</span></span>
+                <svg class="campus__check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg >
+              </label>
+              <label class="campus__option">
+                <input class="campus__radio" type="radio" name="campus" value="sta-maria">
+                <span class="campus__text"><span class="campus__name">Sta. Maria</span></span>
+                <svg class="campus__check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg >
+              </label>
+              <label class="campus__option">
+                <input class="campus__radio" type="radio" name="campus" value="urdaneta">
+                <span class="campus__text"><span class="campus__name">Urdaneta</span></span>
+                <svg class="campus__check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg >
+              </label>
+            </div>
+            <label class="campus__remember">
+              <input class="campus__switch" type="checkbox" role="switch" checked>
+              <span>Remember my choice on this device</span>
+            </label>
+          </div>
         </li>
       </ul>
     </div>
@@ -86,7 +168,7 @@
               <svg class="site-search__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
                 <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
                 <path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-              </svg>
+              </svg >
               <label class="visually-hidden" for="site-search-input">Search the website</label>
               <input id="site-search-input" class="site-search__input" type="search" name="q" maxlength="100" placeholder="Search news, events, programs, faculty, documents..." autocomplete="off">
             </div>

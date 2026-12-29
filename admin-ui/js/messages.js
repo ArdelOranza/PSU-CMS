@@ -96,14 +96,14 @@
       tr.appendChild(el('td', { text: m.category || '\u2014' }));
       tr.appendChild(el('td', {}, [m.rating ? el('span', { class: 'feedback-stars', 'aria-label': m.rating + ' out of 5', text: store.stars(m.rating) }) : '\u2014']));
       tr.appendChild(el('td', {}, [el('span', { class: 'feedback-text', text: m.message })]));
-      tr.appendChild(el('td', { text: ui.formatDate(m.submittedAt) }));
+      tr.appendChild(ui.timeCell(m.submittedAt));
       tr.appendChild(el('td', {}, [store.statusBadge(m, true)]));
       tr.appendChild(el('td', {}, [el('div', { class: 'cms-actions' }, [viewLink(m), deleteBtn(m)])]));
     } else {
       tr.appendChild(el('td', { class: 'message-cell-name', text: m.fullName }));
       tr.appendChild(el('td', { text: m.email }));
       tr.appendChild(el('td', { class: 'message-cell-subject' }, [el('span', { text: m.subject })]));
-      tr.appendChild(el('td', { text: ui.formatDate(m.submittedAt) }));
+      tr.appendChild(ui.timeCell(m.submittedAt));
       tr.appendChild(el('td', {}, [store.statusBadge(m, false)]));
       tr.appendChild(el('td', {}, [el('div', { class: 'cms-actions' }, [viewLink(m), markReadBtn(m), deleteBtn(m)])]));
     }

@@ -22,7 +22,7 @@
     put('detailTitle', n.title);
     document.getElementById('detailHeadBadge').appendChild(ui.badge(n.status, statusLabel(n.status)));
     put('detailCategory', n.category); put('detailAuthor', n.author);
-    put('detailDate', n.publishedAt ? ui.formatDate(n.publishedAt) : '\u2014');
+    put('detailDate', n.publishedAt ? ui.formatWithAgo(n.publishedAt) : '\u2014');
     if (cfg.features.campus) put('detailCampus', n.campus || '');
     document.getElementById('detailStatus').appendChild(ui.badge(n.status, statusLabel(n.status)));
 
