@@ -81,7 +81,7 @@ try {
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
-        PDO::MYSQL_ATTR_FOUND_ROWS => true, // rowCount() counts matched rows, so a no-op UPDATE isn't mistaken for a miss
+        (defined('Pdo\\Mysql::ATTR_FOUND_ROWS') ? \Pdo\Mysql::ATTR_FOUND_ROWS : PDO::MYSQL_ATTR_FOUND_ROWS) => true, // rowCount() counts matched rows, so a no-op UPDATE isn't mistaken for a miss
     ]);
 } catch (Throwable $e) {
     http_response_code(503);
@@ -208,7 +208,6 @@ function upload_file(string $key, string $folder, array $types): ?array
             'gif' => imagegif($img, $dir . '/' . $name),
             'webp' => imagewebp($img, $dir . '/' . $name, 85),
         };
-        imagedestroy($img);
         if (!$saved) {
             throw new RuntimeException('Could not save the uploaded image.');
         }

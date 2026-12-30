@@ -25,7 +25,7 @@
         slot.replaceWith(tpl.content);
       })
       .catch(function () {
-        slot.innerHTML = '<p class="container">Shared ' + name + ' could not load. Serve the project over HTTP (for example: php -S localhost:8000).</p>';
+        slot.innerHTML = '<p class="container">Shared ' + name + ' could not load. Serve the project over HTTP (for example: php -S 127.0.0.1:8000 admin-ui/router.php).</p>';
       });
   }
 

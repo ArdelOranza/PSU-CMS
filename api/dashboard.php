@@ -42,7 +42,7 @@ $recentPublished = array_map(fn($row) => [
     'title' => $row['title'],
     'date' => substr((string) $row['published_on'], 0, 10),
     'thumbnail' => $row['media_id']
-        ? 'http://' . $_SERVER['HTTP_HOST'] . '/api/public/media/' . $row['media_id']
+        ? api_base_url() . 'public/media/' . $row['media_id']
         : null,
 ], $published);
 

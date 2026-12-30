@@ -1,4 +1,4 @@
-/* Small JSON client for the local Laravel prototype API. */
+/* Small JSON client for the local plain-PHP API. */
 window.CMS = window.CMS || {};
 
 CMS.api = (function () {

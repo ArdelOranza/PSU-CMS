@@ -23,13 +23,13 @@ PHP 8.0+ with PDO MySQL, Fileinfo, mbstring, and GD extensions; MySQL 5.7+ or Ma
 
 The current administration panel uses the plain-PHP API in `api/` and the `psu_cms_admin` database:
 
-1. Import `database/psu_cms_admin.sql` into MySQL/MariaDB and create a dedicated database account. For an existing database created before 2026-12-26, back it up and apply the SQL files in `migrations/` in filename order first.
+1. Import `database/psu_cms_admin.sql` into MySQL/MariaDB and create a dedicated database account. The export is a sanitized utf8mb4 seed dump with session/cache rows removed and seed account password hashes disabled. For an existing database created before 2026-12-26, back it up and apply only the missing one-shot SQL files in `migrations/`, in order — check both the `migrations` table and the actual schema first, and do not run them in a blind loop; see the guarded steps in `database/README.md`.
 2. Copy `config.sample.php` to `config.php` and set the database credentials.
 3. Start the API from the repository root with `php -S 127.0.0.1:8001 api/index.php`.
 4. In a second terminal at the repository root, start the public site and admin UI with `php -S 127.0.0.1:8000 admin-ui/router.php`.
 5. Open `http://127.0.0.1:8000/admin-ui/`.
 
-The API is not production-ready as-is. Seed passwords are placeholders; configure a valid password hash for an active account before signing in. The root PHP site uses a separate, ignored `config.php`; keep its local settings private and do not replace it casually.
+The API is not production-ready as-is. Seed account password hashes are disabled placeholders; set a valid password hash for an active account before signing in. Local development calls the API on port 8001; Apache uses the root `.htaccess` rewrite and the site router proxies `/api/*` so a same-origin `/api` deployment works as well. The root PHP site uses a separate, ignored `config.php`; keep its local settings private and do not replace it casually.
 
 Uploads are stored under the top-level `storage/app/` directory (`public/media`, `public/homepage/banners`, `private/documents`) and are served by the API, not directly by the web server. Runtime files are gitignored, and `.htaccess`/`admin-ui/router.php` deny direct `/storage` requests. The database `file_path` values stay the same (`/storage/media/...`, `homepage/banners/...`, `private/documents/...`).
 

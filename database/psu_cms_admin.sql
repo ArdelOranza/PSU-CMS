@@ -41,7 +41,7 @@ CREATE TABLE `activity_logs` (
   PRIMARY KEY (`log_id`),
   KEY `fk_activity_user` (`user_id`),
   CONSTRAINT `fk_activity_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -64,10 +64,10 @@ CREATE TABLE `announcement_categories` (
   `category_id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(80) NOT NULL,
   `slug` varchar(150) DEFAULT NULL,
-  `description` text DEFAULT NULL,
+  `description` mediumtext DEFAULT NULL,
   PRIMARY KEY (`category_id`),
   UNIQUE KEY `uq_announcement_categories_name` (`name`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -233,7 +233,7 @@ CREATE TABLE `colleges` (
   `code` varchar(20) DEFAULT NULL,
   `dean_name` varchar(150) DEFAULT NULL,
   `email` varchar(255) DEFAULT NULL,
-  `description` text DEFAULT NULL,
+  `description` mediumtext DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'active',
   `logo_media_id` int(11) DEFAULT NULL,
   `header_media_id` int(11) DEFAULT NULL,
@@ -248,7 +248,7 @@ CREATE TABLE `colleges` (
   CONSTRAINT `fk_colleges_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`user_id`),
   CONSTRAINT `fk_colleges_header` FOREIGN KEY (`header_media_id`) REFERENCES `media` (`media_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_colleges_logo` FOREIGN KEY (`logo_media_id`) REFERENCES `media` (`media_id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -278,10 +278,10 @@ CREATE TABLE `contact_submissions` (
   `full_name` varchar(150) NOT NULL,
   `email` varchar(150) NOT NULL,
   `subject` varchar(255) NOT NULL,
-  `message` text NOT NULL,
+  `message` mediumtext NOT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'unread',
   `reply_subject` varchar(255) DEFAULT NULL,
-  `reply_message` text DEFAULT NULL,
+  `reply_message` mediumtext DEFAULT NULL,
   `received_at` datetime NOT NULL DEFAULT current_timestamp(),
   `replied_at` datetime DEFAULT NULL,
   PRIMARY KEY (`submission_id`),
@@ -291,7 +291,7 @@ CREATE TABLE `contact_submissions` (
   CONSTRAINT `fk_contact_campus` FOREIGN KEY (`campus_id`) REFERENCES `campuses` (`campus_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_contact_department` FOREIGN KEY (`department_id`) REFERENCES `departments` (`department_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_contact_handler` FOREIGN KEY (`handled_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -325,7 +325,7 @@ CREATE TABLE `content_attachments` (
   CONSTRAINT `fk_ca_document` FOREIGN KEY (`document_id`) REFERENCES `documents` (`document_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_ca_news` FOREIGN KEY (`news_id`) REFERENCES `news` (`news_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_ca_page` FOREIGN KEY (`page_id`) REFERENCES `pages` (`page_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -367,7 +367,7 @@ CREATE TABLE `departments` (
   CONSTRAINT `fk_departments_college` FOREIGN KEY (`college_id`) REFERENCES `colleges` (`college_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_departments_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`user_id`),
   CONSTRAINT `fk_departments_head` FOREIGN KEY (`head_faculty_id`) REFERENCES `faculty_staff` (`faculty_id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -395,7 +395,7 @@ CREATE TABLE `document_categories` (
   `description` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`category_id`),
   UNIQUE KEY `uq_document_categories_name` (`name`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -427,7 +427,7 @@ CREATE TABLE `document_downloads` (
   PRIMARY KEY (`download_id`),
   KEY `fk_downloads_document` (`document_id`),
   CONSTRAINT `fk_downloads_document` FOREIGN KEY (`document_id`) REFERENCES `documents` (`document_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -461,7 +461,7 @@ CREATE TABLE `document_versions` (
   KEY `fk_versions_uploader` (`uploaded_by`),
   CONSTRAINT `fk_versions_document` FOREIGN KEY (`document_id`) REFERENCES `documents` (`document_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_versions_uploader` FOREIGN KEY (`uploaded_by`) REFERENCES `users` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -493,7 +493,7 @@ CREATE TABLE `documents` (
   `file_path` varchar(500) DEFAULT NULL,
   `mime_type` varchar(100) DEFAULT NULL,
   `file_size` bigint(20) unsigned DEFAULT NULL,
-  `description` text DEFAULT NULL,
+  `description` mediumtext DEFAULT NULL,
   `access_level` varchar(20) NOT NULL DEFAULT 'public',
   `download_count` int(11) NOT NULL DEFAULT 0,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
@@ -505,7 +505,7 @@ CREATE TABLE `documents` (
   CONSTRAINT `fk_documents_campus` FOREIGN KEY (`campus_id`) REFERENCES `campuses` (`campus_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_documents_category` FOREIGN KEY (`category_id`) REFERENCES `document_categories` (`category_id`),
   CONSTRAINT `fk_documents_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -532,13 +532,13 @@ CREATE TABLE `email_logs` (
   `submission_id` int(11) DEFAULT NULL,
   `recipient_email` varchar(150) DEFAULT NULL,
   `subject` varchar(255) DEFAULT NULL,
-  `body` text DEFAULT NULL,
+  `body` mediumtext DEFAULT NULL,
   `status` varchar(20) NOT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`email_log_id`),
   KEY `fk_email_submission` (`submission_id`),
   CONSTRAINT `fk_email_submission` FOREIGN KEY (`submission_id`) REFERENCES `contact_submissions` (`submission_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -565,7 +565,7 @@ CREATE TABLE `event_categories` (
   PRIMARY KEY (`category_id`),
   UNIQUE KEY `uq_event_categories_name` (`name`),
   UNIQUE KEY `uq_event_categories_id` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -654,8 +654,8 @@ CREATE TABLE `faculty_staff` (
   `position` varchar(150) DEFAULT NULL,
   `email` varchar(150) DEFAULT NULL,
   `contact_number` varchar(30) DEFAULT NULL,
-  `educational_background` text DEFAULT NULL,
-  `biography` text DEFAULT NULL,
+  `educational_background` mediumtext DEFAULT NULL,
+  `biography` mediumtext DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'active',
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
@@ -668,7 +668,7 @@ CREATE TABLE `faculty_staff` (
   CONSTRAINT `fk_faculty_department` FOREIGN KEY (`department_id`) REFERENCES `departments` (`department_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_faculty_photo` FOREIGN KEY (`photo_media_id`) REFERENCES `media` (`media_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_faculty_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -723,13 +723,13 @@ CREATE TABLE `faqs` (
   `faq_id` int(11) NOT NULL AUTO_INCREMENT,
   `campus_id` int(11) DEFAULT NULL,
   `question` varchar(255) NOT NULL,
-  `answer` text NOT NULL,
+  `answer` mediumtext NOT NULL,
   `display_order` int(11) NOT NULL DEFAULT 0,
   `status` varchar(20) NOT NULL DEFAULT 'published',
   PRIMARY KEY (`faq_id`),
   KEY `fk_faqs_campus` (`campus_id`),
   CONSTRAINT `fk_faqs_campus` FOREIGN KEY (`campus_id`) REFERENCES `campuses` (`campus_id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -765,7 +765,7 @@ CREATE TABLE `featured_items` (
   CONSTRAINT `fk_featured_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`user_id`),
   CONSTRAINT `fk_featured_event` FOREIGN KEY (`event_id`) REFERENCES `events` (`event_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_featured_news` FOREIGN KEY (`news_id`) REFERENCES `news` (`news_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -895,7 +895,7 @@ CREATE TABLE `homepage_section_items` (
   KEY `fk_items_media` (`media_id`),
   CONSTRAINT `fk_items_media` FOREIGN KEY (`media_id`) REFERENCES `media` (`media_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_items_section` FOREIGN KEY (`section_id`) REFERENCES `homepage_sections` (`section_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -928,7 +928,7 @@ CREATE TABLE `homepage_sections` (
   KEY `fk_sections_updater` (`updated_by`),
   CONSTRAINT `fk_sections_campus` FOREIGN KEY (`campus_id`) REFERENCES `campuses` (`campus_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_sections_updater` FOREIGN KEY (`updated_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1052,7 +1052,7 @@ CREATE TABLE `login_attempts` (
   PRIMARY KEY (`attempt_id`),
   KEY `fk_attempts_user` (`user_id`),
   CONSTRAINT `fk_attempts_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1083,12 +1083,12 @@ CREATE TABLE `media` (
   `file_size` bigint(20) unsigned DEFAULT NULL,
   `alt_text` varchar(255) DEFAULT NULL,
   `caption` varchar(255) DEFAULT NULL,
-  `description` text DEFAULT NULL,
+  `description` mediumtext DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`media_id`),
   KEY `fk_media_uploader` (`uploaded_by`),
   CONSTRAINT `fk_media_uploader` FOREIGN KEY (`uploaded_by`) REFERENCES `users` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1121,7 +1121,7 @@ CREATE TABLE `media_usages` (
   PRIMARY KEY (`usage_id`),
   KEY `fk_usages_media` (`media_id`),
   CONSTRAINT `fk_usages_media` FOREIGN KEY (`media_id`) REFERENCES `media` (`media_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1145,7 +1145,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) NOT NULL,
   `batch` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1198,7 +1198,7 @@ CREATE TABLE `navigation_items` (
   CONSTRAINT `fk_nav_page` FOREIGN KEY (`page_id`) REFERENCES `pages` (`page_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_nav_parent` FOREIGN KEY (`parent_id`) REFERENCES `navigation_items` (`nav_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_nav_updater` FOREIGN KEY (`updated_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1284,10 +1284,10 @@ CREATE TABLE `news_categories` (
   `category_id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(80) NOT NULL,
   `slug` varchar(150) DEFAULT NULL,
-  `description` text DEFAULT NULL,
+  `description` mediumtext DEFAULT NULL,
   PRIMARY KEY (`category_id`),
   UNIQUE KEY `uq_news_categories_name` (`name`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1318,7 +1318,7 @@ CREATE TABLE `news_category_map` (
   KEY `fk_ncm_category` (`category_id`),
   CONSTRAINT `fk_ncm_category` FOREIGN KEY (`category_id`) REFERENCES `news_categories` (`category_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_ncm_news` FOREIGN KEY (`news_id`) REFERENCES `news` (`news_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1347,7 +1347,7 @@ CREATE TABLE `newsletter_subscribers` (
   `subscribed_at` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`subscriber_id`),
   UNIQUE KEY `uq_subscribers_email` (`email`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1378,7 +1378,7 @@ CREATE TABLE `notifications` (
   PRIMARY KEY (`notification_id`),
   KEY `fk_notifications_user` (`user_id`),
   CONSTRAINT `fk_notifications_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1417,7 +1417,7 @@ CREATE TABLE `pages` (
   CONSTRAINT `fk_pages_campus` FOREIGN KEY (`campus_id`) REFERENCES `campuses` (`campus_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_pages_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`user_id`),
   CONSTRAINT `fk_pages_parent` FOREIGN KEY (`parent_page_id`) REFERENCES `pages` (`page_id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1447,7 +1447,7 @@ CREATE TABLE `password_reset_tokens` (
   UNIQUE KEY `uq_reset_token` (`token_hash`),
   KEY `fk_reset_user` (`user_id`),
   CONSTRAINT `fk_reset_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1473,7 +1473,7 @@ CREATE TABLE `permissions` (
   `module` varchar(50) DEFAULT NULL,
   PRIMARY KEY (`permission_id`),
   UNIQUE KEY `uq_permissions_code` (`code`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1500,7 +1500,7 @@ CREATE TABLE `program_accreditations` (
   PRIMARY KEY (`accreditation_id`),
   KEY `fk_pa_program` (`program_id`),
   CONSTRAINT `fk_pa_program` FOREIGN KEY (`program_id`) REFERENCES `programs` (`program_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1526,7 +1526,7 @@ CREATE TABLE `program_campuses` (
   KEY `fk_pc_campus` (`campus_id`),
   CONSTRAINT `fk_pc_campus` FOREIGN KEY (`campus_id`) REFERENCES `campuses` (`campus_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_pc_program` FOREIGN KEY (`program_id`) REFERENCES `programs` (`program_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1569,7 +1569,7 @@ CREATE TABLE `programs` (
   CONSTRAINT `fk_programs_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`user_id`),
   CONSTRAINT `fk_programs_curriculum` FOREIGN KEY (`curriculum_document_id`) REFERENCES `documents` (`document_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_programs_department` FOREIGN KEY (`department_id`) REFERENCES `departments` (`department_id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1598,7 +1598,7 @@ CREATE TABLE `role_permissions` (
   KEY `fk_rp_permission` (`permission_id`),
   CONSTRAINT `fk_rp_permission` FOREIGN KEY (`permission_id`) REFERENCES `permissions` (`permission_id`) ON DELETE CASCADE,
   CONSTRAINT `fk_rp_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`role_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1626,7 +1626,7 @@ CREATE TABLE `roles` (
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`role_id`),
   UNIQUE KEY `uq_roles_name` (`name`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1669,35 +1669,6 @@ CREATE TABLE `sessions` (
 
 LOCK TABLES `sessions` WRITE;
 /*!40000 ALTER TABLE `sessions` DISABLE KEYS */;
-INSERT INTO `sessions` VALUES
-('1bM4XhRm895g84QGa9915HuArF8wf9GOpHQJZIWC',1,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','YTo1OntzOjY6Il90b2tlbiI7czo0MDoiS3RiQ3g4THlMejZVWWswd1BsUnRBdEN1OGN2MDg5WEEySmRDaUdSeCI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDQ6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9ub3RpZmljYXRpb25zIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToxO3M6MTc6InBhc3N3b3JkX2hhc2hfd2ViIjtzOjY0OiIxZjIwNjVmNmMwN2QyNDc1OGU5OGViMGE5ZDhlNWUyNzlkNWEyZTRkODJiMmM3MWJjOTdiNmE5ZGJkYzc4YmE5Ijt9',1796214291),
-('2MD0tmDWUIaLO8BlZiM8B0cgZGiEU6ZsC3zd2hfK',1,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0','YTo1OntzOjY6Il90b2tlbiI7czo0MDoiTHpqbXRrYVRONHdjSzhUMFV4THE5U05YRmhtTnBtSDJhNFNEalZhZSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDQ6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9ub3RpZmljYXRpb25zIjtzOjU6InJvdXRlIjtOO31zOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToxO3M6MTc6InBhc3N3b3JkX2hhc2hfd2ViIjtzOjY0OiIxZjIwNjVmNmMwN2QyNDc1OGU5OGViMGE5ZDhlNWUyNzlkNWEyZTRkODJiMmM3MWJjOTdiNmE5ZGJkYzc4YmE5Ijt9',1796218058),
-('6yappAAIgViFJymAjvw092J5So30zRKfcWW4dfeB',NULL,'127.0.0.1','Mozilla/5.0','YTozOntzOjY6Il90b2tlbiI7czo0MDoienNudEJhbFZRMzlxdUhVTGxVUmQ3cGFJN0RxYmdJNmZQV05wZUF1TSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDM6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9zZXR1cC9zdGF0dXMiO3M6NToicm91dGUiO047fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=',1796213416),
-('b7F2Bn41RCnoPYTV9IwNGxOU5x6WRF4DxjKNPOT6',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0','YTozOntzOjY6Il90b2tlbiI7czo0MDoiYkhxYzFscTE0c1VadVFqRVhQdEtORU9PemltUzYydjZ3NkY3cndKMSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDE6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvY29udGFjdC9vcHRpb25zIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796221191),
-('dymhlrDXrwLTW2ElTo7TWx1q4JUNgGloxCbUu5Cn',NULL,'127.0.0.1','Mozilla/5.0','YTozOntzOjY6Il90b2tlbiI7czo0MDoiSVZWeFZDNUxJUVRRR1FuTlB5aGhCODBueHM2VTNSQnNNSTgyUldkMyI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDE6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvY29udGFjdC9vcHRpb25zIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796221168),
-('ECWhYoTxQ3aYN6KabeMvfvunZlJqmYhcQdwP8Hmf',1,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0','YTo1OntzOjY6Il90b2tlbiI7czo0MDoiOUJFZ3BWOE83NVRUSHRtenRBdkFoRVNOY3gwMzdFcnB3QzBXbXgwZyI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDQ6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9ub3RpZmljYXRpb25zIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToxO3M6MTc6InBhc3N3b3JkX2hhc2hfd2ViIjtzOjY0OiIxZjIwNjVmNmMwN2QyNDc1OGU5OGViMGE5ZDhlNWUyNzlkNWEyZTRkODJiMmM3MWJjOTdiNmE5ZGJkYzc4YmE5Ijt9',1796222844),
-('fzFyGnkekZMZdlkzSCancwjTBGniXKHvjvAQz0af',NULL,'127.0.0.1','Python-urllib/3.14','YTozOntzOjY6Il90b2tlbiI7czo0MDoiQjJ6cnhJcGVSVWFJTm9hR0hjWDBWZlZzMHFoYWVjWjVOcGhob05MRSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9jc3JmIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796213367),
-('fZo8CEpcs7ihHLTwWC1l6YnJi9BXfL67CeyiV7PZ',NULL,'127.0.0.1','Mozilla/5.0','YTozOntzOjY6Il90b2tlbiI7czo0MDoia01ST2h6UzhnblNQRG9wZEtVSXZLZTJxdzN5OEtYZzVGTHdFb2d5WSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9jc3JmIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796213416),
-('H2wZPVLXdzro0vho9bl1KIy0qr4POhtu53PbLF6o',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0','YTozOntzOjY6Il90b2tlbiI7czo0MDoiRUlWS2luNUtySlhCNHFLTHdiQ3NmdWNxd0JwRDBmUGFWczRzVU95UyI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9jc3JmIjtzOjU6InJvdXRlIjtOO319',1796217024),
-('hRvzWDYas3cHBzqnt3z1srK376XB53TLghqv2Uy2',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0','YTozOntzOjY6Il90b2tlbiI7czo0MDoiVlRGY3lVMXprNzhOd3dnck1QSkJWUnpYM0p3VW1NcTBlZU1mamg1ayI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9jc3JmIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796221472),
-('I9ZeCijFsQnuVyZcVcgTmyl2wZK0vZwr2cuzoOc7',NULL,'127.0.0.1','Mozilla/5.0 (Linux; Android 14; SM-A236E Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/157.0.8103.50 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/588.1.0.66.98;]','YTozOntzOjY6Il90b2tlbiI7czo0MDoiZ3lvYTR0SWxsaUZiNVVwT21YY1JyTGtDcEVtOEphR1N6QkFHQ0RBVyI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDE6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvY29udGFjdC9vcHRpb25zIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796215945),
-('ITOytZMWA1OwhWU4qmikqZzLAy6L9SS4FpjZjDpc',1,'127.0.0.1','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','YTo1OntzOjY6Il90b2tlbiI7czo0MDoiMTBDYXpkdVc0SFVpTmcxMW5EcEV2Sm1KTXNIMGpJRXlsNWVZc2xrSiI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDQ6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9ub3RpZmljYXRpb25zIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToxO3M6MTc6InBhc3N3b3JkX2hhc2hfd2ViIjtzOjY0OiIxZjIwNjVmNmMwN2QyNDc1OGU5OGViMGE5ZDhlNWUyNzlkNWEyZTRkODJiMmM3MWJjOTdiNmE5ZGJkYzc4YmE5Ijt9',1796214594),
-('iwTfbW2aP8nu6ECmTd84rCHKjqiPa3y2gs9aePKw',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0','YTozOntzOjY6Il90b2tlbiI7czo0MDoiWmRhRzRCUm5tMzdseUlnQTQxQnA5UFczbEg3U2ZtTVJNcldUY3E0ZCI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9jc3JmIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796216705),
-('jBVwbxS8S8NVckzWdNhaIBzweQsVkkXDBAVcVQ4K',1,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0','YTo1OntzOjY6Il90b2tlbiI7czo0MDoiOFNkeEdjd1NoWXM5OWxtYVh1UkNoZTI0SndKUnM3R2ZUNkRSMGJIeCI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9jc3JmIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToxO3M6MTc6InBhc3N3b3JkX2hhc2hfd2ViIjtzOjY0OiIxZjIwNjVmNmMwN2QyNDc1OGU5OGViMGE5ZDhlNWUyNzlkNWEyZTRkODJiMmM3MWJjOTdiNmE5ZGJkYzc4YmE5Ijt9',1796218208),
-('KIfM7rvlfL63PGxJ3hyW9X7A60oiNorpAaKXXJz5',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0','YTozOntzOjY6Il90b2tlbiI7czo0MDoiUmFVZ1BnQWVqZkVzaUg2WnFDcnM1Q2Q3S1kzQ3M2SjFCU1FLd1hvNiI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzM6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvbWVkaWEvMSI7czo1OiJyb3V0ZSI7czo5OiJjbXMubWVkaWEiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796218358),
-('KwGecCFySsdkwbBVPHj7NB8HfMCaCBa1JZKuQTb9',NULL,'127.0.0.1','Mozilla/5.0','YTozOntzOjY6Il90b2tlbiI7czo0MDoiZmdheUQ0dHN4ZGtCSmE0djYyMUpIdDZHOWJKbHE5cVpDd3lxVDBKTSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9jc3JmIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796218720),
-('kXIVewtySGBFrbtXI9zQDP9M99ms1paR3EdwKemt',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','YTozOntzOjY6Il90b2tlbiI7czo0MDoiZWlrTkRPQ0Y2OE0xVGd2RHBHV2pKYUFteElJazNjeFVLR2g3U2VEbSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDE6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvY29udGFjdC9vcHRpb25zIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796217484),
-('LIp0NnA1dQMEPTsN0umaDqgB6qkaQJj9De4xFBcU',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','YTozOntzOjY6Il90b2tlbiI7czo0MDoiRGJDcExWbHZWYmtsU09BcXc4RFhRdGsxd2ZTektoekZWUkxpVWhJUiI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9jc3JmIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796216707),
-('luwShDXDfv5AFkoiajKkIURSiGVlSql6tYajunpZ',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36','YTozOntzOjY6Il90b2tlbiI7czo0MDoieHFFa0dMOUFjVm1DZldEc0NRazE0c1E0YTZ0enNaQXVGSVY5VXg4TCI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDE6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvY29udGFjdC9vcHRpb25zIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796216028),
-('mbTRSual0JSOJWRcIEqGD6jaYpdHpiIh3iCBqr88',1,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','YTo1OntzOjY6Il90b2tlbiI7czo0MDoiUFpJdWFSNjBVNnJCZ212RGVJbXB4bUZ5SDdwenVqcDliM1NIdHFhOCI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9jc3JmIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToxO3M6MTc6InBhc3N3b3JkX2hhc2hfd2ViIjtzOjY0OiIxZjIwNjVmNmMwN2QyNDc1OGU5OGViMGE5ZDhlNWUyNzlkNWEyZTRkODJiMmM3MWJjOTdiNmE5ZGJkYzc4YmE5Ijt9',1796217016),
-('mvAGtMTRIknqDzmZtjhCN70bQW6KBrox36uCGHHN',NULL,'127.0.0.1','','YTozOntzOjY6Il90b2tlbiI7czo0MDoiNTBBbkdtUUE4cWM2OU43c0RPb3V5MDJIUFVHYXc0R2h4cXlHQ2hSYiI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzM6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9tZSI7czo1OiJyb3V0ZSI7Tjt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==',1796213367),
-('o6wjktlMWuTusDwrT6duk8L1EzwDuJoMPscg3VOm',1,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0','YTo1OntzOjY6Il90b2tlbiI7czo0MDoiNlBUenBxenRzMnJLajgzTm1qOVk1bWVCMnF3OTFjdGNhUWJ0OTk3byI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDQ6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9ub3RpZmljYXRpb25zIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToxO3M6MTc6InBhc3N3b3JkX2hhc2hfd2ViIjtzOjY0OiIxZjIwNjVmNmMwN2QyNDc1OGU5OGViMGE5ZDhlNWUyNzlkNWEyZTRkODJiMmM3MWJjOTdiNmE5ZGJkYzc4YmE5Ijt9',1796218358),
-('RVE1l3zPmofzzZ5dTq4ljCOsybVUGZ7mnjOPQdkm',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0','YTozOntzOjY6Il90b2tlbiI7czo0MDoiVXVRN0J0WEZrakxqRnJMY0JDVXJpczhIakhURlBIMmtraUhpcjhIMSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzM6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvbWVkaWEvMSI7czo1OiJyb3V0ZSI7czo5OiJjbXMubWVkaWEiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796218354),
-('SeJV4jTbtg6Qj4Nw61QoWiYPXbn2cC8aVFgorQSE',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','YTozOntzOjY6Il90b2tlbiI7czo0MDoiMDV0TVBMUHAzMVlMaE91WHRUVERyM015M3huY0pJODNmbkFROVNWcSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9jc3JmIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796214159),
-('Sl0cfRrxacbRQOHVii0dtJRwsCSmrzhbfHVoeQ5V',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0','YTozOntzOjY6Il90b2tlbiI7czo0MDoiZk52VVpqV3dyU1JXNjAzS1FKeFdxYm9UdkRCbjRzTk9keGdsME5pQyI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9jc3JmIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796213551),
-('wn1pu7rpjrVsYmZI6BDSgiJONPCo9ZdDkybkajqf',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','YTozOntzOjY6Il90b2tlbiI7czo0MDoiWVZrS1BkcG1zTkR1QVRNM2dCcThYWFcwMUZKWFRrNkFwbXBId0VaTSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDE6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvY29udGFjdC9vcHRpb25zIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796222701),
-('wNVwwiz5wbp3S9mcNDgEYWzJovqnF23gv1ITHZrO',NULL,'127.0.0.1','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','YTozOntzOjY6Il90b2tlbiI7czo0MDoiSUNoRmVhRklGVWdnbmxVZXVRWW1JTDRoa0xGSjhTQnNZSlhQVU9NZSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9jc3JmIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796214469),
-('zZAutkKiI7poTs9LD9bX8Y2SFFiP6QWph9XkyvKF',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','YTozOntzOjY6Il90b2tlbiI7czo0MDoiQ3R3ZTBvMkhmQnQ5S25JZklXcWllYzBYU0Z3aXlSRHB2bFRKZFk1OSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMS9hcGkvYXV0aC9jc3JmIjtzOjU6InJvdXRlIjtOO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19',1796213633);
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1710,13 +1681,13 @@ DROP TABLE IF EXISTS `site_settings`;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `site_settings` (
   `setting_key` varchar(100) NOT NULL,
-  `setting_value` text DEFAULT NULL,
+  `setting_value` mediumtext DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`setting_key`),
   KEY `fk_settings_updater` (`updated_by`),
   CONSTRAINT `fk_settings_updater` FOREIGN KEY (`updated_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1768,7 +1739,7 @@ CREATE TABLE `themes` (
   KEY `fk_themes_preview` (`preview_media_id`),
   CONSTRAINT `fk_themes_campus` FOREIGN KEY (`campus_id`) REFERENCES `campuses` (`campus_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_themes_preview` FOREIGN KEY (`preview_media_id`) REFERENCES `media` (`media_id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1806,7 +1777,7 @@ CREATE TABLE `user_sessions` (
   UNIQUE KEY `uq_user_sessions_token` (`token_hash`),
   KEY `fk_sessions_user` (`user_id`),
   CONSTRAINT `fk_sessions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1859,7 +1830,7 @@ CREATE TABLE `users` (
   CONSTRAINT `fk_users_campus` FOREIGN KEY (`campus_id`) REFERENCES `campuses` (`campus_id`),
   CONSTRAINT `fk_users_college` FOREIGN KEY (`college_id`) REFERENCES `colleges` (`college_id`) ON DELETE SET NULL,
   CONSTRAINT `fk_users_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`role_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1869,8 +1840,8 @@ CREATE TABLE `users` (
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,2,'admin',1,NULL,NULL,'mariasantos','Maria','Santos','Maria Santos','maria.santos@university.edu','$2y$12$GT5r63kSyxMSVsm5n6y1xOzNG8aG1SdTvuyRu8kxaSNqd/EHJR6wa','active',0,NULL,NULL,NULL,0,NULL,0,'2026-11-16 18:01:52','2026-12-03 08:44:44'),
-(2,3,'editor',1,NULL,NULL,'johnreyes','John','Reyes','John Reyes','john.reyes@university.edu','$2b$12$TgTYpcxmVQSmNXQDWHaq/.IanuriVaWZEyIMpMIh8iblMT/E9v8OW','active',0,NULL,NULL,NULL,0,NULL,0,'2026-11-16 18:01:52','2026-11-16 18:21:00');
+(1,2,'admin',1,NULL,NULL,'mariasantos','Maria','Santos','Maria Santos','maria.santos@university.edu','!disabled!','active',0,NULL,NULL,NULL,0,NULL,0,'2026-11-16 18:01:52','2026-12-03 08:44:44'),
+(2,3,'editor',1,NULL,NULL,'johnreyes','John','Reyes','John Reyes','john.reyes@university.edu','!disabled!','active',0,NULL,NULL,NULL,0,NULL,0,'2026-11-16 18:01:52','2026-11-16 18:21:00');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1912,7 +1883,7 @@ USE `psu_cms_admin`;
 /*!50001 SET character_set_results     = utf8mb4 */;
 /*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
+/*!50013 SQL SECURITY INVOKER */
 /*!50001 VIEW `v_psu_glance_stats` AS select (select count(0) from `campuses` where `campuses`.`status` = 'active') AS `campuses`,(select count(0) from `colleges` where `colleges`.`status` = 'active') AS `colleges`,(select count(0) from `departments` where `departments`.`status` = 'active') AS `departments`,(select count(0) from `programs` where `programs`.`status` = 'active') AS `programs`,(select count(0) from `faculty_staff` where `faculty_staff`.`status` = 'active') AS `faculty` */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -1927,4 +1898,4 @@ USE `psu_cms_admin`;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-30 22:45:43
+-- Dump completed on 2026-12-30 23:06:03

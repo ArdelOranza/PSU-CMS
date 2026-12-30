@@ -10,8 +10,8 @@ against that database. Other prototype screens still use `localStorage`.
 
 ## Run it
 From the repo root, run the API with `php -S 127.0.0.1:8001 api/index.php`.
-In a second terminal at the repo root, run `php -S localhost:8000 admin-ui/router.php` and visit
-`http://localhost:8000/admin-ui/`. See [README.md](../README.md) for database and `config.php` setup.
+In a second terminal at the repo root, run `php -S 127.0.0.1:8000 admin-ui/router.php` and visit
+`http://127.0.0.1:8000/admin-ui/`. See [README.md](../README.md) for database and `config.php` setup.
 
 The sign-in and initial setup pages are public. Other admin HTML pages are served
 only after the router or Apache access gate verifies the API session.

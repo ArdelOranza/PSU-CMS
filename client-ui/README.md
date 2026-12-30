@@ -4,9 +4,9 @@ Static HTML / CSS / vanilla JS. No frameworks, no CDN, no inline scripts or styl
 works under the CSP in `bootstrap.php` (`script-src 'self'; style-src 'self'`).
 
 ## Run it
-From the repo root: `php -S localhost:8000`, then open
-- `http://localhost:8000/client-ui/contact/contact.html`
-- `http://localhost:8000/client-ui/utility/404.html`
+From the repo root: `php -S 127.0.0.1:8000 admin-ui/router.php`, then open
+- `http://127.0.0.1:8000/client-ui/contact/contact.html`
+- `http://127.0.0.1:8000/client-ui/utility/404.html`
 
 (Any static server works. Opening the files directly with `file://` will not load the shared header/footer.)
 
@@ -124,8 +124,8 @@ Vision, mission and descriptions are the design's placeholder text. None of it i
 `curriculumFile: 'assets/documents/curriculum/bs-information-technology.pdf'` for that program. Until then the Download button
 opens `placeholder-curriculum.pdf` and says it is a placeholder.
 
-**Open with a local server** (the header/footer are loaded with `fetch`): `php -S localhost:8000` from the repo root, then
-`http://localhost:8000/client-ui/academics/colleges.html`.
+**Open with a local server** (the header/footer are loaded with `fetch`): `php -S 127.0.0.1:8000 admin-ui/router.php` from the repo root, then
+`http://127.0.0.1:8000/client-ui/academics/colleges.html`.
 
 **Not included:** a programs list inside Department Details (it is not in the UX screen), real login/admin editing of this data
 (the admin screens use their own sample data and are not connected yet), and the brand font files (see "Known limits / TODO" above; the Academics pages use the shared font stack automatically once it is added).

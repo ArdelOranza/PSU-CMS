@@ -10,7 +10,7 @@ INSERT IGNORE INTO `homepage_settings` (`setting_key`, `setting_value`, `created
   ('glance_programs_label', 'Academic Programs', NOW(), NOW()),
   ('glance_faculty_label', 'Faculty & Staff', NOW(), NOW());
 
-CREATE OR REPLACE VIEW `v_psu_glance_stats` AS
+CREATE OR REPLACE SQL SECURITY INVOKER VIEW `v_psu_glance_stats` AS
 SELECT
   (SELECT COUNT(*) FROM `campuses` WHERE `status` = 'active') AS `campuses`,
   (SELECT COUNT(*) FROM `colleges` WHERE `status` = 'active') AS `colleges`,

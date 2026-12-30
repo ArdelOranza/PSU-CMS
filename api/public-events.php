@@ -30,7 +30,7 @@ foreach ($rows as $row) {
         'organizer' => $row['organizer'] ?? '',
         'state' => 'published',
         'banner' => $row['cover_media_id']
-            ? 'http://' . $_SERVER['HTTP_HOST'] . '/api/public/media/' . $row['cover_media_id']
+            ? api_base_url() . 'public/media/' . $row['cover_media_id']
             : '',
     ];
 }

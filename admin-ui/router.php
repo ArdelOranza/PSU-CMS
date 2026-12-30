@@ -18,6 +18,11 @@ if (preg_match('~(?:\A|/)\.\.?(/|\z)|\0~', $path)
     exit;
 }
 
+if ($path === '/api' || str_starts_with($path, '/api/')) {
+    require __DIR__ . '/../api/index.php';
+    return true;
+}
+
 if (strncasecmp($path, '/admin-ui/', 10) !== 0) {
     return false;
 }

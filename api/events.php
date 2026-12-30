@@ -39,7 +39,7 @@ function event_json(array $row): array
         'organizer' => $row['organizer'] ?? '',
         'state' => in_array($row['status'], $known, true) ? $row['status'] : 'draft',
         'banner' => $row['cover_media_id']
-            ? 'http://' . $_SERVER['HTTP_HOST'] . '/api/public/media/' . $row['cover_media_id']
+            ? api_base_url() . 'public/media/' . $row['cover_media_id']
             : '',
     ];
 }

@@ -31,7 +31,7 @@ $banners = function (string $where = '') use ($pdo): array {
     return array_map(function ($row) {
         $row['is_active'] = (bool) $row['is_active'];
         $row['image_url'] = $row['image_path']
-            ? 'http://' . $_SERVER['HTTP_HOST'] . '/api/homepage/banners/' . $row['banner_id'] . '/image'
+            ? api_base_url() . 'homepage/banners/' . $row['banner_id'] . '/image'
             : null;
         unset($row['image_path']);
         return $row;

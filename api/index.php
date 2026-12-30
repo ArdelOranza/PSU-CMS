@@ -34,6 +34,12 @@ function send_json($data, int $status = 200): void
     exit;
 }
 
+function api_base_url(): string
+{
+    $scheme = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
+    return $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1') . '/api/';
+}
+
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
 if ($method === 'GET' && $path === '/api/public/events') {

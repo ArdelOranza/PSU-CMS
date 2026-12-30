@@ -5,7 +5,7 @@ if ($method !== 'GET' || !in_array($path, ['/api/public/options', '/api/public/m
     return;
 }
 $all = fn(string $sql): array => $pdo->query($sql)->fetchAll();
-$base = 'http://' . $_SERVER['HTTP_HOST'] . '/api/';
+$base = api_base_url();
 
 if ($path === '/api/health') {
     require_user($pdo);
@@ -37,12 +37,19 @@ if ($path === '/api/public/media') {
     $like = '%' . addcslashes(trim((string) ($_GET['q'] ?? '')), '%_\\') . '%';
     $stmt = $pdo->prepare("SELECT media_id AS id, file_name AS fileName, COALESCE(title, '') AS title, mime_type AS mimeType,
         file_size AS fileSize, COALESCE(alt_text, '') AS altText, COALESCE(caption, '') AS caption,
-        COALESCE(description, '') AS description, created_at AS createdAt FROM media
+        COALESCE(description, '') AS description, created_at AS createdAt, file_path FROM media
         WHERE mime_type IN ('image/jpeg', 'image/png', 'image/gif', 'image/webp')
         AND (file_name LIKE ? OR COALESCE(title, '') LIKE ? OR COALESCE(alt_text, '') LIKE ? OR COALESCE(caption, '') LIKE ?)
         ORDER BY media_id DESC LIMIT 100");
     $stmt->execute([$like, $like, $like, $like]);
-    send_json(array_map(fn($r) => $r + ['available' => true, 'url' => $base . 'public/media/' . $r['id']], $stmt->fetchAll()));
+    send_json(array_map(function (array $r) use ($base): array {
+        $saved = (string) $r['file_path'];
+        unset($r['file_path']);
+        $file = __DIR__ . '/../storage/app/public/' . preg_replace('#^/storage/#', '', $saved);
+        $r['available'] = strpos($saved, '/storage/') === 0 && is_file($file);
+        $r['url'] = $base . 'public/media/' . $r['id'];
+        return $r;
+    }, $stmt->fetchAll()));
 }
 
 // ---------- Search ----------
@@ -80,10 +87,14 @@ foreach ($faculty as &$person) {
 }
 unset($person);
 $documents = array_map(function ($d) use ($base) {
+    $saved = (string) ($d['file_path'] ?? '');
+    $file = __DIR__ . '/../storage/app/'
+        . (strpos($saved, 'private/') === 0 ? $saved : 'public/' . preg_replace('#^/storage/#', '', $saved));
+    $available = (strpos($saved, 'private/') === 0 || strpos($saved, '/storage/') === 0) && is_file($file);
     return ['id' => (int) $d['document_id'], 'title' => $d['title'] ?? '', 'fileName' => $d['file_name'],
         'mimeType' => $d['mime_type'], 'fileSize' => (int) $d['file_size'], 'description' => $d['description'] ?? '',
         'categoryName' => $d['category_name'] ?? 'Uncategorized', 'createdAt' => $d['created_at'],
-        'accessLevel' => $d['access_level'], 'available' => true,
+        'accessLevel' => $d['access_level'], 'available' => $available,
         'url' => $base . ($d['access_level'] === 'public' ? 'public' : 'staff') . '/documents/' . $d['document_id']];
 }, $all('SELECT d.*, c.name AS category_name FROM documents d
     LEFT JOIN document_categories c ON c.category_id = d.category_id ORDER BY d.document_id DESC LIMIT 100'));

@@ -19,6 +19,8 @@ RedirectMatch 404 "(?i)^/storage(?:/|$)"
   RewriteEngine On
   RewriteRule "(^|/)\.(?!well-known/)" - [F,L]
   RewriteRule "^(tests|migrations)/" - [F,L]
+  RewriteRule ^api/index\.php$ - [L]
+  RewriteRule ^api(?:/.*)?$ api/index.php [QSA,L]
 </IfModule>
 
 <IfModule mod_alias.c>

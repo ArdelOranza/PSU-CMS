@@ -1,4 +1,4 @@
-/* Public Contact & Feedback form backed by the local Laravel API. */
+/* Public Contact & Feedback form backed by the local plain-PHP API. */
 (function () {
   var cfg = CMS.config, ui = CMS.ui, el = ui.el;
 

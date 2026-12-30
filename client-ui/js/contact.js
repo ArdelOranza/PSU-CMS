@@ -1,4 +1,4 @@
-/* Contact Us: client-side validation, then POST /api/contact-submissions (Laravel).
+/* Contact Us: client-side validation, then POST /api/contact-submissions (plain-PHP API).
    The campus list comes from GET /api/contact/options. */
 (function () {
   'use strict';
@@ -13,7 +13,7 @@
   var leadText = document.getElementById('page-lead');
   var successTitle = document.getElementById('success-title');
 
-  var API = (location.protocol === 'https:' ? 'https:' : 'http:') + '//' + (location.hostname || '127.0.0.1') + ':8001/api';
+  var API = (window.CMS && CMS.config && CMS.config.apiBase) ? CMS.config.apiBase : 'http://127.0.0.1:8001/api';
   var csrf = '';
 
   function api(path, opts) {

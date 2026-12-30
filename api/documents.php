@@ -80,7 +80,7 @@ $select = 'SELECT d.*, c.name AS category_name, u.full_name AS uploader
     LEFT JOIN users u ON u.user_id = d.created_by';
 
 $format = function (array $row) use ($public): array {
-    $base = 'http://' . $_SERVER['HTTP_HOST'] . '/api/';
+    $base = api_base_url();
     $prefix = !$public ? '' : ($row['access_level'] === 'public' ? 'public/' : 'staff/');
     $saved = (string) $row['file_path'];
     $storage = __DIR__ . '/../storage/app/';

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   homepage.js — Homepage Management screens, connected to the Laravel API
+   homepage.js — Homepage Management screens, connected to the plain-PHP API
    (/api/homepage/*). One file, one page per <body data-hp="...">:
      overview | banners | banner-form | editor | featured
    Needs: config.js, sanitize.js, ui.js, layout.js, api-client.js

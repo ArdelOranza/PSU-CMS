@@ -407,7 +407,7 @@
     if (parsedLayout) applyPublicLayout(parsedLayout);
   } catch (e) {}
 
-  // 3. Sync live theme & layout from Laravel /api/public/options
+  // 3. Sync live theme & layout from the plain-PHP API (/api/public/options)
   var apiBase = (window.CMS && CMS.config && CMS.config.apiBase)
     ? CMS.config.apiBase
     : ((window.location.protocol === 'http:' || window.location.protocol === 'https:' ? window.location.protocol : 'http:') + '//' + (window.location.hostname || '127.0.0.1') + ':8001/api');

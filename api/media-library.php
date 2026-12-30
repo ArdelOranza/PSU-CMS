@@ -34,7 +34,7 @@ $format = function (array $row): array {
         'description' => $row['description'] ?? '',
         'createdAt' => $row['created_at'],
         'available' => is_file($file),
-        'url' => 'http://' . $_SERVER['HTTP_HOST'] . '/api/media/' . $row['media_id'],
+        'url' => api_base_url() . 'media/' . $row['media_id'],
     ];
 };
 $find = function (int $findId) use ($pdo, $format): array {
