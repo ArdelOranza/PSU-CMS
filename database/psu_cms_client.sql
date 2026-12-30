@@ -127,7 +127,7 @@ CREATE TABLE `announcements` (
 LOCK TABLES `announcements` WRITE;
 /*!40000 ALTER TABLE `announcements` DISABLE KEYS */;
 INSERT INTO `announcements` VALUES
-(1,1,NULL,1,1,'Enrollment Opens December 1','Maria Santos','Enrollment for the next term opens on December 1. See the attached guide.','high','2026-11-10 08:00:00','2026-12-31 23:59:59',1,'published','2026-11-16 18:01:52','2026-12-03 09:07:32'),
+(1,1,NULL,1,1,'Enrollment Opens December 1','Maria Santos','Enrollment for the next term opens on December 1. See the attached guide.','high','2026-11-10 08:00:00','2026-12-31 23:59:59',NULL,'published','2026-11-16 18:01:52','2026-12-03 09:07:32'),
 (2,NULL,NULL,5,2,'Library Extended Hours','John Reyes','The library will stay open until midnight during final exams.','normal',NULL,'2026-12-20 23:59:59',NULL,'draft','2026-11-16 18:01:52','2026-11-16 18:01:52');
 /*!40000 ALTER TABLE `announcements` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -211,9 +211,9 @@ CREATE TABLE `campuses` (
 
 LOCK TABLES `campuses` WRITE;
 /*!40000 ALTER TABLE `campuses` DISABLE KEYS */;
-INSERT INTO `campuses` VALUES
-(1,'LC','Lingayen Campus','Alvear St., Poblacion, Lingayen, 2401 Pangasinan',1,'active','2026-11-16 18:01:52','2026-11-16 18:09:57',1),
-(2,'UCC','Urdaneta City Campus','Urdaneta City, Pangasinan',0,'active','2026-11-16 18:01:52','2026-11-16 18:10:35',NULL);
+INSERT INTO `campuses` (`campus_id`, `code`, `name`, `address`, `is_main`, `status`, `created_at`, `updated_at`) VALUES
+(1,'LC','Lingayen Campus','Alvear St., Poblacion, Lingayen, 2401 Pangasinan',1,'active','2026-11-16 18:01:52','2026-11-16 18:09:57'),
+(2,'UCC','Urdaneta City Campus','Urdaneta City, Pangasinan',0,'active','2026-11-16 18:01:52','2026-11-16 18:10:35');
 /*!40000 ALTER TABLE `campuses` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -258,7 +258,7 @@ CREATE TABLE `colleges` (
 LOCK TABLES `colleges` WRITE;
 /*!40000 ALTER TABLE `colleges` DISABLE KEYS */;
 INSERT INTO `colleges` VALUES
-(1,1,1,'College of Engineering','college-of-engineering','COE','Dr. Ana Villanueva','coe@psu.edu.ph','Engineering and technology programs.','active',2,NULL,'2026-11-16 18:01:52','2026-11-16 18:12:33'),
+(1,1,1,'College of Engineering','college-of-engineering','COE','Dr. Ana Villanueva','coe@psu.edu.ph','Engineering and technology programs.','active',NULL,NULL,'2026-11-16 18:01:52','2026-11-16 18:12:33'),
 (2,1,1,'College of Arts and Sciences','college-of-arts-and-sciences','CAS','Dr. Paolo Mendoza','cas@psu.edu.ph','Liberal arts, natural and social sciences.','active',NULL,NULL,'2026-11-16 18:01:52','2026-11-16 18:12:33');
 /*!40000 ALTER TABLE `colleges` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -630,7 +630,7 @@ CREATE TABLE `events` (
 LOCK TABLES `events` WRITE;
 /*!40000 ALTER TABLE `events` DISABLE KEYS */;
 INSERT INTO `events` VALUES
-(1,1,NULL,1,1,1,'Annual Research Symposium','annual-research-symposium','Faculty and students present their latest research.','Main Auditorium','Office of Research','2026-12-05 09:00:00','2026-12-05 17:00:00','2026-11-16 18:01:52','published','2026-11-16 18:01:52','2026-11-16 18:01:52'),
+(1,1,NULL,1,NULL,1,'Annual Research Symposium','annual-research-symposium','Faculty and students present their latest research.','Main Auditorium','Office of Research','2026-12-05 09:00:00','2026-12-05 17:00:00','2026-11-16 18:01:52','published','2026-11-16 18:01:52','2026-11-16 18:01:52'),
 (2,1,NULL,5,NULL,2,'Founders Day Festival','founders-day-festival','A day of food, music and games to celebrate the founding of the university.','University Quadrangle','Student Council','2027-01-20 10:00:00','2027-01-20 20:00:00',NULL,'draft','2026-11-16 18:01:52','2026-11-16 18:01:52');
 /*!40000 ALTER TABLE `events` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -1207,21 +1207,21 @@ CREATE TABLE `navigation_items` (
 
 LOCK TABLES `navigation_items` WRITE;
 /*!40000 ALTER TABLE `navigation_items` DISABLE KEYS */;
-INSERT INTO `navigation_items` VALUES
-(1,NULL,NULL,NULL,'primary','Home','@/client-ui/home/home-screen.html',1,1,'2026-12-30 22:45:30',0),
-(2,NULL,NULL,NULL,'primary','News',NULL,1,2,'2026-12-30 22:45:30',0),
-(3,NULL,NULL,NULL,'primary','Events','@/client-ui/events/events.php',1,3,'2026-12-30 22:45:30',0),
-(4,NULL,NULL,NULL,'primary','Academics',NULL,1,4,'2026-12-30 22:45:30',0),
-(5,NULL,NULL,NULL,'primary','Faculty & Staff','@/client-ui/faculty/directory.html',1,5,'2026-12-30 22:45:30',0),
-(6,NULL,NULL,NULL,'primary','Resources',NULL,1,6,'2026-12-30 22:45:30',0),
-(7,NULL,NULL,NULL,'primary','Contact','@/client-ui/contact/contact.html',1,7,'2026-12-30 22:45:30',0),
-(8,2,NULL,NULL,'primary','News','@/client-ui/news/news.php',1,1,'2026-12-30 22:45:30',2),
-(9,2,NULL,NULL,'primary','Announcements','@/client-ui/announcements/announcements.php',1,2,'2026-12-30 22:45:30',2),
-(10,4,NULL,NULL,'primary','Colleges','@/client-ui/academics/colleges.html',1,1,'2026-12-30 22:45:30',4),
-(11,4,NULL,NULL,'primary','Departments','@/client-ui/academics/departments.html',1,2,'2026-12-30 22:45:30',4),
-(12,4,NULL,NULL,'primary','Academic Programs','@/client-ui/academics/academic-programs.html',1,3,'2026-12-30 22:45:30',4),
-(13,6,NULL,NULL,'primary','Documents','@/client-ui/resources/documents.html',1,1,'2026-12-30 22:45:30',6),
-(14,6,NULL,NULL,'primary','Media Library','@/client-ui/resources/media.html',1,2,'2026-12-30 22:45:30',6);
+INSERT INTO `navigation_items` (`nav_id`, `parent_id`, `page_id`, `updated_by`, `location`, `label`, `url`, `is_visible`, `display_order`, `updated_at`) VALUES
+(1,NULL,NULL,NULL,'primary','Home','@/client-ui/home/home-screen.html',1,1,'2026-12-30 22:45:30'),
+(2,NULL,NULL,NULL,'primary','News',NULL,1,2,'2026-12-30 22:45:30'),
+(3,NULL,NULL,NULL,'primary','Events','@/client-ui/events/events.php',1,3,'2026-12-30 22:45:30'),
+(4,NULL,NULL,NULL,'primary','Academics',NULL,1,4,'2026-12-30 22:45:30'),
+(5,NULL,NULL,NULL,'primary','Faculty & Staff','@/client-ui/faculty/directory.html',1,5,'2026-12-30 22:45:30'),
+(6,NULL,NULL,NULL,'primary','Resources',NULL,1,6,'2026-12-30 22:45:30'),
+(7,NULL,NULL,NULL,'primary','Contact','@/client-ui/contact/contact.html',1,7,'2026-12-30 22:45:30'),
+(8,2,NULL,NULL,'primary','News','@/client-ui/news/news.php',1,1,'2026-12-30 22:45:30'),
+(9,2,NULL,NULL,'primary','Announcements','@/client-ui/announcements/announcements.php',1,2,'2026-12-30 22:45:30'),
+(10,4,NULL,NULL,'primary','Colleges','@/client-ui/academics/colleges.html',1,1,'2026-12-30 22:45:30'),
+(11,4,NULL,NULL,'primary','Departments','@/client-ui/academics/departments.html',1,2,'2026-12-30 22:45:30'),
+(12,4,NULL,NULL,'primary','Academic Programs','@/client-ui/academics/academic-programs.html',1,3,'2026-12-30 22:45:30'),
+(13,6,NULL,NULL,'primary','Documents','@/client-ui/resources/documents.html',1,1,'2026-12-30 22:45:30'),
+(14,6,NULL,NULL,'primary','Media Library','@/client-ui/resources/media.html',1,2,'2026-12-30 22:45:30');
 /*!40000 ALTER TABLE `navigation_items` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1268,7 +1268,7 @@ CREATE TABLE `news` (
 LOCK TABLES `news` WRITE;
 /*!40000 ALTER TABLE `news` DISABLE KEYS */;
 INSERT INTO `news` VALUES
-(1,1,NULL,1,1,'Class of 2026 Graduation Ceremony','class-of-2026-graduation-ceremony','Maria Santos','Over 1,200 students graduated this year.','The university celebrated the graduation of the Class of 2026 at the Main Campus gymnasium.','2026-06-15 10:00:00',0,'published','2026-11-16 18:01:52','2026-11-16 18:01:52'),
+(1,1,NULL,NULL,1,'Class of 2026 Graduation Ceremony','class-of-2026-graduation-ceremony','Maria Santos','Over 1,200 students graduated this year.','The university celebrated the graduation of the Class of 2026 at the Main Campus gymnasium.','2026-06-15 10:00:00',0,'published','2026-11-16 18:01:52','2026-11-16 18:01:52'),
 (2,2,NULL,NULL,2,'New Research Laboratory Opens','new-research-laboratory-opens','John Reyes','A new lab supports sustainable energy research.','The North Campus opened a state-of-the-art laboratory dedicated to sustainable energy research.',NULL,0,'draft','2026-11-16 18:01:52','2026-11-16 18:01:52');
 /*!40000 ALTER TABLE `news` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -1900,8 +1900,8 @@ CREATE TABLE `users` (
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,2,'admin',1,NULL,NULL,'mariasantos','Maria','Santos','Maria Santos','maria.santos@university.edu','!disabled!','active',0,NULL,NULL,NULL,0,NULL,0,'2026-11-16 18:01:52','2026-12-03 08:44:44'),
-(2,3,'editor',1,NULL,NULL,'johnreyes','John','Reyes','John Reyes','john.reyes@university.edu','!disabled!','active',0,NULL,NULL,NULL,0,NULL,0,'2026-11-16 18:01:52','2026-11-16 18:21:00');
+(1,2,'admin',1,NULL,NULL,'mariasantos','Maria','Santos','Maria Santos','maria.santos@university.edu','$2y$12$7TCMmxKJhOi.ckZcTi1hle42mhXi1YXUjUH5Prxmh0uzUMcIuJhWq','active',0,NULL,NULL,NULL,0,NULL,0,'2026-11-16 18:01:52','2026-12-03 08:44:44'),
+(2,3,'editor',1,NULL,NULL,'johnreyes','John','Reyes','John Reyes','john.reyes@university.edu','$2y$12$7TCMmxKJhOi.ckZcTi1hle42mhXi1YXUjUH5Prxmh0uzUMcIuJhWq','active',0,NULL,NULL,NULL,0,NULL,0,'2026-11-16 18:01:52','2026-11-16 18:21:00');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 

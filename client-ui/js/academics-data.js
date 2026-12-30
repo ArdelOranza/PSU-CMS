@@ -1,217 +1,530 @@
 /* ==========================================================================
-   academics-data.js — sample data + data-access API for the Academics screens
-   (Colleges, Departments, Academic Programs and their detail pages).
+   academics-data.js — live-API data layer for the public Academics pages
+   (Colleges, Departments, Academic Programs, and their detail pages).
 
-   ONE source of truth for all six pages. Every page reads through window.PSUAcademics,
-   so replacing this file with a fetch() to a PHP/JSON endpoint later does not touch
-   the page scripts.
+   Fetches exclusively from the plain-PHP public API (no hardcoded placeholder
+   records):
+     GET /api/public/colleges       (and /api/public/colleges/{id})
+     GET /api/public/departments    (and /api/public/departments/{id})
+     GET /api/public/programs       (and /api/public/programs/{id})
+     GET /api/public/faculty        (live faculty list for department pages)
+     GET /api/public/options        (live campuses list for filters)
 
-   Hierarchy (linked by IDs):  College -> Departments -> Academic Programs
-                               Faculty belong to departments, news belongs to a department.
-
-   ABOUT THE SAMPLE DATA
-   - Real values come from the UX screenshots: the 6 colleges and their deans, the 9 departments
-     and chairpersons on the Departments screen, the 8 programs on the Programs screen,
-     the College of Computing contact details, the IT department details and its faculty, news
-     and the BS Information Technology page (including the first-semester subjects).
-   - Everything marked `sample: true` is a PLACEHOLDER added only so the card counts shown in the
-     screenshots ("8 programs · 5 departments", 26 departments / 39 programs, pagination)
-     are produced by the data instead of being typed in. It is not official PSU information.
-   - Vision, mission and descriptions are the design's own placeholder text.
-   - Campus assignments other than the ones shown in the screenshots are sample values.
-   - Counts on the cards are calculated from these records (never hard-coded).
+   Every page awaits window.PSUAcademics.load(...) and then reads normalized
+   records synchronously. Missing/null fields stay empty so the UI renders clean
+   empty/omitted states instead of fake placeholder text.
    ========================================================================== */
 (function (global) {
   'use strict';
 
-  var PLACEHOLDER_1 = 'This is placeholder text. Replace it with the content written in the CMS. Keep paragraphs short so they are easy to read on desktop and mobile.';
-  var PLACEHOLDER_2 = 'Another paragraph goes here. This page only displays what is saved in the CMS.';
-
-  /* Campus list as shown in the site footer */
-  var CAMPUSES = [
-    'Lingayen-Main', 'Alaminos', 'Asingan', 'Bayambang', 'Binmaley', 'Infanta', 'San Carlos',
-    'Sta. Maria', 'Urdaneta', 'School of Advanced Studies', 'Open University Systems'
-  ];
-
-  /* ---------------------------------------------------------------- Colleges */
-  /* logo: path to an emblem image (relative to this site's client-ui/ folder), e.g.
-           'assets/images/colleges/computing.png'. Leave '' to show an initials badge. */
-  var COLLEGES = [
-    { id: 'arts-sciences', name: 'College of Arts and Sciences', abbreviation: 'CAS', logo: '',
-      deanName: 'Dr. Din D. Goat', deanEmail: '', campuses: ['Lingayen-Main', 'Alaminos'],
-      vision: PLACEHOLDER_1, mission: PLACEHOLDER_1, contactEmail: '', contactNumber: '', officeLocation: '' },
-    { id: 'business-management', name: 'College of Business and Management', abbreviation: 'CBM', logo: '',
-      deanName: 'Dr. San Sinukob', deanEmail: '', campuses: ['Lingayen-Main', 'Urdaneta'],
-      vision: PLACEHOLDER_1, mission: PLACEHOLDER_1, contactEmail: '', contactNumber: '', officeLocation: '' },
-    { id: 'computing', name: 'College of Computing', abbreviation: 'CCS', logo: '',
-      deanName: 'Dr. Mari I. Mar', deanEmail: 'marlimar@psu.edu.ph', campuses: ['Lingayen-Main'],
-      vision: PLACEHOLDER_1, mission: PLACEHOLDER_1,
-      contactEmail: 'coc@psu.edu.ph', contactNumber: '+63 232 1119 8233', officeLocation: 'CCS Building, Main Campus' },
-    { id: 'education', name: 'College of Education', abbreviation: 'COE', logo: '',
-      deanName: 'Dr. Carl E. Des', deanEmail: '', campuses: ['Lingayen-Main', 'Bayambang', 'Sta. Maria'],
-      vision: PLACEHOLDER_1, mission: PLACEHOLDER_1, contactEmail: '', contactNumber: '', officeLocation: '' },
-    { id: 'engineering', name: 'College of Engineering', abbreviation: 'ENG', logo: '',
-      deanName: 'Dr. Ciao Tzu', deanEmail: '', campuses: ['Lingayen-Main', 'Urdaneta'],
-      vision: PLACEHOLDER_1, mission: PLACEHOLDER_1, contactEmail: '', contactNumber: '', officeLocation: '' },
-    { id: 'fisheries', name: 'College of Fisheries', abbreviation: 'FIS', logo: '',
-      deanName: 'Dr. Nas Nandro', deanEmail: '', campuses: ['Binmaley', 'Infanta'],
-      vision: PLACEHOLDER_1, mission: PLACEHOLDER_1, contactEmail: '', contactNumber: '', officeLocation: '' }
-  ];
-
-  /* ------------------------------------------------------------ Departments */
-  var DEPARTMENTS = [];
-  function addDepartment(id, collegeId, name, chairperson, extra) {
-    var d = {
-      id: id, collegeId: collegeId, name: name, chairperson: chairperson || '',
-      description: [PLACEHOLDER_1, PLACEHOLDER_2], contactEmail: '', officeLocation: '', operationalHours: '', sample: false
-    };
-    for (var k in (extra || {})) d[k] = extra[k];
-    DEPARTMENTS.push(d);
+  function getApiBase() {
+    if (global.CMS && global.CMS.config && global.CMS.config.apiBase) {
+      return String(global.CMS.config.apiBase).replace(/\/+$/, '');
+    }
+    var host = global.location.hostname || '127.0.0.1';
+    if (host === '127.0.0.1' || host === 'localhost') {
+      var proto = (global.location.protocol === 'http:' || global.location.protocol === 'https:')
+        ? global.location.protocol : 'http:';
+      return proto + '//' + host + ':8001/api';
+    }
+    return global.location.origin + '/api';
   }
-  // From the Departments screen (this order = page 1 of the screenshot)
-  addDepartment('information-technology', 'computing', 'Department of Information Technology', 'Dr. Ana Riyz',
-    { contactEmail: 'dit@psu.edu.ph', officeLocation: 'COC Building, Room 204', operationalHours: 'Mon to Fri, 8:00 AM to 5:00 PM' });
-  addDepartment('computer-science', 'computing', 'Department of Computer Science', 'Prof. Liza Mendz');
-  addDepartment('information-systems', 'computing', 'Department of Information Systems', 'Mr. Carlo Bautista');
-  addDepartment('civil-engineering', 'engineering', 'Department of Civil Engineering', 'Engr. Pedro Rams');
-  addDepartment('electrical-engineering', 'engineering', 'Department of Electrical Engineering', 'Engr. JD Cruz');
-  addDepartment('elementary-education', 'education', 'Department of Elementary Education', 'Dr. Grace Villain');
-  addDepartment('secondary-education', 'education', 'Department of Secondary Education', 'Dr. Anygma Gonzales');
-  addDepartment('fisheries', 'fisheries', 'Department of Fisheries', 'Dr. Nard Villain');
-  addDepartment('business-administration', 'business-management', 'Department of Business Administration', 'Ms. Rhea Doms');
-  // PLACEHOLDERS so each college reaches the department count shown on the Colleges screen
-  [['arts-sciences', 'CAS', 5], ['business-management', 'CBM', 3], ['education', 'COE', 4], ['engineering', 'ENG', 3], ['fisheries', 'FIS', 2]]
-    .forEach(function (row) {
-      for (var i = 1; i <= row[2]; i++) {
-        addDepartment(row[1].toLowerCase() + '-sample-' + i, row[0], 'Sample Department ' + i + ' (' + row[1] + ')', '', { sample: true });
-      }
-    });
 
-  /* --------------------------------------------------------------- Programs */
-  var PROGRAMS = [];
-  function addProgram(id, collegeId, departmentId, name, level, campuses, extra) {
-    var p = {
-      id: id, collegeId: collegeId, departmentId: departmentId, name: name, degreeLevel: level, campuses: campuses,
-      description: [PLACEHOLDER_1, PLACEHOLDER_2], careerProspects: [], admissionCriteria: [], accreditation: '',
-      curriculumFile: '',   // e.g. 'assets/documents/curriculum/bs-information-technology.pdf' once the real file exists
-      curriculum: [], sample: false
-    };
-    for (var k in (extra || {})) p[k] = extra[k];
-    PROGRAMS.push(p);
+  function fetchJson(path) {
+    var url = getApiBase() + path;
+    return fetch(url, { headers: { Accept: 'application/json' } }).then(function (res) {
+      if (!res.ok) {
+        var err = new Error('HTTP ' + res.status);
+        err.status = res.status;
+        err.path = path;
+        throw err;
+      }
+      return res.json();
+    });
   }
-  // From the Academic Programs screen (this order = page 1 of the screenshot)
-  addProgram('bs-information-technology', 'computing', 'information-technology', 'BS Information Technology', 'Undergraduate',
-    ['Lingayen-Main', 'Urdaneta'], {
-      accreditation: 'AACCUP Level III',
-      careerProspects: ['Software developer', 'Systems and network administrator', 'IT support and help desk specialist'],
-      admissionCriteria: ['Senior high school graduate', 'Passed the College Admission Test', 'Submitted complete documentary requirements'],
-      curriculum: [
-        { year: 'First Year', semester: 'First Semester', subjects: [
-          { code: 'IT 101', name: 'Introduction to Computing', units: 3 },
-          { code: 'IT 102', name: 'Computer Programming 1', units: 3 },
-          { code: 'GE 101', name: 'Understanding the Self', units: 3 },
-          { code: 'PE 101', name: 'Physical Fitness', units: 2 }] },
-        { year: 'First Year', semester: 'Second Semester', subjects: [] },
-        { year: 'Second Year', semester: 'First Semester', subjects: [] },
-        { year: 'Second Year', semester: 'Second Semester', subjects: [] }
-      ] });
-  addProgram('bs-computer-science', 'computing', 'computer-science', 'BS Computer Science', 'Undergraduate', ['Lingayen-Main']);
-  addProgram('bachelor-secondary-education', 'education', 'secondary-education', 'Bachelor of Secondary Education', 'Undergraduate', ['Lingayen-Main', 'Bayambang']);
-  addProgram('bs-civil-engineering', 'engineering', 'civil-engineering', 'BS Civil Engineering', 'Undergraduate', ['Lingayen-Main', 'Urdaneta']);
-  addProgram('bs-fisheries', 'fisheries', 'fisheries', 'BS Fisheries', 'Undergraduate', ['Binmaley']);
-  addProgram('bs-business-administration', 'business-management', 'business-administration', 'BS Business Administration', 'Undergraduate', ['Lingayen-Main', 'Urdaneta']);
-  addProgram('master-of-arts-in-education', 'education', 'secondary-education', 'Master of Arts in Education', 'Graduate', ['School of Advanced Studies']);
-  addProgram('master-in-information-technology', 'computing', 'information-technology', 'Master in Information Technology', 'Graduate', ['School of Advanced Studies']);
-  // Also shown on the College of Computing details screen
-  addProgram('bs-information-systems', 'computing', 'information-systems', 'BS Information Systems', 'Undergraduate', ['Lingayen-Main']);
-  // PLACEHOLDERS so each college reaches the program count shown on the Colleges screen
-  [['arts-sciences', 'CAS', 8], ['business-management', 'CBM', 5], ['education', 'COE', 7], ['engineering', 'ENG', 6], ['fisheries', 'FIS', 4]]
-    .forEach(function (row) {
-      var depts = DEPARTMENTS.filter(function (d) { return d.collegeId === row[0]; });
-      var college = COLLEGES.filter(function (c) { return c.id === row[0]; })[0];
-      for (var i = 1; i <= row[2]; i++) {
-        addProgram(row[1].toLowerCase() + '-sample-program-' + i, row[0], depts[(i - 1) % depts.length].id,
-          'Sample Program ' + i + ' (' + row[1] + ')', i % 4 === 0 ? 'Graduate' : 'Undergraduate', [college.campuses[0]], { sample: true });
-      }
+
+  function settle(promise) {
+    return promise.then(
+      function (value) { return { ok: true, value: value }; },
+      function (error) { return { ok: false, error: error }; }
+    );
+  }
+
+  function str(v) {
+    return v === null || v === undefined ? '' : String(v).trim();
+  }
+
+  function toArray(raw) {
+    if (Array.isArray(raw)) return raw;
+    if (raw && Array.isArray(raw.data)) return raw.data;
+    if (raw && Array.isArray(raw.items)) return raw.items;
+    return [];
+  }
+
+  function toStringList(raw) {
+    if (Array.isArray(raw)) {
+      return raw.map(function (item) {
+        if (typeof item === 'string') return item.trim();
+        if (item && typeof item === 'object') return str(item.name || item.label || item.title);
+        return '';
+      }).filter(Boolean);
+    }
+    var s = str(raw);
+    if (!s) return [];
+    return [s];
+  }
+
+  function uniqueStrings(list) {
+    var seen = {}, out = [];
+    list.forEach(function (item) {
+      var v = str(item);
+      if (!v) return;
+      var key = v.toLowerCase();
+      if (!seen[key]) { seen[key] = true; out.push(v); }
     });
+    return out;
+  }
 
-  /* ---------------------------------------------------------------- Faculty */
-  /* departmentIds: the first entry is the home department; others are shared/service teaching. */
-  var FACULTY = [
-    { id: 'mari-mar', fullName: 'Dr. Mari I. Mar', position: 'Dean', collegeId: 'computing', departmentIds: ['information-technology'], email: 'marlimar@psu.edu.ph', status: 'Active', profileImage: '' },
-    { id: 'jd-cruz', fullName: 'Prof. JD Cruz', position: 'Associate Professor', collegeId: 'engineering', departmentIds: ['electrical-engineering', 'information-technology'], email: 'jdcruz@psu.edu.ph', status: 'Active', profileImage: '' },
-    { id: 'ana-riyz', fullName: 'Dr. Ana Riyz', position: 'Department Chair', collegeId: 'computing', departmentIds: ['information-technology'], email: 'anariyz@psu.edu.ph', status: 'Active', profileImage: '' },
-    { id: 'pedro-rams', fullName: 'Engr. Pedro Rams', position: 'Instructor', collegeId: 'engineering', departmentIds: ['civil-engineering', 'information-technology'], email: 'pedrorams@psu.edu.ph', status: 'Active', profileImage: '' },
-    { id: 'liza-mendz', fullName: 'Prof. Liza Mendz', position: 'Department Chair', collegeId: 'computing', departmentIds: ['computer-science'], email: '', status: 'Active', profileImage: '' },
-    { id: 'carlo-bautista', fullName: 'Mr. Carlo Bautista', position: 'Department Chair', collegeId: 'computing', departmentIds: ['information-systems'], email: '', status: 'Active', profileImage: '' },
-    { id: 'grace-villain', fullName: 'Dr. Grace Villain', position: 'Department Chair', collegeId: 'education', departmentIds: ['elementary-education'], email: '', status: 'Active', profileImage: '' },
-    { id: 'anygma-gonzales', fullName: 'Dr. Anygma Gonzales', position: 'Department Chair', collegeId: 'education', departmentIds: ['secondary-education'], email: '', status: 'Active', profileImage: '' },
-    { id: 'nard-villain', fullName: 'Dr. Nard Villain', position: 'Department Chair', collegeId: 'fisheries', departmentIds: ['fisheries'], email: '', status: 'Active', profileImage: '' },
-    { id: 'rhea-doms', fullName: 'Ms. Rhea Doms', position: 'Department Chair', collegeId: 'business-management', departmentIds: ['business-administration'], email: '', status: 'Active', profileImage: '' }
-  ];
+  function isActiveStatus(raw) {
+    var s = str(raw).toLowerCase();
+    return !s || s === 'active' || s === 'published';
+  }
 
-  /* -------------------------------------------------- Department news (dated ISO) */
-  /* link: URL of the full article once it exists in the CMS; '' = shown as plain text. */
-  var NEWS = [
-    { id: 'n1', departmentId: 'information-technology', title: 'Department seminar on cybersecurity basics', date: '2026-10-06', type: 'News', link: '' },
-    { id: 'n2', departmentId: 'information-technology', title: 'Schedule of thesis defense', date: '2026-10-02', type: 'Announcement', link: '' },
-    { id: 'n3', departmentId: 'information-technology', title: 'Call for student assistants', date: '2026-09-25', type: 'Announcement', link: '' }
-  ];
+  function mediaUrl(directUrl, mediaId) {
+    var direct = str(directUrl);
+    if (direct) return direct;
+    var id = str(mediaId);
+    if (id && /^\d+$/.test(id)) return getApiBase() + '/public/media/' + id;
+    return '';
+  }
 
-  /* ------------------------------------------------------------ Data access */
-  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
-  function copy(list) { return list.slice(); }
-  /* Undergraduate first, then graduate, keeping the sample order inside each group */
+  function deriveLevelGroup(degreeLevel) {
+    var d = str(degreeLevel).toLowerCase();
+    if (!d) return '';
+    if (/^(graduate|post-?graduate|master|masters|master's|ma\b|ms\b|mba\b|mpa\b|mit\b|med\b|phd\b|ph\.d|doctor|doctoral|doctorate|edd\b)/.test(d)) {
+      return 'Graduate';
+    }
+    if (/^(undergraduate|bachelor|bachelor's|bs\b|ba\b|ab\b|beed\b|bsed\b|bshm\b|bsoa\b|associate|certificate|diploma)/.test(d)) {
+      return 'Undergraduate';
+    }
+    return '';
+  }
+
+  function formatAccreditation(raw) {
+    if (typeof raw === 'string') return raw.trim();
+    if (!Array.isArray(raw)) return '';
+    return raw.map(function (a) {
+      if (typeof a === 'string') return a.trim();
+      if (!a || typeof a !== 'object') return '';
+      var body = str(a.accreditingBody || a.accrediting_body || a.body || a.name);
+      var level = str(a.level);
+      return [body, level].filter(Boolean).join(' ');
+    }).filter(Boolean).join(', ');
+  }
+
+  function normalizeCurriculum(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw.map(function (group) {
+      if (!group || typeof group !== 'object') return null;
+      var subjects = Array.isArray(group.subjects || group.courses) ? (group.subjects || group.courses) : [];
+      return {
+        year: str(group.year || group.yearLevel || group.year_level),
+        semester: str(group.semester || group.term),
+        subjects: subjects.map(function (s) {
+          if (!s || typeof s !== 'object') return null;
+          return {
+            code: str(s.code || s.courseCode || s.course_code),
+            name: str(s.name || s.title || s.courseName || s.course_name),
+            units: s.units === null || s.units === undefined ? '' : Number(s.units)
+          };
+        }).filter(function (s) { return s && (s.code || s.name); })
+      };
+    }).filter(function (g) { return g && (g.year || g.semester || g.subjects.length); });
+  }
+
+  function normalizeNews(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw.map(function (n) {
+      if (!n || typeof n !== 'object') return null;
+      return {
+        id: str(n.id),
+        title: str(n.title),
+        date: str(n.date || n.publishedAt || n.published_at),
+        type: str(n.type || n.category),
+        link: str(n.link || n.url)
+      };
+    }).filter(function (n) { return n && n.title; });
+  }
+
+  /* ------------------------------------------------------------ State store */
+  var state = {
+    campuses: [],
+    campusById: {},
+    colleges: [],
+    departments: [],
+    programs: [],
+    faculty: [],
+    errors: {
+      colleges: null,
+      departments: null,
+      programs: null,
+      faculty: null,
+      options: null
+    },
+    loaded: false,
+    loadingPromise: null
+  };
+
+  function campusNamesFrom(record) {
+    var list = toStringList(record.campuses);
+    var single = str(record.campusName || record.campus_name || record.campus);
+    if (single) list.push(single);
+    var cid = str(record.campusId || record.campus_id);
+    if (cid && state.campusById[cid]) list.push(state.campusById[cid]);
+    return uniqueStrings(list);
+  }
+
+  function normalizeCollege(r) {
+    if (!r || typeof r !== 'object') return null;
+    var id = str(r.id !== undefined ? r.id : r.college_id);
+    var name = str(r.name);
+    if (!id || !name) return null;
+    var code = str(r.code || r.abbreviation);
+    var apiDepts = r.departmentCount !== undefined ? Number(r.departmentCount)
+      : (r.department_count !== undefined ? Number(r.department_count) : null);
+    var apiProgs = r.programCount !== undefined ? Number(r.programCount)
+      : (r.program_count !== undefined ? Number(r.program_count) : null);
+    return {
+      id: id,
+      slug: str(r.slug),
+      code: code,
+      abbreviation: code,
+      name: name,
+      logo: mediaUrl(r.image || r.logoUrl || r.logo_url || r.logo, r.logoMediaId || r.logo_media_id),
+      headerImage: mediaUrl(r.headerImage || r.headerUrl || r.header_url, r.headerMediaId || r.header_media_id),
+      deanName: str(r.deanName || r.dean_name),
+      deanEmail: str(r.deanEmail || r.dean_email),
+      description: r.description || '',
+      vision: str(r.vision),
+      mission: str(r.mission),
+      contactEmail: str(r.contactEmail || r.contact_email || r.email),
+      contactNumber: str(r.contactNumber || r.contact_number || r.phone),
+      officeLocation: str(r.officeLocation || r.office_location || r.office),
+      campusId: str(r.campusId || r.campus_id),
+      campuses: campusNamesFrom(r),
+      status: str(r.status).toLowerCase() || 'active',
+      apiDepartmentCount: apiDepts,
+      apiProgramCount: apiProgs,
+      rawDepartments: Array.isArray(r.departments) ? r.departments.map(normalizeDepartment).filter(Boolean) : null,
+      rawPrograms: Array.isArray(r.programs) ? r.programs.map(normalizeProgram).filter(Boolean) : null
+    };
+  }
+
+  function normalizeDepartment(r) {
+    if (!r || typeof r !== 'object') return null;
+    var id = str(r.id !== undefined ? r.id : r.department_id);
+    var name = str(r.name);
+    if (!id || !name) return null;
+    var apiProgs = r.programCount !== undefined ? Number(r.programCount)
+      : (r.program_count !== undefined ? Number(r.program_count) : null);
+    var apiFac = r.facultyCount !== undefined ? Number(r.facultyCount)
+      : (r.faculty_count !== undefined ? Number(r.faculty_count) : null);
+    return {
+      id: id,
+      slug: str(r.slug),
+      code: str(r.code),
+      name: name,
+      collegeId: str(r.collegeId !== undefined ? r.collegeId : r.college_id),
+      collegeName: str(r.collegeName || r.college_name),
+      collegeCode: str(r.collegeCode || r.college_code),
+      headId: str(r.headId !== undefined ? r.headId : r.head_faculty_id),
+      chairperson: str(r.headName || r.head_name || r.chairperson),
+      description: r.description || '',
+      contactEmail: str(r.contactEmail || r.contact_email || r.email),
+      officeLocation: str(r.officeLocation || r.office_location || r.office),
+      operationalHours: str(r.operationalHours || r.operational_hours),
+      campusId: str(r.campusId || r.campus_id),
+      campuses: campusNamesFrom(r),
+      status: str(r.status).toLowerCase() || 'active',
+      apiProgramCount: apiProgs,
+      apiFacultyCount: apiFac,
+      news: normalizeNews(r.news)
+    };
+  }
+
+  function normalizeProgram(r) {
+    if (!r || typeof r !== 'object') return null;
+    var id = str(r.id !== undefined ? r.id : r.program_id);
+    var name = str(r.name);
+    if (!id || !name) return null;
+    var degreeLevel = str(r.degreeLevel || r.degree_level);
+    var curriculumDocUrl = str(r.curriculumUrl || r.curriculum_url || r.curriculumDocumentUrl || r.curriculum_document_url || r.curriculumFile || r.curriculum_file);
+    var docId = str(r.curriculumDocumentId || r.curriculum_document_id);
+    if (!curriculumDocUrl && docId && /^\d+$/.test(docId)) {
+      curriculumDocUrl = getApiBase() + '/public/documents/' + docId;
+    }
+    return {
+      id: id,
+      slug: str(r.slug),
+      code: str(r.code),
+      name: name,
+      degreeLevel: degreeLevel,
+      levelGroup: deriveLevelGroup(degreeLevel),
+      collegeId: str(r.collegeId !== undefined ? r.collegeId : r.college_id),
+      collegeName: str(r.collegeName || r.college_name),
+      collegeCode: str(r.collegeCode || r.college_code),
+      departmentId: str(r.departmentId !== undefined ? r.departmentId : r.department_id),
+      departmentName: str(r.departmentName || r.department_name),
+      description: r.description || '',
+      campuses: campusNamesFrom(r),
+      accreditation: formatAccreditation(r.accreditations || r.accreditation),
+      careerProspects: toStringList(r.careerProspects || r.career_prospects),
+      admissionCriteria: toStringList(r.admissionCriteria || r.admission_criteria),
+      curriculumFile: curriculumDocUrl,
+      curriculumFileName: str(r.curriculumFileName || r.curriculum_file_name),
+      curriculum: normalizeCurriculum(r.curriculum || r.courses),
+      status: str(r.status).toLowerCase() || 'active'
+    };
+  }
+
+  function normalizeFaculty(r) {
+    if (!r || typeof r !== 'object') return null;
+    var id = str(r.id !== undefined ? r.id : r.faculty_id);
+    var fullName = str(r.name || r.fullName || [r.firstName || r.first_name, r.middleName || r.middle_name, r.lastName || r.last_name].filter(Boolean).join(' '));
+    if (!id || !fullName) return null;
+    return {
+      id: id,
+      fullName: fullName,
+      position: str(r.position),
+      collegeId: str(r.collegeId !== undefined ? r.collegeId : r.college_id),
+      collegeName: str(r.college || r.collegeName || r.college_name),
+      departmentId: str(r.departmentId !== undefined ? r.departmentId : r.department_id),
+      departmentName: str(r.department || r.departmentName || r.department_name),
+      campusName: str(r.campus || r.campusName || r.campus_name),
+      email: str(r.email),
+      status: str(r.status) || 'active',
+      profileImage: mediaUrl(r.photoUrl || r.photo_url || r.profileImage, r.photoMediaId || r.photo_media_id)
+    };
+  }
+
+  function matchByIdOrSlug(list, idOrSlug) {
+    var needle = str(idOrSlug);
+    if (!needle) return null;
+    var lower = needle.toLowerCase();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === needle) return list[i];
+    }
+    for (var j = 0; j < list.length; j++) {
+      if (list[j].slug && list[j].slug.toLowerCase() === lower) return list[j];
+    }
+    return null;
+  }
+
   function levelOrder(list) {
     return list.map(function (p, i) { return { p: p, i: i }; })
-      .sort(function (a, b) { return (a.p.degreeLevel === b.p.degreeLevel ? 0 : a.p.degreeLevel === 'Undergraduate' ? -1 : 1) || a.i - b.i; })
+      .sort(function (a, b) {
+        var ga = a.p.levelGroup === 'Undergraduate' ? 0 : (a.p.levelGroup === 'Graduate' ? 1 : 2);
+        var gb = b.p.levelGroup === 'Undergraduate' ? 0 : (b.p.levelGroup === 'Graduate' ? 1 : 2);
+        return (ga - gb) || a.i - b.i;
+      })
       .map(function (x) { return x.p; });
   }
 
+  function load() {
+    if (state.loadingPromise) return state.loadingPromise;
+
+    state.loadingPromise = Promise.all([
+      settle(fetchJson('/public/options')),
+      settle(fetchJson('/public/colleges')),
+      settle(fetchJson('/public/departments')),
+      settle(fetchJson('/public/programs')),
+      settle(fetchJson('/public/faculty'))
+    ]).then(function (results) {
+      var optsRes = results[0];
+      var colRes = results[1];
+      var deptRes = results[2];
+      var progRes = results[3];
+      var facRes = results[4];
+
+      state.campusById = {};
+      if (optsRes.ok && optsRes.value) {
+        state.errors.options = null;
+        var optCampuses = toArray(optsRes.value.campuses);
+        optCampuses.forEach(function (c) {
+          var cid = str(c.id !== undefined ? c.id : c.campus_id);
+          var cname = str(c.name);
+          if (cid && cname) state.campusById[cid] = cname;
+        });
+        state.campuses = uniqueStrings(optCampuses.map(function (c) { return c.name; }));
+      } else {
+        state.errors.options = optsRes.error || new Error('Unable to load options');
+        state.campuses = [];
+      }
+
+      if (colRes.ok) {
+        state.errors.colleges = null;
+        state.colleges = toArray(colRes.value).map(normalizeCollege).filter(function (c) {
+          return c && isActiveStatus(c.status);
+        });
+      } else {
+        state.errors.colleges = colRes.error || new Error('Unable to load colleges');
+        state.colleges = [];
+      }
+
+      if (deptRes.ok) {
+        state.errors.departments = null;
+        state.departments = toArray(deptRes.value).map(normalizeDepartment).filter(function (d) {
+          return d && isActiveStatus(d.status);
+        });
+      } else {
+        state.errors.departments = deptRes.error || new Error('Unable to load departments');
+        state.departments = [];
+      }
+
+      if (progRes.ok) {
+        state.errors.programs = null;
+        state.programs = toArray(progRes.value).map(normalizeProgram).filter(function (p) {
+          return p && isActiveStatus(p.status);
+        });
+      } else {
+        state.errors.programs = progRes.error || new Error('Unable to load programs');
+        state.programs = [];
+      }
+
+      if (facRes.ok) {
+        state.errors.faculty = null;
+        state.faculty = toArray(facRes.value).map(normalizeFaculty).filter(function (f) {
+          return f && isActiveStatus(f.status);
+        });
+      } else {
+        state.errors.faculty = facRes.error || new Error('Unable to load faculty');
+        state.faculty = [];
+      }
+
+      // Collect any campus names returned directly on colleges/departments/programs
+      var extraCampuses = state.campuses.slice();
+      state.colleges.forEach(function (c) { extraCampuses = extraCampuses.concat(c.campuses); });
+      state.departments.forEach(function (d) { extraCampuses = extraCampuses.concat(d.campuses); });
+      state.programs.forEach(function (p) { extraCampuses = extraCampuses.concat(p.campuses); });
+      state.campuses = uniqueStrings(extraCampuses).sort(function (a, b) { return a.localeCompare(b); });
+
+      state.loaded = true;
+      return state;
+    });
+
+    return state.loadingPromise;
+  }
+
+  /* Optionally enrich a single detail record via GET /api/public/{resource}/{id} */
+  function fetchDetail(resource, idOrSlug) {
+    var pathMap = {
+      college: '/public/colleges/',
+      department: '/public/departments/',
+      program: '/public/programs/'
+    };
+    var normalizeMap = {
+      college: normalizeCollege,
+      department: normalizeDepartment,
+      program: normalizeProgram
+    };
+    var getterMap = {
+      college: API.college,
+      department: API.department,
+      program: API.program
+    };
+    var prefix = pathMap[resource];
+    if (!prefix) return Promise.resolve(null);
+
+    return load().then(function () {
+      var fromList = getterMap[resource](idOrSlug);
+      var targetId = fromList ? fromList.id : str(idOrSlug);
+      if (!targetId || !/^\d+$/.test(targetId)) {
+        return fromList;
+      }
+      return fetchJson(prefix + encodeURIComponent(targetId)).then(function (raw) {
+        var detail = normalizeMap[resource](raw);
+        if (!detail || !isActiveStatus(detail.status)) return fromList;
+        return detail;
+      }).catch(function () {
+        return fromList;
+      });
+    });
+  }
+
   var API = {
-    campuses: CAMPUSES,
+    apiBase: getApiBase,
     levels: ['Undergraduate', 'Graduate'],
-    colleges: function () { return copy(COLLEGES); },
-    college: function (id) { return byId(COLLEGES, id); },
-    departments: function () { return copy(DEPARTMENTS); },
-    department: function (id) { return byId(DEPARTMENTS, id); },
-    programs: function () { return copy(PROGRAMS); },
-    program: function (id) { return byId(PROGRAMS, id); },
-    faculty: function () { return copy(FACULTY); },
-    departmentsOfCollege: function (collegeId) { return DEPARTMENTS.filter(function (d) { return d.collegeId === collegeId; }); },
-    programsOfCollege: function (collegeId) { return levelOrder(PROGRAMS.filter(function (p) { return p.collegeId === collegeId; })); },
-    programsOfDepartment: function (deptId) { return PROGRAMS.filter(function (p) { return p.departmentId === deptId; }); },
-    facultyOfDepartment: function (deptId) { return FACULTY.filter(function (f) { return f.departmentIds.indexOf(deptId) !== -1; }); },
-    newsOfDepartment: function (deptId) {
-      return NEWS.filter(function (n) { return n.departmentId === deptId; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    load: load,
+    fetchDetail: fetchDetail,
+    isLoaded: function () { return state.loaded; },
+    error: function (key) { return state.errors[key] || null; },
+    campuses: function () { return state.campuses.slice(); },
+    colleges: function () { return state.colleges.slice(); },
+    college: function (idOrSlug) { return matchByIdOrSlug(state.colleges, idOrSlug); },
+    departments: function () { return state.departments.slice(); },
+    department: function (idOrSlug) { return matchByIdOrSlug(state.departments, idOrSlug); },
+    programs: function () { return state.programs.slice(); },
+    program: function (idOrSlug) { return matchByIdOrSlug(state.programs, idOrSlug); },
+    faculty: function () { return state.faculty.slice(); },
+    departmentsOfCollege: function (collegeId) {
+      var cid = str(collegeId);
+      return state.departments.filter(function (d) { return d.collegeId === cid; });
     },
-    /* campuses a department is available at = its college's campuses */
-    departmentCampuses: function (dept) { var c = byId(COLLEGES, dept.collegeId); return c ? c.campuses : []; },
-    /* counts shown on cards are calculated, never typed in */
-    collegeStats: function (collegeId) {
-      return { departments: API.departmentsOfCollege(collegeId).length, programs: API.programsOfCollege(collegeId).length };
+    programsOfCollege: function (collegeId) {
+      var cid = str(collegeId);
+      return levelOrder(state.programs.filter(function (p) { return p.collegeId === cid; }));
     },
-    departmentStats: function (deptId) {
-      return { faculty: API.facultyOfDepartment(deptId).length, programs: API.programsOfDepartment(deptId).length };
+    programsOfDepartment: function (deptId) {
+      var did = str(deptId);
+      return state.programs.filter(function (p) { return p.departmentId === did; });
     },
-    /* Returns a list of broken relationships (empty array = data is consistent). Used by the tests. */
-    validate: function () {
-      var problems = [];
-      DEPARTMENTS.forEach(function (d) { if (!byId(COLLEGES, d.collegeId)) problems.push('department ' + d.id + ' -> missing college ' + d.collegeId); });
-      PROGRAMS.forEach(function (p) {
-        var d = byId(DEPARTMENTS, p.departmentId);
-        if (!byId(COLLEGES, p.collegeId)) problems.push('program ' + p.id + ' -> missing college ' + p.collegeId);
-        if (!d) problems.push('program ' + p.id + ' -> missing department ' + p.departmentId);
-        else if (d.collegeId !== p.collegeId) problems.push('program ' + p.id + ' college differs from its department college');
-        p.campuses.forEach(function (c) { if (CAMPUSES.indexOf(c) === -1) problems.push('program ' + p.id + ' unknown campus ' + c); });
+    facultyOfDepartment: function (deptId) {
+      var did = str(deptId);
+      return state.faculty.filter(function (f) { return f.departmentId === did; });
+    },
+    newsOfDepartment: function (dept) {
+      if (!dept || !Array.isArray(dept.news)) return [];
+      return dept.news.slice().sort(function (a, b) {
+        return String(b.date || '').localeCompare(String(a.date || ''));
       });
-      FACULTY.forEach(function (f) {
-        if (!byId(COLLEGES, f.collegeId)) problems.push('faculty ' + f.id + ' -> missing college');
-        f.departmentIds.forEach(function (id) { if (!byId(DEPARTMENTS, id)) problems.push('faculty ' + f.id + ' -> missing department ' + id); });
-      });
-      NEWS.forEach(function (n) { if (!byId(DEPARTMENTS, n.departmentId)) problems.push('news ' + n.id + ' -> missing department'); });
-      COLLEGES.forEach(function (c) { c.campuses.forEach(function (k) { if (CAMPUSES.indexOf(k) === -1) problems.push('college ' + c.id + ' unknown campus ' + k); }); });
-      return problems;
+    },
+    departmentCampuses: function (dept) {
+      if (!dept) return [];
+      if (dept.campuses && dept.campuses.length) return dept.campuses.slice();
+      var c = API.college(dept.collegeId);
+      return c ? c.campuses.slice() : [];
+    },
+    collegeCampuses: function (college) {
+      if (!college) return [];
+      return college.campuses ? college.campuses.slice() : [];
+    },
+    collegeStats: function (collegeOrId) {
+      var c = typeof collegeOrId === 'object' && collegeOrId ? collegeOrId : API.college(collegeOrId);
+      var cid = c ? c.id : str(collegeOrId);
+      var deptCount = !state.errors.departments
+        ? API.departmentsOfCollege(cid).length
+        : (c && c.apiDepartmentCount !== null ? c.apiDepartmentCount : null);
+      var progCount = !state.errors.programs
+        ? API.programsOfCollege(cid).length
+        : (c && c.apiProgramCount !== null ? c.apiProgramCount : null);
+      return { departments: deptCount, programs: progCount };
+    },
+    departmentStats: function (deptOrId) {
+      var d = typeof deptOrId === 'object' && deptOrId ? deptOrId : API.department(deptOrId);
+      var did = d ? d.id : str(deptOrId);
+      var facCount = !state.errors.faculty
+        ? API.facultyOfDepartment(did).length
+        : (d && d.apiFacultyCount !== null ? d.apiFacultyCount : null);
+      var progCount = !state.errors.programs
+        ? API.programsOfDepartment(did).length
+        : (d && d.apiProgramCount !== null ? d.apiProgramCount : null);
+      return { faculty: facCount, programs: progCount };
+    },
+    formatApiError: function (resourceLabel, err) {
+      if (err && err.status === 404) {
+        return 'The public ' + resourceLabel + ' API endpoint is not available yet. Please check back later.';
+      }
+      return 'Unable to reach the server to load ' + resourceLabel + '. Please try refreshing the page.';
     }
   };
 

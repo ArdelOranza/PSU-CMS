@@ -11,7 +11,30 @@
   var cfg = CMS.config, ui = CMS.ui, el = ui.el, store = CMS.messages;
   var box = document.getElementById('messageDetail');
   var backLink = document.getElementById('messageBack');
-  var id = ui.getParam('id');
+
+  /* api/messages.php accepts prefixed IDs: c-<positiveInt> or f-<positiveInt>. */
+  function parseMessageId(raw) {
+    if (raw === null || raw === undefined) return { ok: false, reason: 'missing' };
+    var value = String(raw).trim();
+    if (!value) return { ok: false, reason: 'missing' };
+    var match = /^([cf])-(\d+)$/.exec(value);
+    if (!match) return { ok: false, reason: 'invalid' };
+    var num = Number(match[2]);
+    if (!isFinite(num) || num <= 0 || num > Number.MAX_SAFE_INTEGER) return { ok: false, reason: 'invalid' };
+    return { ok: true, id: match[1] + '-' + num };
+  }
+
+  function showState(title, text, actionLabel, actionHref) {
+    ui.clear(box);
+    var empty = el('div', { class: 'cms-card' });
+    box.appendChild(empty);
+    ui.renderEmpty(empty, {
+      title: title,
+      text: text,
+      actionLabel: actionLabel || 'Back to All Messages',
+      actionHref: actionHref || 'all-messages.html'
+    });
+  }
 
   /* Back returns to the listing the visitor came from, else All Messages */
   if (backLink) backLink.addEventListener('click', function (e) {
@@ -23,13 +46,11 @@
   }
 
   function render(m) {
-    ui.clear(box);
     if (!m) {
-      var empty = el('div', { class: 'cms-card' });
-      box.appendChild(empty);
-      ui.renderEmpty(empty, { title: 'Message not found', text: 'It may have been deleted.', actionLabel: 'Back to All Messages', actionHref: 'all-messages.html' });
+      showState('Message not found', 'It may have been deleted.');
       return;
     }
+    ui.clear(box);
     var crumb = document.getElementById('messageCrumb');
     if (crumb) crumb.textContent = 'Message Details';
 
@@ -52,8 +73,8 @@
 
     /* actions */
     var readBtn = el('button', { type: 'button', class: 'cms-btn cms-btn-outline message-btn' });
-    if (m.status === 'unread') { readBtn.textContent = 'Mark as Read'; readBtn.addEventListener('click', function () { changeStatus('read', 'Message marked as read.'); }); }
-    else if (m.status === 'read') { readBtn.textContent = 'Mark as Unread'; readBtn.addEventListener('click', function () { changeStatus('unread', 'Message marked as unread.'); }); }
+    if (m.status === 'unread') { readBtn.textContent = 'Mark as Read'; readBtn.addEventListener('click', function () { changeStatus(m.id, 'read', 'Message marked as read.'); }); }
+    else if (m.status === 'read') { readBtn.textContent = 'Mark as Unread'; readBtn.addEventListener('click', function () { changeStatus(m.id, 'unread', 'Message marked as unread.'); }); }
     else {     readBtn.textContent = 'Mark as Read'; readBtn.disabled = true; }       // responded stays responded
     var replyBtn = el('button', { type: 'button', class: 'cms-btn cms-btn-primary message-btn', text: 'Reply via Email' });
     replyBtn.hidden = m.type === 'feedback';
@@ -76,8 +97,8 @@
     box.appendChild(card);
   }
 
-  function changeStatus(status, okMessage) {
-    store.setStatus(id, status)
+  function changeStatus(messageId, status, okMessage) {
+    store.setStatus(messageId, status)
       .then(function (message) { ui.toast(okMessage, 'success'); render(message); })
       .catch(function (error) { ui.toast(error.message, 'error'); });
   }
@@ -121,7 +142,7 @@
       if (text.value.trim().length < 5) { ui.setError(text, 'Write a reply of at least 5 characters.'); ok = false; }
       if (!ok) return;
       send.disabled = true;
-      store.saveReply(id, subj.value.trim(), text.value.trim()).then(function (updated) {
+      store.saveReply(m.id, subj.value.trim(), text.value.trim()).then(function (updated) {
         modal.hide();
         ui.toast('Reply saved for ' + m.fullName + ' and the message is now Responded. (Simulated \u2014 no email was sent.)', 'success');
         render(updated);
@@ -134,8 +155,23 @@
     form.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
   }
 
-  store.get(id).then(render).catch(function (error) {
-    if (error.status === 404) render(null);
-    else ui.renderEmpty(box, { title: 'Unable to load message', text: error.message });
+  var parsed = parseMessageId(ui.getParam('id'));
+  if (!parsed.ok) {
+    if (parsed.reason === 'missing') {
+      showState('No message selected', 'Select a message from All Messages to view its details.');
+    } else {
+      showState('Invalid message ID', 'The requested message ID is invalid.');
+    }
+    return;
+  }
+
+  store.get(parsed.id).then(render).catch(function (error) {
+    if (error && error.status === 404) {
+      showState('Message not found', 'It may have been deleted.');
+    } else if (error && error.status === 401) {
+      showState('Sign-in required', 'Please sign in to view this message.', 'Go to Sign In', '../login/login-sc.html');
+    } else {
+      showState('Unable to load message', (error && error.message) || 'Please try again later.');
+    }
   });
 })();

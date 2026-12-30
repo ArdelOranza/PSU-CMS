@@ -263,8 +263,8 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `users` (`user_id`, `full_name`, `email`, `password_hash`, `role`, `status`, `created_at`, `updated_at`) VALUES
-(1, 'Maria Santos', 'maria.santos@university.edu', '!disabled!', 'admin', 'active', '2026-11-16 10:01:52', '2026-11-16 10:20:43'),
-(2, 'John Reyes', 'john.reyes@university.edu', '!disabled!', 'editor', 'active', '2026-11-16 10:01:52', '2026-11-16 10:21:00');
+(1, 'Maria Santos', 'maria.santos@university.edu', '$2y$12$7TCMmxKJhOi.ckZcTi1hle42mhXi1YXUjUH5Prxmh0uzUMcIuJhWq', 'admin', 'active', '2026-11-16 10:01:52', '2026-11-16 10:20:43'),
+(2, 'John Reyes', 'john.reyes@university.edu', '$2y$12$7TCMmxKJhOi.ckZcTi1hle42mhXi1YXUjUH5Prxmh0uzUMcIuJhWq', 'editor', 'active', '2026-11-16 10:01:52', '2026-11-16 10:21:00');
 
 
 ALTER TABLE `announcements`

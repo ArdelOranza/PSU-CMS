@@ -1,16 +1,22 @@
 <?php
 // Academic programs. Uses clean_html() from events.php
 
-if (!preg_match('#^/api/programs(?:/(\d+))?$#', $path, $m)) {
+if (!preg_match('#^/api/(public/)?programs(?:/(\d+))?$#', $path, $m)) {
     return;
 }
-$id = isset($m[1]) ? (int) $m[1] : null;
-$user = require_user($pdo);
-if (!in_array($user['role'], ['admin', 'editor', 'author'], true)) {
-    send_json(['message' => 'You do not have permission for this action.'], 403);
+$public = !empty($m[1]);
+$id = isset($m[2]) ? (int) $m[2] : null;
+if ($public && $method !== 'GET') {
+    send_json(['message' => 'Not found.'], 404);
 }
-if ($method !== 'GET') {
-    check_csrf_header();
+if (!$public) {
+    $user = require_user($pdo);
+    if (!in_array($user['role'], ['admin', 'editor', 'author'], true)) {
+        send_json(['message' => 'You do not have permission for this action.'], 403);
+    }
+    if ($method !== 'GET') {
+        check_csrf_header();
+    }
 }
 
 $select = 'SELECT p.program_id AS id, p.name, p.slug, p.code, p.degree_level AS degreeLevel,
@@ -20,8 +26,11 @@ $select = 'SELECT p.program_id AS id, p.name, p.slug, p.code, p.degree_level AS 
     JOIN colleges c ON c.college_id = p.college_id
     JOIN departments d ON d.department_id = p.department_id';
 
-$find = function (int $findId) use ($pdo, $select): array {
-    $stmt = $pdo->prepare("$select WHERE p.program_id = ?");
+$publicScope = $public ? "p.status = 'active' AND c.status = 'active' AND d.status = 'active'" : '';
+
+$find = function (int $findId) use ($pdo, $select, $publicScope): array {
+    $sql = "$select WHERE p.program_id = ?" . ($publicScope !== '' ? " AND $publicScope" : '');
+    $stmt = $pdo->prepare($sql);
     $stmt->execute([$findId]);
     $row = $stmt->fetch();
     if (!$row) {
@@ -33,13 +42,20 @@ $find = function (int $findId) use ($pdo, $select): array {
 if ($method === 'GET' && !$id) {
     $where = [];
     $params = [];
+    if ($publicScope !== '') {
+        $where[] = $publicScope;
+    }
     $q = trim((string) ($_GET['q'] ?? ''));
     if ($q !== '') {
         $search = ['p.name', 'p.code', 'p.degree_level', 'c.name', 'c.code', 'd.name', 'p.description'];
         $where[] = '(' . implode(' LIKE ? OR ', $search) . ' LIKE ?)';
         $params = array_fill(0, count($search), '%' . addcslashes($q, '%_\\') . '%');
     }
-    foreach (['college' => 'p.college_id', 'level' => 'p.degree_level', 'status' => 'p.status'] as $k => $column) {
+    $filters = ['college' => 'p.college_id', 'department' => 'p.department_id', 'level' => 'p.degree_level'];
+    if (!$public) {
+        $filters['status'] = 'p.status';
+    }
+    foreach ($filters as $k => $column) {
         if (!empty($_GET[$k])) {
             $where[] = "$column = ?";
             $params[] = (string) $_GET[$k];
