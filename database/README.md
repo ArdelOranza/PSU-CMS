@@ -62,6 +62,8 @@ mysql -u root -p psu_cms_admin < migrations/2026-12-28-01-navigation-items.sql
 mysql -u root -p psu_cms_admin < migrations/2026-12-28-02-seed-default-navigation-menu.sql
 # Only if migration 2026_12_28_000003 (PSU glance) is not recorded.
 mysql -u root -p psu_cms_admin < migrations/2026-12-28-03-psu-glance.sql
+# Only if the complete PSU campus list has not been seeded yet.
+mysql -u root -p psu_cms_admin < migrations/2026-12-31-01-seed-psu-campuses.sql
 ```
 
 `2026-12-28-01-navigation-items.sql` computes the new display order using distinct temporary tables (`nav_renumber_source`, `nav_renumber_source_copy`, and `nav_renumber_target`) so no single statement ever opens the same temporary table twice (avoiding MySQL error 1137). It also guards `is_visible`, the renumbering `UPDATE` (skipped once `uq_nav_location_parent_order` exists to avoid duplicate-key collisions or reordering customized menus), `parent_key`, and the unique index so a retry after a partial failure is safe.

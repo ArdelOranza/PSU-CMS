@@ -202,7 +202,7 @@ CREATE TABLE `campuses` (
   PRIMARY KEY (`campus_id`),
   UNIQUE KEY `uq_campuses_code` (`code`),
   UNIQUE KEY `campuses_one_main` (`main_flag`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -213,7 +213,14 @@ LOCK TABLES `campuses` WRITE;
 /*!40000 ALTER TABLE `campuses` DISABLE KEYS */;
 INSERT INTO `campuses` (`campus_id`, `code`, `name`, `address`, `is_main`, `status`, `created_at`, `updated_at`) VALUES
 (1,'LC','Lingayen Campus','Alvear St., Poblacion, Lingayen, 2401 Pangasinan',1,'active','2026-11-16 18:01:52','2026-11-16 18:09:57'),
-(2,'UCC','Urdaneta City Campus','Urdaneta City, Pangasinan',0,'active','2026-11-16 18:01:52','2026-11-16 18:10:35');
+(2,'UCC','Urdaneta City Campus','Urdaneta City, Pangasinan',0,'active','2026-11-16 18:01:52','2026-11-16 18:10:35'),
+(3,'ACC','Alaminos City Campus','Alaminos City, Pangasinan',0,'active','2026-12-31 00:00:00','2026-12-31 00:00:00'),
+(4,'ASC','Asingan Campus','Asingan, Pangasinan',0,'active','2026-12-31 00:00:00','2026-12-31 00:00:00'),
+(5,'BAY','Bayambang Campus','Bayambang, Pangasinan',0,'active','2026-12-31 00:00:00','2026-12-31 00:00:00'),
+(6,'BIN','Binmaley Campus','Binmaley, Pangasinan',0,'active','2026-12-31 00:00:00','2026-12-31 00:00:00'),
+(7,'INF','Infanta Campus','Infanta, Pangasinan',0,'active','2026-12-31 00:00:00','2026-12-31 00:00:00'),
+(8,'SCC','San Carlos City Campus','San Carlos City, Pangasinan',0,'active','2026-12-31 00:00:00','2026-12-31 00:00:00'),
+(9,'SMC','Sta. Maria Campus','Sta. Maria, Pangasinan',0,'active','2026-12-31 00:00:00','2026-12-31 00:00:00');
 /*!40000 ALTER TABLE `campuses` ENABLE KEYS */;
 UNLOCK TABLES;
 

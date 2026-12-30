@@ -9,7 +9,7 @@
     var search = document.getElementById('campusSearch');
     var status = document.getElementById('campusFilterStatus');
     var state = { rows: [], page: 1, request: 0 };
-    var pageSize = 10;
+    var pageSize = 20;
 
     function render() {
       var pages = Math.max(1, Math.ceil(state.rows.length / pageSize));
