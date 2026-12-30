@@ -260,6 +260,10 @@ body {
     background-size: cover;
 }
 
+.home-hero.hero-has-banner {
+    background-position: center;
+}
+
 .home-hero::before,
 .home-hero::after {
     position: absolute;

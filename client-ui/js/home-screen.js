@@ -323,16 +323,94 @@
     });
   }
 
+  function safeBannerUrl(url) {
+    var value = String(url || '').trim();
+    return /^(https?:\/\/|mailto:|\/|#)/i.test(value) ? value : '#';
+  }
+
+  function renderHeroBanners(banners) {
+    var hero = document.querySelector('.home-hero');
+    if (!hero || !Array.isArray(banners) || !banners.length) return false;
+    var content = hero.querySelector('.hero-content');
+    if (!content) return false;
+    var pagination = content.querySelector('.hero-pagination');
+
+    Array.prototype.slice.call(content.querySelectorAll('.hero-slide')).forEach(function (slide) {
+      slide.remove();
+    });
+
+    banners.forEach(function (banner, index) {
+      var title = String(banner.title || '').trim() || 'Pangasinan State University';
+      var subtitle = String(banner.subtitle || '').replace(/\s+/g, ' ').trim();
+      var label = String(banner.button_label || '').trim();
+      var url = String(banner.button_url || '').trim();
+      var slide = el('article', { class: 'hero-slide' });
+      slide.hidden = index !== 0;
+      if (banner.image_url) slide.setAttribute('data-bg', banner.image_url);
+
+      slide.appendChild(el('p', { class: 'hero-eyebrow', text: 'Pangasinan State University' }));
+      var heading = index === 0 ? 'h1' : 'h2';
+      slide.appendChild(el(heading, index === 0 ? { id: 'hero-title', text: title } : { text: title }));
+      if (subtitle) slide.appendChild(el('p', { class: 'hero-description', text: subtitle }));
+      if (label) {
+        var linkAttrs = {
+          class: 'hero-button hero-button-primary',
+          href: safeBannerUrl(url || '../news/news.php'),
+          text: label
+        };
+        if (/^https?:\/\//i.test(String(linkAttrs.href))) {
+          linkAttrs.target = '_blank';
+          linkAttrs.rel = 'noopener';
+        }
+        slide.appendChild(el('div', { class: 'hero-actions' }, [el('a', linkAttrs)]));
+      }
+      content.insertBefore(slide, pagination || null);
+    });
+
+    if (!pagination) {
+      pagination = el('div', {
+        class: 'hero-pagination',
+        role: 'group',
+        'aria-label': 'Choose a hero slide'
+      });
+      content.appendChild(pagination);
+    }
+    while (pagination.firstChild) pagination.removeChild(pagination.firstChild);
+    banners.forEach(function (banner, index) {
+      pagination.appendChild(el('button', {
+        type: 'button',
+        class: index === 0 ? 'pagination-current' : 'pagination-dot',
+        'aria-label': 'Go to slide ' + (index + 1),
+        'aria-current': index === 0 ? 'true' : null
+      }));
+    });
+
+    hero.classList.add('hero-has-banner');
+    return true;
+  }
+
   function initHero() {
     var hero = document.querySelector('.home-hero');
     if (!hero) return;
     var slides = Array.prototype.slice.call(hero.querySelectorAll('.hero-slide'));
+    if (!slides.length) return;
     var pagination = Array.prototype.slice.call(hero.querySelectorAll('.hero-pagination button'));
     var currentSlide = 0;
     var autoplayDelay = 7000;
     var autoplayTimer = null;
     var autoplayPaused = false;
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function setBackground(slide) {
+      var bg = slide ? slide.getAttribute('data-bg') : '';
+      if (bg) {
+        hero.style.backgroundSize = 'cover';
+        hero.style.backgroundPosition = 'center';
+        hero.style.backgroundImage = 'url("' + String(bg).replace(/["\\\r\n]/g, encodeURIComponent) + '")';
+      } else {
+        hero.style.backgroundImage = '';
+      }
+    }
 
     function showSlide(index, direction) {
       currentSlide = (index + slides.length) % slides.length;
@@ -341,6 +419,7 @@
         slide.hidden = slideIndex !== currentSlide;
       });
       var activeSlide = slides[currentSlide];
+      setBackground(activeSlide);
       void activeSlide.offsetWidth;
       activeSlide.classList.add(direction === 'previous' ? 'is-entering-previous' : 'is-entering-next');
       pagination.forEach(function (button, slideIndex) {
@@ -374,6 +453,12 @@
 
     var prevBtn = hero.querySelector('.hero-previous');
     var nextBtn = hero.querySelector('.hero-next');
+    if (slides.length < 2) {
+      if (prevBtn) prevBtn.hidden = true;
+      if (nextBtn) nextBtn.hidden = true;
+      var paginationWrap = hero.querySelector('.hero-pagination');
+      if (paginationWrap) paginationWrap.hidden = true;
+    }
     if (prevBtn) prevBtn.addEventListener('click', function () { showSlide(currentSlide - 1, 'previous'); restartAutoplay(); });
     if (nextBtn) nextBtn.addEventListener('click', function () { showSlide(currentSlide + 1, 'next'); restartAutoplay(); });
     pagination.forEach(function (button, index) {
@@ -388,6 +473,7 @@
     hero.addEventListener('focusin', function () { autoplayPaused = true; });
     hero.addEventListener('focusout', function () { autoplayPaused = false; });
 
+    setBackground(slides[0]);
     startAutoplay();
   }
 
@@ -443,24 +529,29 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    initHero();
     buildCampusFilter([]);
 
     Promise.all([
       fetchJson('/public/options'),
       fetchJson('/public/news'),
       fetchJson('/public/events'),
-      fetchJson('/public/announcements')
+      fetchJson('/public/announcements'),
+      fetchJson('/homepage/public')
     ]).then(function (res) {
       var opts = res[0] || {};
       state.campuses = Array.isArray(opts.campuses) ? opts.campuses : [];
       state.news = Array.isArray(res[1]) ? res[1] : [];
       state.events = Array.isArray(res[2]) ? res[2] : [];
       state.announcements = Array.isArray(res[3]) ? res[3] : [];
+      var homepage = res[4] && res[4].data ? res[4].data : null;
+      if (homepage && Array.isArray(homepage.banners)) {
+        renderHeroBanners(homepage.banners.filter(function (b) { return b.is_active !== false; }));
+      }
 
       if (opts.layout && Array.isArray(opts.layout.order)) applySectionOrder(opts.layout.order);
       buildCampusFilter(state.campuses);
       renderAll();
+      initHero();
     });
   });
 })();
