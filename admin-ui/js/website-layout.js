@@ -35,6 +35,9 @@
     var menu = document.getElementById('f_menu');
     var form = document.getElementById('layoutForm');
     var saveButton = document.getElementById('layoutSave');
+    var draggedItem = null;
+    var draggedPreview = null;
+    var dragBlocked = false;
 
     ui.setOptions(header, headerOptions);
     ui.setOptions(footer, footerOptions);
@@ -51,8 +54,8 @@
       ui.clear(list);
       order.forEach(function (key, index) {
         var label = sections[key];
-        var item = ui.el('li', { class: 'res-section-item', 'data-key': key }, [
-          ui.el('i', { class: 'bi bi-list res-section-handle', 'aria-hidden': 'true' }),
+        var item = ui.el('li', { class: 'res-section-item', 'data-key': key, draggable: 'true' }, [
+          ui.el('i', { class: 'bi bi-list res-section-handle', 'aria-hidden': 'true', title: 'Drag to reorder' }),
           ui.el('span', { class: 'res-section-label', text: label }),
           ui.el('span', { class: 'res-section-moves' }, [
             ui.el('button', { type: 'button', class: 'res-move', 'data-move': 'up', 'aria-label': 'Move ' + label + ' up' }, [ui.icon('arrow-up')]),
@@ -85,7 +88,13 @@
       preview.appendChild(ui.el('div', { class: 'res-pv-block', text: menuValue === 'compact' ? 'Compact navigation' : 'Primary navigation' }));
       var sectionContainer = ui.el('div', { class: 'res-pv-sections' });
       currentOrder().forEach(function (key) {
-        sectionContainer.appendChild(ui.el('div', { class: 'res-pv-block', text: sections[key] }));
+        sectionContainer.appendChild(ui.el('div', {
+          class: 'res-pv-block res-pv-section',
+          'data-key': key,
+          draggable: 'true',
+          title: 'Drag to reorder',
+          text: sections[key]
+        }));
       });
       preview.appendChild(sectionContainer);
       preview.appendChild(ui.el('div', { class: 'res-pv-block res-pv-footer', text: footerOptions.filter(function (option) { return option.value === footerValue; })[0].label + ' footer' }));
@@ -118,6 +127,118 @@
       renderSections(normalizeOrder(settings.homepage_section_order));
       renderPreview();
     }
+
+    function finishDrag() {
+      if (!draggedItem) return;
+      var moved = draggedItem;
+      draggedItem.classList.remove('is-dragging');
+      list.classList.remove('is-dragging');
+      draggedItem = null;
+      syncMoves();
+      renderPreview();
+      moved.classList.add('is-moved');
+      window.setTimeout(function () { moved.classList.remove('is-moved'); }, 450);
+    }
+
+    list.addEventListener('mousedown', function (event) {
+      dragBlocked = !!event.target.closest('button, a, input, select, textarea');
+    });
+
+    list.addEventListener('dragstart', function (event) {
+      var item = event.target.closest('.res-section-item');
+      if (!item || dragBlocked) {
+        event.preventDefault();
+        return;
+      }
+      draggedItem = item;
+      item.classList.add('is-dragging');
+      list.classList.add('is-dragging');
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        try { event.dataTransfer.setData('text/plain', item.getAttribute('data-key')); } catch (error) { /* older browsers */ }
+        if (event.dataTransfer.setDragImage) event.dataTransfer.setDragImage(item, 24, 24);
+      }
+    });
+
+    list.addEventListener('dragover', function (event) {
+      if (!draggedItem) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      var target = event.target.closest ? event.target.closest('.res-section-item') : null;
+      if (!target || target === draggedItem) return;
+      var rect = target.getBoundingClientRect();
+      var before = event.clientY < rect.top + rect.height / 2;
+      var reference = before ? target : target.nextElementSibling;
+      if (reference === draggedItem || reference === draggedItem.nextElementSibling) return;
+      list.insertBefore(draggedItem, reference);
+      syncMoves();
+      renderPreview();
+    });
+
+    list.addEventListener('drop', function (event) {
+      if (!draggedItem) return;
+      event.preventDefault();
+      finishDrag();
+    });
+
+    list.addEventListener('dragend', function () {
+      finishDrag();
+    });
+
+    function syncListFromPreview() {
+      [].forEach.call(preview.querySelectorAll('.res-pv-section'), function (block) {
+        var key = block.getAttribute('data-key');
+        var item = list.querySelector('.res-section-item[data-key="' + key + '"]');
+        if (item) list.appendChild(item);
+      });
+      syncMoves();
+    }
+
+    function finishPreviewDrag() {
+      if (!draggedPreview) return;
+      draggedPreview.classList.remove('is-dragging');
+      preview.classList.remove('is-dragging');
+      draggedPreview = null;
+      renderPreview();
+      syncMoves();
+    }
+
+    preview.addEventListener('dragstart', function (event) {
+      var block = event.target.closest ? event.target.closest('.res-pv-section') : null;
+      if (!block) return;
+      draggedPreview = block;
+      block.classList.add('is-dragging');
+      preview.classList.add('is-dragging');
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        try { event.dataTransfer.setData('text/plain', block.getAttribute('data-key')); } catch (error) { /* older browsers */ }
+        if (event.dataTransfer.setDragImage) event.dataTransfer.setDragImage(block, 24, 16);
+      }
+    });
+
+    preview.addEventListener('dragover', function (event) {
+      if (!draggedPreview) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      var target = event.target.closest ? event.target.closest('.res-pv-section') : null;
+      if (!target || target === draggedPreview) return;
+      var rect = target.getBoundingClientRect();
+      var before = event.clientY < rect.top + rect.height / 2;
+      var reference = before ? target : target.nextElementSibling;
+      if (reference === draggedPreview) return;
+      target.parentNode.insertBefore(draggedPreview, reference);
+      syncListFromPreview();
+    });
+
+    preview.addEventListener('drop', function (event) {
+      if (!draggedPreview) return;
+      event.preventDefault();
+      finishPreviewDrag();
+    });
+
+    preview.addEventListener('dragend', function () {
+      finishPreviewDrag();
+    });
 
     list.addEventListener('click', function (event) {
       var button = event.target.closest('[data-move]');
