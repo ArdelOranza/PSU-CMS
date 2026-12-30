@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 $config = require __DIR__ . '/../config.php';
@@ -57,5 +58,7 @@ require __DIR__ . '/programs.php';
 require __DIR__ . '/faculty.php';
 require __DIR__ . '/documents.php'; // uses save_attachment() from announcements.php
 require __DIR__ . '/users.php';
-
+require __DIR__ . '/dashboard.php';
+require __DIR__ . '/messages.php';
+require __DIR__ . '/homepage.php';
 send_json(['message' => 'Not found.'], 404);
