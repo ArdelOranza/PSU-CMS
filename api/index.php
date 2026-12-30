@@ -61,4 +61,7 @@ require __DIR__ . '/users.php';
 require __DIR__ . '/dashboard.php';
 require __DIR__ . '/messages.php';
 require __DIR__ . '/homepage.php';
+require __DIR__ . '/site-settings.php';
+require __DIR__ . '/media-library.php';
+require __DIR__ . '/public-site.php';
 send_json(['message' => 'Not found.'], 404);

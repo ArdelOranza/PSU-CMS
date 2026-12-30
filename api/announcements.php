@@ -120,7 +120,7 @@ function save_attachment(PDO $pdo, array $file, int $userId): int
     $pdo->prepare(
         'INSERT INTO document_versions (document_id, uploaded_by, version_no, file_name, file_path, file_type, file_size_kb, created_at)
          VALUES (?, ?, 1, ?, ?, ?, ?, NOW())'
-    )->execute([$documentId, $userId, $name, "private/documents/$stored", $types[$ext], (int) ceil(strlen($bytes) / 1024)]);
+    )->execute([$documentId, $userId, $name, "private/documents/$stored", substr($types[$ext], 0, 20), (int) ceil(strlen($bytes) / 1024)]);
     return $documentId;
 }
 
@@ -222,12 +222,15 @@ if (($method === 'POST' && !$id) || ($method === 'PUT' && $id)) {
             send_json(['message' => 'Select a valid campus.'], 422);
         }
     }
-    if (!in_array($priority, ['low', 'normal', 'high', 'urgent'], true)
-        || !in_array($status, ['draft', 'published', 'archived'], true)) {
+    if (
+        !in_array($priority, ['low', 'normal', 'high', 'urgent'], true)
+        || !in_array($status, ['draft', 'published', 'archived'], true)
+    ) {
         send_json(['message' => 'Check the priority and status.'], 422);
     }
     if (($published && !valid_date($published)) || ($expires && !valid_date($expires))
-        || ($published && $expires && $expires < $published)) {
+        || ($published && $expires && $expires < $published)
+    ) {
         send_json(['message' => 'Check the publish and expiry dates.'], 422);
     }
 
