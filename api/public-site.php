@@ -81,7 +81,7 @@ $faculty = $all("SELECT f.faculty_id AS id, TRIM(CONCAT_WS(' ', f.first_name, f.
     f.position, d.name AS department, c.name AS college, cp.name AS campus, f.email, f.biography, f.status,
     f.photo_media_id AS photoMediaId FROM faculty_staff f
     LEFT JOIN departments d ON d.department_id = f.department_id LEFT JOIN colleges c ON c.college_id = d.college_id
-    LEFT JOIN campuses cp ON cp.campus_id = f.campus_id ORDER BY f.last_name LIMIT 100");
+    LEFT JOIN campuses cp ON cp.campus_id = f.campus_id WHERE f.status = 'active' ORDER BY f.last_name LIMIT 100");
 foreach ($faculty as &$person) {
     $person['photoUrl'] = $person['photoMediaId'] ? $base . 'public/media/' . $person['photoMediaId'] : '';
 }
@@ -94,10 +94,11 @@ $documents = array_map(function ($d) use ($base) {
     return ['id' => (int) $d['document_id'], 'title' => $d['title'] ?? '', 'fileName' => $d['file_name'],
         'mimeType' => $d['mime_type'], 'fileSize' => (int) $d['file_size'], 'description' => $d['description'] ?? '',
         'categoryName' => $d['category_name'] ?? 'Uncategorized', 'createdAt' => $d['created_at'],
-        'accessLevel' => $d['access_level'], 'available' => $available,
-        'url' => $base . ($d['access_level'] === 'public' ? 'public' : 'staff') . '/documents/' . $d['document_id']];
-}, $all('SELECT d.*, c.name AS category_name FROM documents d
-    LEFT JOIN document_categories c ON c.category_id = d.category_id ORDER BY d.document_id DESC LIMIT 100'));
+        'accessLevel' => 'public', 'available' => $available,
+        'url' => $base . 'public/documents/' . $d['document_id']];
+}, $all("SELECT d.*, c.name AS category_name FROM documents d
+    LEFT JOIN document_categories c ON c.category_id = d.category_id
+    WHERE d.access_level = 'public' ORDER BY d.document_id DESC LIMIT 100"));
 
 send_json([
     'query' => $q,

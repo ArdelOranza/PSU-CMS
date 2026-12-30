@@ -12,9 +12,10 @@ if ($public && ($method !== 'GET' || $isCategory || $id)) {
 }
 if (!$public) {
     $user = require_user($pdo);
-    if (!in_array($user['role'], ['admin', 'editor', 'author'], true)) {
-        send_json(['message' => 'You do not have permission for this action.'], 403);
-    }
+    $allowedRoles = ($method === 'DELETE' || ($isCategory && $method !== 'GET'))
+        ? ['admin', 'editor']
+        : ['admin', 'editor', 'author'];
+    require_role($user, $allowedRoles);
     if ($method !== 'GET') {
         check_csrf_header();
     }

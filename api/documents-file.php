@@ -34,13 +34,21 @@ if (!$file) {
 }
 
 $download = ($_GET['download'] ?? '1') !== '0';
+$mime = strtolower(trim((string) ($document['mime_type'] ?: 'application/octet-stream')));
+$inlineAllowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+if (!$download && !in_array($mime, $inlineAllowed, true)) {
+    $download = true;
+}
 if ($download) {
     $pdo->prepare('UPDATE documents SET download_count = download_count + 1 WHERE document_id = ?')
         ->execute([$document['document_id']]);
 }
-header('Content-Type: ' . ($document['mime_type'] ?: 'application/octet-stream'));
+if (($m[1] ?? '') !== 'public/') {
+    header('Cache-Control: no-store, private');
+}
+header('Content-Type: ' . $mime);
 header('X-Content-Type-Options: nosniff');
-$name = str_replace(['"', "\r", "\n"], '', $document['file_name'] ?: basename($file));
+$name = str_replace(['"', "\r", "\n", '\\', '/'], '', $document['file_name'] ?: basename($file));
 header('Content-Disposition: ' . ($download ? 'attachment' : 'inline') . "; filename=\"$name\"");
 readfile($file);
 exit;

@@ -5,9 +5,7 @@ if ($method !== 'GET' || $path !== '/api/dashboard') {
     return;
 }
 $user = require_user($pdo);
-if (!in_array($user['role'], ['admin', 'editor', 'author'], true)) {
-    send_json(['message' => 'You do not have permission for this action.'], 403);
-}
+require_role($user, ['admin', 'editor', 'author']);
 
 $count = fn(string $sql): int => (int) $pdo->query($sql)->fetchColumn();
 $year = $count('SELECT YEAR(CURDATE())');

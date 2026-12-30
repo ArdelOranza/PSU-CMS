@@ -18,4 +18,8 @@ return [
     // Public feedback submissions allowed per requester IP per 15 minutes.
     // The limiter is stored in the database (feedback_attempts), not the session.
     'feedback_limit'      => 5,
+    // Allowed CORS origins for the plain-PHP API (leave default for local dev).
+    'cors_origins'        => ['http://127.0.0.1:8000', 'http://localhost:8000'],
+    // Optional allowlist of Host headers accepted by api_base_url() when base_url is empty.
+    'allowed_hosts'       => [],
 ];

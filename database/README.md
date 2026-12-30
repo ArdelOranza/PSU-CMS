@@ -74,6 +74,6 @@ mysql -u root -p psu_cms_admin < migrations/2026-12-30-01-convert-all-tables-to-
 
 The older `2026-10-21-security-hardening.sql` and `2026-10-27-feedback-throttle.sql` files belong to the legacy root-site `psu_cms` database, not `psu_cms_admin`.
 
-Runtime uploads are not stored in the database. Keep `storage/app/` alongside the project and migrate any old `laravel-admin-api/storage/app/` files into it with the same relative paths (`public/media`, `public/homepage/banners`, `private/documents`). Seed rows with legacy `/uploads/...` paths remain in `media`/`documents` to preserve IDs, and are reported as unavailable because the API only serves files stored under `storage/app/`.
+Runtime uploads are not stored in the database. Keep `storage/app/` alongside the project (`public/media`, `public/homepage/banners`, `private/documents`). The legacy `laravel-admin-api/` directory has been removed. Seed rows with legacy `/uploads/...` paths remain in `media`/`documents` to preserve IDs, and are reported as unavailable because the API only serves files stored under `storage/app/`.
 
 

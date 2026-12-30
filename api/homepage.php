@@ -63,9 +63,7 @@ if ($part === 'public' && $method === 'GET') {
 
 // Everything below needs login
 $user = require_user($pdo);
-if (!in_array($user['role'], ['admin', 'editor', 'author'], true)) {
-    send_json(['message' => 'You do not have permission for this action.'], 403);
-}
+require_role($user, $method === 'GET' ? ['admin', 'editor', 'author'] : ['admin', 'editor']);
 if ($method !== 'GET') {
     check_csrf_header();
 }

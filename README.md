@@ -33,7 +33,7 @@ The API is not production-ready as-is. Both seed accounts (`maria.santos@univers
 
 Uploads are stored under the top-level `storage/app/` directory (`public/media`, `public/homepage/banners`, `private/documents`) and are served by the API, not directly by the web server. Runtime files are gitignored, and `.htaccess`/`admin-ui/router.php` deny direct `/storage` requests. The database `file_path` values stay the same (`/storage/media/...`, `homepage/banners/...`, `private/documents/...`).
 
-`laravel-admin-api/` is kept in place for reference and its migration history only. Before removing it, copy any remaining runtime files from `laravel-admin-api/storage/app/` into `storage/app/` using the same relative paths and verify them in the admin UI. The root PHP site uses a separate, legacy `uploads/` directory.
+The legacy `laravel-admin-api/` directory has been removed; its code and migration history remain available in git history. The root PHP site uses a separate, legacy `uploads/` directory.
 
 The older PHP admin pages use their own schema and migrations; they are separate from the current `admin-ui/` and plain-PHP API.
 

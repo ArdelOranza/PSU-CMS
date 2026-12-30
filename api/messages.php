@@ -66,9 +66,7 @@ if (strpos($m[1], 'messages') !== 0) {
 
 // ---------- Admin messages ----------
 $user = require_user($pdo);
-if (!in_array($user['role'], ['admin', 'editor', 'author'], true)) {
-    send_json(['message' => 'You do not have permission for this action.'], 403);
-}
+require_role($user, ['admin', 'editor']);
 if ($method !== 'GET') {
     check_csrf_header();
 }
@@ -141,10 +139,10 @@ $find = function () use ($pdo, $isContact, $contactSql, $feedbackSql, $contactJs
     }
     return $isContact ? $contactJson($row) : $feedbackJson($row);
 };
-$find();
+$record = $find();
 
 if ($method === 'GET') {
-    send_json($find());
+    send_json($record);
 }
 
 if ($method === 'PUT') {

@@ -1,47 +1,14 @@
 <?php
-// Events: list, view, add, edit, delete. Included by index.php after auth.php
+// Events: list, view, add, edit, delete. Included by index.php after helpers & auth.php
 
 if (!preg_match('#^/api/events(?:/(\d+))?$#', $path, $m)) {
     return;
 }
 $id = isset($m[1]) ? (int) $m[1] : null;
 $user = require_user($pdo);
-if (!in_array($user['role'], ['admin', 'editor', 'author'], true)) {
-    send_json(['message' => 'You do not have permission for this action.'], 403);
-}
+require_role($user, $method === 'DELETE' ? ['admin', 'editor'] : ['admin', 'editor', 'author']);
 if ($method !== 'GET') {
     check_csrf_header();
-}
-
-const EVENT_SQL = "SELECT e.*, ec.name AS category_name, cp.name AS campus_name
-    FROM events e
-    JOIN event_categories ec ON ec.category_id = e.category_id
-    LEFT JOIN campuses cp ON cp.campus_id = e.campus_id";
-
-function event_json(array $row): array
-{
-    $start = strtotime($row['start_at']);
-    $end = $row['end_at'] ? strtotime($row['end_at']) : null;
-    $known = ['published', 'completed', 'cancelled', 'archived'];
-
-    return [
-        'id' => (int) $row['event_id'],
-        'title' => $row['title'],
-        'categoryId' => (string) $row['category_id'],
-        'categoryName' => $row['category_name'],
-        'description' => $row['description'] ?? '',
-        'campus' => $row['campus_name'] ?? '',
-        'venue' => $row['venue'] ?? '',
-        'startDate' => date('Y-m-d', $start),
-        'endDate' => date('Y-m-d', $end ?? $start),
-        'startTime' => date('H:i', $start),
-        'endTime' => $end ? date('H:i', $end) : '',
-        'organizer' => $row['organizer'] ?? '',
-        'state' => in_array($row['status'], $known, true) ? $row['status'] : 'draft',
-        'banner' => $row['cover_media_id']
-            ? api_base_url() . 'public/media/' . $row['cover_media_id']
-            : '',
-    ];
 }
 
 // upcoming / ongoing / completed is computed from the dates
@@ -67,71 +34,6 @@ function find_event(PDO $pdo, int $id): array
         send_json(['message' => 'Event not found.'], 404);
     }
     return $row;
-}
-
-// Same allow-list as sanitizeRichText() in Laravel
-function clean_html(string $html): string
-{
-    $html = preg_replace('#<(script|style|iframe|object|embed|template)\b.*?</\1\s*>#is', '', $html) ?? '';
-    $html = strip_tags($html, '<p><br><strong><b><em><i><u><ul><ol><li><a><blockquote><h1><h2><h3>');
-    $html = preg_replace_callback('/<a\b([^>]*)>/i', function (array $m): string {
-        if (preg_match('/\bhref\s*=\s*(?:"([^"]*)"|\'([^\']*)\')/i', $m[1], $h)) {
-            $url = html_entity_decode(trim($h[1] !== '' ? $h[1] : ($h[2] ?? '')));
-            if (preg_match('#^(https?://[^\s<>"\']+|mailto:[^\s<>"\']+)$#i', $url)) {
-                return '<a href="' . htmlspecialchars($url, ENT_QUOTES) . '" target="_blank" rel="noopener noreferrer">';
-            }
-        }
-        return '<a>';
-    }, $html) ?? '';
-    return trim(preg_replace('/<(p|br|strong|b|em|i|u|ul|ol|li|blockquote|h1|h2|h3)\b[^>]*>/i', '<$1>', $html) ?? '');
-}
-
-// Saves a base64 image (resized to 1200px max) and returns its media_id
-function save_image(PDO $pdo, string $dataUrl, int $userId): int
-{
-    if (!preg_match('#^data:image/(jpeg|png|gif|webp);base64,([A-Za-z0-9+/=]+)$#', $dataUrl, $m)) {
-        send_json(['message' => 'The image format is invalid.'], 422);
-    }
-    $bytes = base64_decode($m[2], true);
-    $info = $bytes === false ? false : @getimagesizefromstring($bytes);
-    if (!$info || strlen($bytes) > 5 * 1024 * 1024 || $info[0] * $info[1] > 20000000
-        || !in_array($info['mime'], ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
-        send_json(['message' => 'The image is invalid, too large, or over 5 MB.'], 422);
-    }
-    $source = @imagecreatefromstring($bytes);
-    if (!$source) {
-        send_json(['message' => 'The image cannot be read.'], 422);
-    }
-    $scale = min(1, 1200 / max($info[0], $info[1]));
-    $w = max(1, (int) round($info[0] * $scale));
-    $h = max(1, (int) round($info[1] * $scale));
-    $canvas = imagecreatetruecolor($w, $h);
-    imagealphablending($canvas, false);
-    imagesavealpha($canvas, true);
-    imagecopyresampled($canvas, $source, 0, 0, 0, 0, $w, $h, $info[0], $info[1]);
-
-    $type = substr($info['mime'], 6); // jpeg, png, gif, webp
-    $name = bin2hex(random_bytes(16)) . '.' . ($type === 'jpeg' ? 'jpg' : $type);
-    $folder = __DIR__ . '/../storage/app/public/media';
-    if (!is_dir($folder)) {
-        mkdir($folder, 0775, true);
-    }
-    $save = 'image' . $type;
-    if (!$save($canvas, "$folder/$name")) {
-        send_json(['message' => 'The image could not be saved.'], 500);
-    }
-    $size = filesize("$folder/$name");
-    $pdo->prepare(
-        'INSERT INTO media (file_name, file_path, file_type, file_size_kb, mime_type, file_size, uploaded_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?)'
-    )->execute([$name, "/storage/media/$name", $info['mime'], (int) ceil($size / 1024), $info['mime'], $size, $userId]);
-    return (int) $pdo->lastInsertId();
-}
-
-function valid_date(string $date): bool
-{
-    $d = DateTime::createFromFormat('Y-m-d', $date);
-    return $d && $d->format('Y-m-d') === $date;
 }
 
 // LIST
@@ -217,6 +119,9 @@ if (($method === 'POST' && !$id) || ($method === 'PUT' && $id)) {
     }
     if (!in_array($state, ['draft', 'published'], true)) {
         send_json(['message' => 'Invalid state.'], 422);
+    }
+    if ($state === 'published') {
+        require_role($user, ['admin', 'editor']);
     }
 
     // data: = new image, "" = remove, anything else = keep the old one
