@@ -22,7 +22,7 @@ if ($method === 'GET' && $id && !$isMetadata) {
 
 $format = function (array $row): array {
     $saved = (string) $row['file_path'];
-    $file = __DIR__ . '/../laravel-admin-api/storage/app/public/' . preg_replace('#^/storage/#', '', $saved);
+    $file = __DIR__ . '/../storage/app/public/' . preg_replace('#^/storage/#', '', $saved);
     return [
         'id' => (int) $row['media_id'],
         'fileName' => $row['file_name'],
@@ -119,7 +119,7 @@ if ($method === 'DELETE' && $id && !$isMetadata) {
     $stmt->execute([$id]);
     $saved = (string) $stmt->fetchColumn();
     $pdo->prepare('DELETE FROM media WHERE media_id = ?')->execute([$id]);
-    $file = __DIR__ . '/../laravel-admin-api/storage/app/public' . substr($saved, strlen('/storage'));
+    $file = __DIR__ . '/../storage/app/public' . substr($saved, strlen('/storage'));
     if (preg_match('#^/storage/media/[A-Za-z0-9-]+\.[a-z]+$#', $saved) && is_file($file)) {
         unlink($file);
     }

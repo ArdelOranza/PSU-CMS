@@ -104,7 +104,7 @@ function save_attachment(PDO $pdo, array $file, int $userId): int
         $fail('The file contents do not match the file type.');
     }
 
-    $folder = __DIR__ . '/../laravel-admin-api/storage/app/private/documents';
+    $folder = __DIR__ . '/../storage/app/private/documents';
     if (!is_dir($folder)) {
         mkdir($folder, 0775, true);
     }

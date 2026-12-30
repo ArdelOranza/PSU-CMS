@@ -186,7 +186,7 @@
         var empty = document.getElementById('search-empty');
         empty.hidden = false;
         document.getElementById('search-empty-title').textContent = 'Unable to load search results';
-        document.getElementById('search-empty-text').textContent = 'Make sure the Laravel API server is running on port 8001 and try again.';
+        document.getElementById('search-empty-text').textContent = 'Make sure the API server is running on port 8001 and try again.';
       });
   }
 

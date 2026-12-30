@@ -201,7 +201,7 @@
     while (box.firstChild) box.removeChild(box.firstChild);
     empty.hidden = false;
     document.getElementById('document-empty-title').textContent = 'Unable to load documents';
-    document.getElementById('document-empty-text').textContent = 'Make sure the Laravel API server is running and try refreshing the page.';
+    document.getElementById('document-empty-text').textContent = 'Make sure the API server is running and try refreshing the page.';
   }
 
   function init() {

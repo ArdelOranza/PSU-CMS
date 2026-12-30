@@ -14,10 +14,10 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute([(int) $m[2]]);
 $document = $stmt->fetch();
 
-// Only allow files inside Laravel's storage folders
+// Only allow files inside the application's storage folders
 $file = null;
 if ($document) {
-    $storage = __DIR__ . '/../laravel-admin-api/storage/app';
+    $storage = __DIR__ . '/../storage/app';
     $saved = (string) $document['file_path'];
     if (strpos($saved, 'private/') === 0) {
         $file = realpath("$storage/$saved");

@@ -206,7 +206,7 @@ function public_homepage_banner_image(PDO $pdo, int $id): void
     $query = $pdo->prepare('SELECT image_path FROM homepage_banners WHERE banner_id = ? AND is_active = 1');
     $query->execute([$id]);
     $path = $query->fetchColumn();
-    $storageRoot = realpath(__DIR__ . '/laravel-admin-api/storage/app/public/homepage/banners');
+    $storageRoot = realpath(__DIR__ . '/storage/app/public/homepage/banners');
     if (!is_string($path) || !preg_match('#^homepage/banners/[a-f0-9-]+\.(?:jpg|png|gif|webp)$#iD', $path)
         || $storageRoot === false) {
         http_response_code(404);

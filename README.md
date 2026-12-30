@@ -21,17 +21,21 @@ PHP 8.0+ with PDO MySQL, Fileinfo, mbstring, and GD extensions; MySQL 5.7+ or Ma
 
 ## Run the current admin UI locally
 
-The current administration panel uses the Laravel API and the `psu_cms_admin` database:
+The current administration panel uses the plain-PHP API in `api/` and the `psu_cms_admin` database:
 
-1. Import `psu_cms_admin.sql` into MySQL and create a dedicated database account.
-2. In `laravel-admin-api`, copy `.env.example` to `.env`, set the database credentials, then run `composer install`, `php artisan key:generate`, and `php artisan migrate`. Back up the database before migrating.
-3. Start the API from `laravel-admin-api` with `php artisan serve --host 127.0.0.1 --port 8001`.
-4. In a second terminal at the repository root, start the public site with `php -S 127.0.0.1:8000`.
+1. Import `database/psu_cms_admin.sql` into MySQL/MariaDB and create a dedicated database account. For an existing database created before 2026-12-26, back it up and apply the SQL files in `migrations/` in filename order first.
+2. Copy `config.sample.php` to `config.php` and set the database credentials.
+3. Start the API from the repository root with `php -S 127.0.0.1:8001 api/index.php`.
+4. In a second terminal at the repository root, start the public site and admin UI with `php -S 127.0.0.1:8000 admin-ui/router.php`.
 5. Open `http://127.0.0.1:8000/admin-ui/`.
 
-The API is loopback-only for local development and is not production-ready. Seed passwords are placeholders; configure a valid password hash for an active account before signing in. The root PHP site uses a separate, ignored `config.php`; keep its local settings private and do not replace it casually.
+The API is not production-ready as-is. Seed passwords are placeholders; configure a valid password hash for an active account before signing in. The root PHP site uses a separate, ignored `config.php`; keep its local settings private and do not replace it casually.
 
-The older PHP admin pages use their own schema and migrations; they are separate from the current `admin-ui/` and Laravel API.
+Uploads are stored under the top-level `storage/app/` directory (`public/media`, `public/homepage/banners`, `private/documents`) and are served by the API, not directly by the web server. Runtime files are gitignored, and `.htaccess`/`admin-ui/router.php` deny direct `/storage` requests. The database `file_path` values stay the same (`/storage/media/...`, `homepage/banners/...`, `private/documents/...`).
+
+`laravel-admin-api/` is kept in place for reference and its migration history only. Before removing it, copy any remaining runtime files from `laravel-admin-api/storage/app/` into `storage/app/` using the same relative paths and verify them in the admin UI. The root PHP site uses a separate, legacy `uploads/` directory.
+
+The older PHP admin pages use their own schema and migrations; they are separate from the current `admin-ui/` and plain-PHP API.
 
 ## Security notes
 
@@ -41,7 +45,7 @@ The older PHP admin pages use their own schema and migrations; they are separate
 - Security headers and a same-origin Content Security Policy are emitted from `bootstrap.php`. If you add external fonts, scripts, or styles, update the CSP deliberately.
 - Public feedback is rate limited by persistent server-side storage (`feedback_attempts`, keyed by requester IP, `feedback_limit` per 15 minutes, default 5). Dropping the session does not reset the limit. Failed validations are not counted. Behind a shared NAT/CGNAT address, the per-IP budget is shared by those visitors; tune `feedback_limit` if needed.
 - Login throttling blocks an email after 5 failed attempts or an IP after 20 failed attempts in 15 minutes. This can temporarily lock out a legitimate account; review logs and adjust if needed.
-- Uploaded files are served directly from `uploads/`. For stronger isolation, move them outside the document root and serve them through an authenticated proxy.
+- Legacy `uploads/` files are served directly by the root PHP site. For stronger isolation, move them outside the document root and serve them through an authenticated proxy. API uploads under `storage/app/` are denied direct web access and served through the API endpoints.
 - `setup.php` is a high-risk endpoint. Delete it or deny access to it after the first administrator exists.
 - Uploaded documents are not malware-scanned. Only administrators can upload, but consider adding scanning if that changes.
 
@@ -65,5 +69,5 @@ Do not point `PSU_TEST_DSN` at a database you care about.
 
 - The homepage uses a published `Pages` item with slug `homepage` when available; otherwise it shows built-in welcome copy.
 - Existing image/file attachments are retained if an edit does not include a replacement upload.
-- Uploaded assets are stored under `uploads/images/` and `uploads/files/`.
+- Legacy root-site uploaded assets are stored under `uploads/images/` and `uploads/files/`. Current API uploads are stored under `storage/app/`.
 - See `SECURITY-AUDIT.md` for the security review, fixed findings, and residual risks.

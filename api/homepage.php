@@ -7,7 +7,7 @@ if (!preg_match('#^/api/homepage(?:/(public|settings|banners|featured|content/(n
 $part = $m[1] ?? '';
 $id = (int) ($m[3] ?? 0);
 $isImage = !empty($m[4]);
-$storage = __DIR__ . '/../laravel-admin-api/storage/app/public/';
+$storage = __DIR__ . '/../storage/app/public/';
 
 // ---------- Banner image (public) ----------
 if ($isImage) {

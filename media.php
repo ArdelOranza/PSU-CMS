@@ -16,7 +16,7 @@ if (!$media || !in_array($media['mime_type'], ['image/jpeg', 'image/png', 'image
     exit;
 }
 
-$file = __DIR__ . '/laravel-admin-api/storage/app/public/' . substr($media['file_path'], strlen('/storage/'));
+$file = __DIR__ . '/storage/app/public/' . substr($media['file_path'], strlen('/storage/'));
 if (!is_file($file) || !is_readable($file)) {
     http_response_code(404);
     exit;
