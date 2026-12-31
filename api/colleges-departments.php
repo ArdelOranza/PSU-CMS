@@ -1,36 +1,43 @@
 <?php
 // Colleges and departments. Uses save_image() and clean_html() from events.php
 
-if (!preg_match('#^/api/(colleges|departments)(?:/(\d+))?$#', $path, $m)) {
+if (!preg_match('#^/api/(public/)?(colleges|departments)(?:/(\d+))?$#', $path, $m)) {
     return;
 }
-$isCollege = $m[1] === 'colleges';
-$id = isset($m[2]) ? (int) $m[2] : null;
-$user = require_user($pdo);
-if (!in_array($user['role'], ['admin', 'editor', 'author'], true)) {
-    send_json(['message' => 'You do not have permission for this action.'], 403);
+$public = !empty($m[1]);
+$isCollege = $m[2] === 'colleges';
+$id = isset($m[3]) ? (int) $m[3] : null;
+if ($public && $method !== 'GET') {
+    send_json(['message' => 'Not found.'], 404);
 }
-if ($method !== 'GET') {
-    check_csrf_header();
+if (!$public) {
+    $user = require_user($pdo);
+    require_role($user, $method === 'GET' ? ['admin', 'editor', 'author'] : ['admin', 'editor']);
+    if ($method !== 'GET') {
+        check_csrf_header();
+    }
 }
 
 $table = $isCollege ? 'colleges' : 'departments';
 $key = $isCollege ? 'college_id' : 'department_id';
 
 if ($isCollege) {
-    $select = 'SELECT t.college_id AS id, t.name, t.slug, t.code, t.description, t.dean_name AS deanName,
+    $activeChild = $public ? " AND d.status = 'active'" : '';
+    $activeProg = $public ? " AND p.status = 'active'" : '';
+    $select = "SELECT t.college_id AS id, t.name, t.slug, t.code, t.description, t.dean_name AS deanName,
         t.email AS contactEmail, t.logo_media_id, t.status,
-        (SELECT COUNT(*) FROM departments d WHERE d.college_id = t.college_id) AS departmentCount,
-        (SELECT COUNT(*) FROM programs p WHERE p.college_id = t.college_id) AS programCount
-        FROM colleges t';
+        (SELECT COUNT(*) FROM departments d WHERE d.college_id = t.college_id$activeChild) AS departmentCount,
+        (SELECT COUNT(*) FROM programs p WHERE p.college_id = t.college_id$activeProg) AS programCount
+        FROM colleges t";
     $search = ['t.name', 't.code', 't.dean_name', 't.email', 't.description'];
     $order = ' ORDER BY t.name, t.college_id';
 } else {
+    $activeProg = $public ? " AND p.status = 'active'" : '';
     $head = "TRIM(CONCAT(COALESCE(f.first_name, ''), ' ', COALESCE(f.middle_name, ''), ' ', COALESCE(f.last_name, '')))";
     $select = "SELECT t.department_id AS id, t.name, t.slug, t.code, t.college_id AS collegeId,
         c.name AS collegeName, c.code AS collegeCode, t.head_faculty_id AS headId, $head AS headName,
         t.description, t.status,
-        (SELECT COUNT(*) FROM programs p WHERE p.department_id = t.department_id) AS programCount
+        (SELECT COUNT(*) FROM programs p WHERE p.department_id = t.department_id$activeProg) AS programCount
         FROM departments t
         JOIN colleges c ON c.college_id = t.college_id
         LEFT JOIN faculty_staff f ON f.faculty_id = t.head_faculty_id";
@@ -42,7 +49,7 @@ if ($isCollege) {
 $format = function (array $row) use ($isCollege): array {
     if ($isCollege) {
         $row['image'] = $row['logo_media_id']
-            ? 'http://' . $_SERVER['HTTP_HOST'] . '/api/public/media/' . $row['logo_media_id']
+            ? api_base_url() . 'public/media/' . $row['logo_media_id']
             : '';
         unset($row['logo_media_id']);
         foreach (['description', 'deanName', 'contactEmail'] as $field) {
@@ -52,8 +59,13 @@ $format = function (array $row) use ($isCollege): array {
     return $row;
 };
 
-$find = function (int $findId) use ($pdo, $select, $key): array {
-    $stmt = $pdo->prepare("$select WHERE t.$key = ?");
+$publicScope = $public
+    ? ($isCollege ? "t.status = 'active'" : "t.status = 'active' AND c.status = 'active'")
+    : '';
+
+$find = function (int $findId) use ($pdo, $select, $key, $publicScope): array {
+    $sql = "$select WHERE t.$key = ?" . ($publicScope !== '' ? " AND $publicScope" : '');
+    $stmt = $pdo->prepare($sql);
     $stmt->execute([$findId]);
     $row = $stmt->fetch();
     if (!$row) {
@@ -65,12 +77,15 @@ $find = function (int $findId) use ($pdo, $select, $key): array {
 if ($method === 'GET' && !$id) {
     $where = [];
     $params = [];
+    if ($publicScope !== '') {
+        $where[] = $publicScope;
+    }
     $q = trim((string) ($_GET['q'] ?? ''));
     if ($q !== '') {
         $where[] = '(' . implode(' LIKE ? OR ', $search) . ' LIKE ?)';
         $params = array_fill(0, count($search), '%' . addcslashes($q, '%_\\') . '%');
     }
-    if (!empty($_GET['status'])) {
+    if (!$public && !empty($_GET['status'])) {
         $where[] = 't.status = ?';
         $params[] = (string) $_GET['status'];
     }

@@ -6,12 +6,10 @@
   var DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
   var state = {
-    campus: '',
     campusLabel: 'All Campuses',
     news: [],
     events: [],
-    announcements: [],
-    campuses: []
+    announcements: []
   };
 
   function el(tag, attrs, children) {
@@ -78,10 +76,27 @@
     return s.length > max ? s.slice(0, max).replace(/\s+\S*$/, '') + '\u2026' : s;
   }
 
-  function campusMatches(itemCampus) {
-    if (!state.campus) return true;
-    if (!itemCampus || itemCampus === 'All Campuses') return true;
-    return String(itemCampus).toLowerCase() === state.campus.toLowerCase();
+  function mainPhotoPlaceholder() {
+    return el('div', { class: 'featured-main-photo featured-main-photo--empty', 'aria-hidden': 'true' }, [
+      svgIcon([
+        { tag: 'rect', x: '3', y: '5', width: '18', height: '14', rx: '2' },
+        { tag: 'circle', cx: '8.5', cy: '10', r: '1.5' },
+        { tag: 'path', d: 'm21 15-5-5L5 21' }
+      ])
+    ]);
+  }
+
+  function listPhotoPlaceholder() {
+    return el('div', { class: 'featured-list-photo featured-list-photo--empty', 'aria-hidden': 'true' });
+  }
+
+  function photoWithFallback(url, cls, alt, fallbackFactory) {
+    if (!url) return fallbackFactory();
+    var img = el('img', { class: cls, src: url, alt: alt || '', loading: 'lazy' });
+    img.addEventListener('error', function () {
+      if (img.parentNode) img.parentNode.replaceChild(fallbackFactory(), img);
+    });
+    return img;
   }
 
   function eventStatus(ev) {
@@ -98,7 +113,7 @@
     if (!box) return;
     while (box.firstChild) box.removeChild(box.firstChild);
 
-    var items = state.news.filter(function (n) { return campusMatches(n.campus); }).slice(0, 4);
+    var items = state.news.slice(0, 4);
     if (!items.length) {
       box.appendChild(el('div', { class: 'home-empty-card' }, [
         el('p', { text: 'No published news stories yet. Stories added in the admin panel will appear here.' })
@@ -110,7 +125,7 @@
     var leadHref = '../news/news-details.php?id=' + encodeURIComponent(lead.id);
     var leadMeta = ['Posted ' + window.CMS.ui.formatWithAgo(lead.publishedAt), lead.campus || 'All Campuses'].filter(Boolean).join(' \u00B7 ');
     var mainCard = el('a', { class: 'featured-main-card', href: leadHref }, [
-      lead.image ? el('img', { class: 'featured-main-photo', src: lead.image, alt: lead.title || '' }) : null,
+      lead.image ? photoWithFallback(lead.image, 'featured-main-photo', lead.title || '', mainPhotoPlaceholder) : null,
       el('div', { class: 'featured-main-overlay' }, [
         el('div', { class: 'featured-main-meta' }, [
           lead.category ? el('span', { class: 'featured-category featured-category-awards', text: lead.category }) : null,
@@ -127,7 +142,7 @@
       var href = '../news/news-details.php?id=' + encodeURIComponent(n.id);
       var meta = ['Posted ' + window.CMS.ui.formatWithAgo(n.publishedAt), n.campus || 'All Campuses'].filter(Boolean).join(' \u00B7 ');
       listWrap.appendChild(el('a', { class: 'featured-list-card', href: href }, [
-        n.image ? el('img', { class: 'featured-list-photo', src: n.image, alt: '' }) : el('div', { class: 'featured-list-photo featured-list-photo--empty', 'aria-hidden': 'true' }),
+        photoWithFallback(n.image, 'featured-list-photo', '', listPhotoPlaceholder),
         el('div', { class: 'featured-list-copy' }, [
           n.category ? el('span', { class: 'featured-category featured-category-news', text: n.category }) : null,
           el('h3', { text: n.title || 'Untitled Story' }),
@@ -143,7 +158,7 @@
     if (!box) return;
     while (box.firstChild) box.removeChild(box.firstChild);
 
-    var items = state.events.filter(function (e) { return campusMatches(e.campus); }).slice(0, 3);
+    var items = state.events.slice(0, 3);
     if (!items.length) {
       box.appendChild(el('div', { class: 'home-empty-card' }, [
         el('p', { text: 'No published events yet. Events added in the admin panel will appear here.' })
@@ -199,7 +214,7 @@
     if (!box) return;
     while (box.firstChild) box.removeChild(box.firstChild);
 
-    var items = state.announcements.filter(function (a) { return campusMatches(a.campus); }).slice(0, 4);
+    var items = state.announcements.slice(0, 4);
     if (!items.length) {
       box.appendChild(el('div', { class: 'home-empty-card' }, [
         el('p', { text: 'No published announcements yet. Announcements added in the admin panel will appear here.' })
@@ -233,6 +248,25 @@
     });
   }
 
+  function renderGlance(stats, settings) {
+    stats = stats || {};
+    settings = settings || {};
+    function setText(id, value) {
+      var node = document.getElementById(id);
+      if (node) node.textContent = value === null || value === undefined ? '' : String(value);
+    }
+    setText('at-a-glance-eyebrow', settings.glance_eyebrow);
+    setText('at-a-glance-title', settings.glance_title);
+    setText('stat-colleges', stats.colleges);
+    setText('stat-departments', stats.departments);
+    setText('stat-programs', stats.programs);
+    setText('stat-faculty', stats.faculty);
+    setText('stat-colleges-label', settings.glance_colleges_label);
+    setText('stat-departments-label', settings.glance_departments_label);
+    setText('stat-programs-label', settings.glance_programs_label);
+    setText('stat-faculty-label', settings.glance_faculty_label);
+  }
+
   function renderAll() {
     renderNews();
     renderEvents();
@@ -243,96 +277,109 @@
     }
   }
 
-  function buildCampusFilter(campusList) {
-    var container = document.querySelector('#campus-filter-controls');
-    if (!container) return;
-    while (container.firstChild) container.removeChild(container.firstChild);
+  function safeBannerUrl(url) {
+    var value = String(url || '').trim();
+    return /^(https?:\/\/|mailto:|\/|#)/i.test(value) ? value : '#';
+  }
 
-    var options = [['', 'All Campuses']].concat(campusList.map(function (c) {
-      return [c.name, c.name];
-    }));
+  function renderHeroBanners(banners) {
+    var hero = document.querySelector('.home-hero');
+    if (!hero || !Array.isArray(banners) || !banners.length) return false;
+    var content = hero.querySelector('.hero-content');
+    if (!content) return false;
+    var pagination = content.querySelector('.hero-pagination');
 
-    var control = el('div', { class: 'campus-filter-control', 'data-filter-id': 'campus' });
-    var trigger = el('button', {
-      class: 'campus-filter-trigger',
-      id: 'campus-filter-campus-trigger',
-      type: 'button',
-      'aria-haspopup': 'listbox',
-      'aria-expanded': 'false',
-      'aria-controls': 'campus-filter-campus-options'
-    }, [
-      el('span', { class: 'campus-filter-trigger-value', text: 'All Campuses' }),
-      svgIcon([{ d: 'm6 9 6 6 6-6' }])
-    ]);
-
-    var menu = el('div', {
-      class: 'campus-filter-menu',
-      id: 'campus-filter-campus-options',
-      role: 'listbox',
-      'aria-label': 'Campus options',
-      hidden: 'hidden'
+    Array.prototype.slice.call(content.querySelectorAll('.hero-slide')).forEach(function (slide) {
+      slide.remove();
     });
 
-    options.forEach(function (pair) {
-      var opt = el('div', {
-        class: 'campus-filter-option',
-        'data-value': pair[0],
-        role: 'option',
-        tabindex: '-1',
-        'aria-selected': String(pair[0] === state.campus)
-      }, [
-        el('span', { class: 'campus-filter-option-label', text: pair[1] }),
-        svgIcon([{ d: 'm5 12 4 4L19 6' }], 'campus-filter-option-check')
-      ]);
-      menu.appendChild(opt);
-    });
+    banners.forEach(function (banner, index) {
+      var title = String(banner.title || '').trim() || 'Pangasinan State University';
+      var subtitle = String(banner.subtitle || '').replace(/\s+/g, ' ').trim();
+      var label = String(banner.button_label || '').trim();
+      var url = String(banner.button_url || '').trim();
+      var slide = el('article', { class: 'hero-slide' });
+      slide.hidden = index !== 0;
+      if (banner.image_url) slide.setAttribute('data-bg', banner.image_url);
 
-    control.appendChild(trigger);
-    control.appendChild(menu);
-    container.appendChild(control);
-
-    function closeMenu() {
-      trigger.setAttribute('aria-expanded', 'false');
-      menu.hidden = true;
-    }
-
-    trigger.addEventListener('click', function () {
-      var expanded = trigger.getAttribute('aria-expanded') === 'true';
-      if (expanded) closeMenu();
-      else {
-        trigger.setAttribute('aria-expanded', 'true');
-        menu.hidden = false;
+      slide.appendChild(el('p', { class: 'hero-eyebrow', text: 'Pangasinan State University' }));
+      var heading = index === 0 ? 'h1' : 'h2';
+      slide.appendChild(el(heading, index === 0 ? { id: 'hero-title', text: title } : { text: title }));
+      if (subtitle) slide.appendChild(el('p', { class: 'hero-description', text: subtitle }));
+      if (label) {
+        var linkAttrs = {
+          class: 'hero-button hero-button-primary',
+          href: safeBannerUrl(url || '../news/news.php'),
+          text: label
+        };
+        if (/^https?:\/\//i.test(String(linkAttrs.href))) {
+          linkAttrs.target = '_blank';
+          linkAttrs.rel = 'noopener';
+        }
+        slide.appendChild(el('div', { class: 'hero-actions' }, [el('a', linkAttrs)]));
       }
+      content.insertBefore(slide, pagination || null);
     });
 
-    menu.addEventListener('click', function (e) {
-      var opt = e.target.closest('.campus-filter-option');
-      if (!opt) return;
-      state.campus = opt.dataset.value || '';
-      state.campusLabel = opt.querySelector('.campus-filter-option-label').textContent;
-      trigger.querySelector('.campus-filter-trigger-value').textContent = state.campusLabel;
-      menu.querySelectorAll('.campus-filter-option').forEach(function (o) {
-        o.setAttribute('aria-selected', String(o === opt));
+    if (!pagination) {
+      pagination = el('div', {
+        class: 'hero-pagination',
+        role: 'group',
+        'aria-label': 'Choose a hero slide'
       });
-      closeMenu();
-      renderAll();
+      content.appendChild(pagination);
+    }
+    while (pagination.firstChild) pagination.removeChild(pagination.firstChild);
+    banners.forEach(function (banner, index) {
+      pagination.appendChild(el('button', {
+        type: 'button',
+        class: index === 0 ? 'pagination-current' : 'pagination-dot',
+        'aria-label': 'Go to slide ' + (index + 1),
+        'aria-current': index === 0 ? 'true' : null
+      }));
     });
 
-    document.addEventListener('click', function (e) {
-      if (!control.contains(e.target)) closeMenu();
-    });
+    hero.classList.add('hero-has-banner');
+    return true;
   }
 
   function initHero() {
     var hero = document.querySelector('.home-hero');
     if (!hero) return;
     var slides = Array.prototype.slice.call(hero.querySelectorAll('.hero-slide'));
+    if (!slides.length) return;
     var pagination = Array.prototype.slice.call(hero.querySelectorAll('.hero-pagination button'));
     var currentSlide = 0;
     var autoplayDelay = 7000;
     var autoplayTimer = null;
     var autoplayPaused = false;
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var bgFailed = {};
+    function setBackground(slide) {
+      var bg = slide ? slide.getAttribute('data-bg') : '';
+      if (!bg) {
+        hero.style.backgroundImage = '';
+        return;
+      }
+      var url = String(bg).replace(/["\\\r\n]/g, encodeURIComponent);
+      if (bgFailed[url]) {
+        hero.style.backgroundImage = '';
+        return;
+      }
+      hero.style.backgroundSize = 'cover';
+      hero.style.backgroundPosition = 'center';
+      hero.style.backgroundImage = 'url("' + url + '")';
+      if (bgFailed[url] === undefined) {
+        bgFailed[url] = false;
+        var probe = new Image();
+        probe.onerror = function () {
+          bgFailed[url] = true;
+          if (hero.style.backgroundImage.indexOf(url) !== -1) hero.style.backgroundImage = '';
+        };
+        probe.src = bg;
+      }
+    }
 
     function showSlide(index, direction) {
       currentSlide = (index + slides.length) % slides.length;
@@ -341,6 +388,7 @@
         slide.hidden = slideIndex !== currentSlide;
       });
       var activeSlide = slides[currentSlide];
+      setBackground(activeSlide);
       void activeSlide.offsetWidth;
       activeSlide.classList.add(direction === 'previous' ? 'is-entering-previous' : 'is-entering-next');
       pagination.forEach(function (button, slideIndex) {
@@ -374,6 +422,12 @@
 
     var prevBtn = hero.querySelector('.hero-previous');
     var nextBtn = hero.querySelector('.hero-next');
+    if (slides.length < 2) {
+      if (prevBtn) prevBtn.hidden = true;
+      if (nextBtn) nextBtn.hidden = true;
+      var paginationWrap = hero.querySelector('.hero-pagination');
+      if (paginationWrap) paginationWrap.hidden = true;
+    }
     if (prevBtn) prevBtn.addEventListener('click', function () { showSlide(currentSlide - 1, 'previous'); restartAutoplay(); });
     if (nextBtn) nextBtn.addEventListener('click', function () { showSlide(currentSlide + 1, 'next'); restartAutoplay(); });
     pagination.forEach(function (button, index) {
@@ -388,6 +442,7 @@
     hero.addEventListener('focusin', function () { autoplayPaused = true; });
     hero.addEventListener('focusout', function () { autoplayPaused = false; });
 
+    setBackground(slides[0]);
     startAutoplay();
   }
 
@@ -443,24 +498,26 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    initHero();
-    buildCampusFilter([]);
-
     Promise.all([
       fetchJson('/public/options'),
       fetchJson('/public/news'),
       fetchJson('/public/events'),
-      fetchJson('/public/announcements')
+      fetchJson('/public/announcements'),
+      fetchJson('/homepage/public')
     ]).then(function (res) {
       var opts = res[0] || {};
-      state.campuses = Array.isArray(opts.campuses) ? opts.campuses : [];
       state.news = Array.isArray(res[1]) ? res[1] : [];
       state.events = Array.isArray(res[2]) ? res[2] : [];
       state.announcements = Array.isArray(res[3]) ? res[3] : [];
+      var homepage = res[4] && res[4].data ? res[4].data : null;
+      if (homepage && Array.isArray(homepage.banners)) {
+        renderHeroBanners(homepage.banners.filter(function (b) { return b.is_active !== false; }));
+      }
+      renderGlance(opts.stats, homepage ? homepage.settings : null);
 
       if (opts.layout && Array.isArray(opts.layout.order)) applySectionOrder(opts.layout.order);
-      buildCampusFilter(state.campuses);
       renderAll();
+      initHero();
     });
   });
 })();

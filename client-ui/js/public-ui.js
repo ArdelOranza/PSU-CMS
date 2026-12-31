@@ -11,7 +11,7 @@ PSU.ui = (function () {
   /* Long campus names used on details pages ("Urdaneta City Campus") */
   var CAMPUS_LABELS = {
     'Lingayen-Main': 'Lingayen Main Campus', 'Alaminos': 'Alaminos City Campus', 'San Carlos': 'San Carlos City Campus',
-    'Urdaneta': 'Urdaneta City Campus', 'School of Advanced Studies': 'School of Advanced Studies', 'Open University Systems': 'Open University Systems'
+    'Urdaneta': 'Urdaneta City Campus'
   };
   function campusLabel(name) {
     if (!name) return '';

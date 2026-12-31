@@ -1,6 +1,7 @@
 Options -Indexes
 
 RedirectMatch 404 "(?i)^/laravel-admin-api(?:/|$)"
+RedirectMatch 404 "(?i)^/storage(?:/|$)"
 
 <FilesMatch "^(?i:config\.php|config\.sample\.php|schema\.sql|bootstrap\.php|README\.md|composer\.(?:json|lock))$">
   Require all denied
@@ -18,6 +19,8 @@ RedirectMatch 404 "(?i)^/laravel-admin-api(?:/|$)"
   RewriteEngine On
   RewriteRule "(^|/)\.(?!well-known/)" - [F,L]
   RewriteRule "^(tests|migrations)/" - [F,L]
+  RewriteRule ^api/index\.php$ - [L]
+  RewriteRule ^api(?:/.*)?$ api/index.php [QSA,L]
 </IfModule>
 
 <IfModule mod_alias.c>

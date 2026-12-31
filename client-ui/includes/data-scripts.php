@@ -2,7 +2,7 @@
 /**
  * data-scripts.php: scripts every public News / Announcements / Events page loads BEFORE its own.
  * They are the data layer of the admin prototype (admin-ui/js), so the public pages share the admin
- * helpers; content itself comes from the Laravel API (client-ui/js/public-data.js).
+ * helpers; content itself comes from the plain-PHP API (client-ui/js/public-data.js).
  *   $pageScripts = array_merge(require __DIR__ . '/../includes/data-scripts.php', ['client-ui/js/news.js']);
  */
 return [

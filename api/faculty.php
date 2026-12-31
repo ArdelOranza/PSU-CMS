@@ -11,9 +11,7 @@ if ($public && $method !== 'GET') {
 }
 if (!$public) {
     $user = require_user($pdo);
-    if (!in_array($user['role'], ['admin', 'editor', 'author'], true)) {
-        send_json(['message' => 'You do not have permission for this action.'], 403);
-    }
+    require_role($user, $method === 'GET' ? ['admin', 'editor', 'author'] : ['admin', 'editor']);
     if ($method !== 'GET') {
         check_csrf_header();
     }
@@ -35,13 +33,14 @@ $format = function (array $row): array {
         'strlen'
     ));
     $row['photoUrl'] = $row['photoMediaId']
-        ? 'http://' . $_SERVER['HTTP_HOST'] . '/api/public/media/' . $row['photoMediaId']
+        ? api_base_url() . 'public/media/' . $row['photoMediaId']
         : '';
     return $row;
 };
 
-$find = function (int $findId) use ($pdo, $select, $format): array {
-    $stmt = $pdo->prepare("$select WHERE f.faculty_id = ?");
+$find = function (int $findId) use ($pdo, $select, $format, $public): array {
+    $sql = "$select WHERE f.faculty_id = ?" . ($public ? " AND f.status = 'active'" : '');
+    $stmt = $pdo->prepare($sql);
     $stmt->execute([$findId]);
     $row = $stmt->fetch();
     if (!$row) {
@@ -52,14 +51,18 @@ $find = function (int $findId) use ($pdo, $select, $format): array {
 
 // LIST: every word typed must match something
 if ($method === 'GET' && !$id) {
-    $where = [];
+    $where = $public ? ["f.status = 'active'"] : [];
     $params = [];
     $search = ['f.first_name', 'f.middle_name', 'f.last_name', 'f.position', 'f.email', 'f.biography', 'd.name', 'c.name'];
     foreach (preg_split('/\s+/', trim((string) ($_GET['q'] ?? '')), -1, PREG_SPLIT_NO_EMPTY) as $word) {
         $where[] = '(' . implode(' LIKE ? OR ', $search) . ' LIKE ?)';
         array_push($params, ...array_fill(0, count($search), '%' . addcslashes($word, '%_\\') . '%'));
     }
-    foreach (['college' => 'd.college_id', 'department' => 'f.department_id', 'status' => 'f.status'] as $k => $column) {
+    $filters = ['college' => 'd.college_id', 'department' => 'f.department_id'];
+    if (!$public) {
+        $filters['status'] = 'f.status';
+    }
+    foreach ($filters as $k => $column) {
         if (!empty($_GET[$k])) {
             $where[] = "$column = ?";
             $params[] = (string) $_GET[$k];

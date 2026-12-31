@@ -48,7 +48,7 @@ CMS.ui = (function () {
     h = h % 12 || 12;
     return h + ':' + m[2] + ' ' + suffix;
   }
-  /* API timestamps without a zone are Asia/Manila (the Laravel app timezone).
+  /* API timestamps without a zone are Asia/Manila (the plain-PHP app timezone).
      An exact midnight means only a date was chosen, so no time is shown. */
   var MANILA = 8 * 3600000;
   function parseStamp(value) {
@@ -130,7 +130,7 @@ CMS.ui = (function () {
       document.body.appendChild(toastStack);
     }
     var iconName = type === 'success' ? 'check-circle-fill' : type === 'error' ? 'exclamation-circle-fill' : 'info-circle-fill';
-    var closeBtn = el('button', { type: 'button', 'aria-label': 'Dismiss' }, [icon('x')]);
+    var closeBtn = el('button', { type: 'button', class: 'cms-toast-close', 'aria-label': 'Dismiss' }, [icon('x')]);
     var node = el('div', { class: 'cms-toast is-' + type }, [icon(iconName), el('span', { text: message }), closeBtn]);
     function remove() { if (node.parentNode) node.parentNode.removeChild(node); }
     closeBtn.addEventListener('click', remove);

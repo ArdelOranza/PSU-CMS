@@ -1,48 +1,5 @@
 <?php
-// Announcements (admin + public). Uses valid_date() from events.php and clean_news_html() from news.php
-
-const ANN_SQL = "SELECT a.*, c.name AS campus_name, u.full_name AS creator_name, ac.name AS category_name,
-    d.document_id, d.file_name, d.file_path, d.mime_type, d.file_size, d.access_level
-    FROM announcements a
-    LEFT JOIN campuses c ON c.campus_id = a.campus_id
-    LEFT JOIN users u ON u.user_id = a.created_by
-    LEFT JOIN documents d ON d.document_id = a.attachment_document_id
-    LEFT JOIN announcement_categories ac ON ac.category_id = a.category_id";
-
-function announcement_json(array $row, bool $public = false): array
-{
-    $base = 'http://' . $_SERVER['HTTP_HOST'] . '/api/';
-    $attachment = null;
-    $banner = '';
-    if ($row['document_id']) {
-        $attachment = [
-            'id' => (int) $row['document_id'],
-            'name' => $row['file_name'],
-            'size' => (int) $row['file_size'],
-            'type' => $row['mime_type'] ?? '',
-            'url' => $base . ($public ? 'public/' : '') . 'documents/' . $row['document_id'],
-        ];
-        if ($row['access_level'] === 'public' && strpos((string) $row['mime_type'], 'image/') === 0) {
-            $banner = $base . 'public/documents/' . $row['document_id'] . '?download=0';
-        }
-    }
-    return [
-        'id' => (int) $row['announcement_id'],
-        'title' => $row['title'],
-        'categoryId' => (string) $row['category_id'],
-        'category' => $row['category_name'] ?? '',
-        'author' => $row['creator_name'] ?? '',
-        'campusId' => (string) $row['campus_id'],
-        'campus' => $row['campus_name'] ?: 'All Campuses',
-        'priority' => $row['priority'],
-        'publishedAt' => $row['published_at'] ? substr($row['published_at'], 0, 10) : '',
-        'expiresAt' => $row['expires_at'] ? substr($row['expires_at'], 0, 10) : '',
-        'status' => $row['status'],
-        'content' => $row['content'] ?? '',
-        'attachment' => $attachment,
-        'banner' => $banner,
-    ];
-}
+// Announcements (admin + public). Uses shared helpers loaded by index.php
 
 function find_announcement(PDO $pdo, int $id): array
 {
@@ -53,75 +10,6 @@ function find_announcement(PDO $pdo, int $id): array
         send_json(['message' => 'Announcement not found.'], 404);
     }
     return $row;
-}
-
-// Saves a small attachment (300 KB max) and returns its document_id
-function save_attachment(PDO $pdo, array $file, int $userId): int
-{
-    $fail = fn(string $message) => send_json(['message' => $message], 422);
-
-    if (!preg_match('#^data:[A-Za-z0-9.+/-]+;base64,([A-Za-z0-9+/=]+)$#', (string) ($file['data'] ?? ''), $m)) {
-        $fail('Please reselect the attachment. Only files up to 300 KB are supported.');
-    }
-    $bytes = base64_decode($m[1], true);
-    if ($bytes === false || strlen($bytes) > 300 * 1024) {
-        $fail('Attachments over 300 KB are not supported.');
-    }
-    $name = mb_substr(basename((string) ($file['name'] ?? 'attachment')), 0, 200);
-    $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-    $types = [
-        'pdf' => 'application/pdf',
-        'doc' => 'application/msword',
-        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'xls' => 'application/vnd.ms-excel',
-        'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'ppt' => 'application/vnd.ms-powerpoint',
-        'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-        'txt' => 'text/plain',
-        'png' => 'image/png',
-        'jpg' => 'image/jpeg',
-        'jpeg' => 'image/jpeg',
-    ];
-    if (!isset($types[$ext])) {
-        $fail('The attachment file type is not allowed.');
-    }
-
-    // Check that the content really matches the extension
-    $office = ['docx' => 'word/document.xml', 'xlsx' => 'xl/workbook.xml', 'pptx' => 'ppt/presentation.xml'];
-    if (isset($office[$ext])) {
-        $tmp = tempnam(sys_get_temp_dir(), 'doc');
-        file_put_contents($tmp, $bytes);
-        $zip = new ZipArchive();
-        $ok = $zip->open($tmp) === true && $zip->locateName($office[$ext]) !== false;
-        @$zip->close();
-        unlink($tmp);
-    } elseif (in_array($ext, ['doc', 'xls', 'ppt'], true)) {
-        $ok = strncmp($bytes, "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1", 8) === 0;
-    } else {
-        $ok = (new finfo(FILEINFO_MIME_TYPE))->buffer($bytes) === $types[$ext];
-    }
-    if (!$ok) {
-        $fail('The file contents do not match the file type.');
-    }
-
-    $folder = __DIR__ . '/../laravel-admin-api/storage/app/private/documents';
-    if (!is_dir($folder)) {
-        mkdir($folder, 0775, true);
-    }
-    $stored = bin2hex(random_bytes(16)) . '.' . $ext;
-    if (file_put_contents("$folder/$stored", $bytes) === false) {
-        send_json(['message' => 'The file could not be saved.'], 500);
-    }
-    $pdo->prepare(
-        'INSERT INTO documents (title, created_by, file_name, file_path, mime_type, file_size)
-         VALUES (?, ?, ?, ?, ?, ?)'
-    )->execute([pathinfo($name, PATHINFO_FILENAME), $userId, $name, "private/documents/$stored", $types[$ext], strlen($bytes)]);
-    $documentId = (int) $pdo->lastInsertId();
-    $pdo->prepare(
-        'INSERT INTO document_versions (document_id, uploaded_by, version_no, file_name, file_path, file_type, file_size_kb, created_at)
-         VALUES (?, ?, 1, ?, ?, ?, ?, NOW())'
-    )->execute([$documentId, $userId, $name, "private/documents/$stored", substr($types[$ext], 0, 20), (int) ceil(strlen($bytes) / 1024)]);
-    return $documentId;
 }
 
 if ($method === 'GET' && $path === '/api/public/announcements') {
@@ -138,9 +26,7 @@ if (!preg_match('#^/api/announcements(?:/(\d+))?$#', $path, $m)) {
 }
 $id = isset($m[1]) ? (int) $m[1] : null;
 $user = require_user($pdo);
-if (!in_array($user['role'], ['admin', 'editor', 'author'], true)) {
-    send_json(['message' => 'You do not have permission for this action.'], 403);
-}
+require_role($user, $method === 'DELETE' ? ['admin', 'editor'] : ['admin', 'editor', 'author']);
 if ($method !== 'GET') {
     check_csrf_header();
 }
@@ -227,6 +113,9 @@ if (($method === 'POST' && !$id) || ($method === 'PUT' && $id)) {
         || !in_array($status, ['draft', 'published', 'archived'], true)
     ) {
         send_json(['message' => 'Check the priority and status.'], 422);
+    }
+    if ($status === 'published' || $status === 'archived') {
+        require_role($user, ['admin', 'editor']);
     }
     if (($published && !valid_date($published)) || ($expires && !valid_date($expires))
         || ($published && $expires && $expires < $published)

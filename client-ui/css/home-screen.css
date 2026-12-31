@@ -24,6 +24,10 @@ body {
     font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Arial, sans-serif;
 }
 
+body[data-nav="home"] {
+    background: #f7f8fc;
+}
+
 .home-notice {
     display: flex;
     min-height: 46px;
@@ -89,161 +93,6 @@ body {
     stroke-width: 1.8;
 }
 
-.campus-filter {
-    position: relative;
-    z-index: 5;
-    display: flex;
-    flex-wrap: wrap;
-    min-height: 65px;
-    align-items: center;
-    gap: 12px;
-    padding: 10px max(24px, calc((100% - 1280px) / 2));
-    padding-left: max(44px, calc((100% - 1280px) / 2 + 20px));
-    color: #030d73;
-    background: #e8ecfd;
-    font-size: 15px;
-    font-weight: 700;
-}
-
-.campus-filter > label {
-    flex: 0 0 auto;
-    white-space: nowrap;
-}
-
-.campus-filter-controls {
-    display: flex;
-    min-width: 0;
-    flex: 1 1 700px;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-}
-
-.campus-filter-control {
-    position: relative;
-    min-width: 145px;
-    max-width: 250px;
-    flex: 1 1 170px;
-}
-
-.campus-filter-control[hidden] {
-    display: none;
-}
-
-.campus-filter-trigger {
-    display: flex;
-    width: 100%;
-    min-height: 40px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 0 12px;
-    border: 1px solid #c5cfee;
-    border-radius: 6px;
-    color: #030d73;
-    background: #ffffff;
-    font: inherit;
-    font-size: 14px;
-    text-align: left;
-    box-shadow: 0 4px 12px rgb(3 13 115 / 10%);
-    cursor: pointer;
-}
-
-.campus-filter-trigger:hover,
-.campus-filter-trigger[aria-expanded="true"] {
-    border-color: #0a27d8;
-}
-
-.campus-filter-trigger:focus-visible,
-.campus-filter-option:focus-visible {
-    outline: 3px solid rgb(10 39 216 / 30%);
-    outline-offset: 2px;
-}
-
-.campus-filter-trigger-value {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.campus-filter-trigger > svg {
-    width: 16px;
-    height: 16px;
-    flex: 0 0 auto;
-    fill: none;
-    stroke: #0a27d8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.8;
-}
-
-.campus-filter-menu {
-    position: absolute;
-    z-index: 10;
-    top: calc(100% + 6px);
-    left: 0;
-    display: grid;
-    width: max-content;
-    min-width: 100%;
-    max-width: min(360px, calc(100vw - 40px));
-    max-height: 280px;
-    overflow-y: auto;
-    padding: 6px;
-    border: 1px solid #dce2f4;
-    border-radius: 8px;
-    background: #ffffff;
-    box-shadow: 0 10px 24px rgb(3 13 115 / 18%);
-}
-
-.campus-filter-menu[hidden] {
-    display: none;
-}
-
-.campus-filter-option {
-    display: flex;
-    min-height: 38px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 8px 10px;
-    border: 0;
-    border-radius: 5px;
-    color: #17213d;
-    background: transparent;
-    font: inherit;
-    font-size: 14px;
-    text-align: left;
-    cursor: pointer;
-}
-
-.campus-filter-option:hover,
-.campus-filter-option:focus,
-.campus-filter-option[aria-selected="true"] {
-    color: #0a27d8;
-    background: #e8ecfd;
-}
-
-.campus-filter-option-label {
-    white-space: nowrap;
-}
-
-.campus-filter-option-check {
-    width: 16px;
-    height: 16px;
-    flex: 0 0 auto;
-    visibility: hidden;
-    fill: none;
-    stroke: #0a27d8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 2;
-}
-
-.campus-filter-option[aria-selected="true"] .campus-filter-option-check {
-    visibility: visible;
-}
-
 .home-hero {
     position: relative;
     isolation: isolate;
@@ -256,6 +105,12 @@ body {
     background-color: #10278c;
     background-image: url("../assets/images/psu-home-bg.png");
     background-position: center right;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+.home-hero.hero-has-banner {
+    background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
 }
@@ -571,7 +426,7 @@ body {
     width: min(100% - 56px, 1280px);
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 24px;
-    margin: -44px auto 48px;
+    margin: -44px auto 0;
     position: relative;
     z-index: 1;
 }
@@ -795,7 +650,7 @@ body {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;      /* whole picture, original aspect ratio; the card's navy shows around it */
+    object-fit: cover;        /* fill the card, cropping edges instead of showing navy bars */
     object-position: center;
 }
 
@@ -903,7 +758,7 @@ body {
     align-self: center;
     margin-inline: 12px;
     border-radius: 8px;
-    object-fit: contain;      /* whole picture, never cropped */
+    object-fit: cover;        /* fill the thumbnail box, cropping edges */
     background: #e8ecfd;
 }
 
@@ -1797,20 +1652,6 @@ body {
         align-self: flex-end;
     }
 
-    .campus-filter {
-        flex-wrap: wrap;
-        gap: 8px 12px;
-        padding: 10px 20px;
-    }
-
-    .campus-filter-controls {
-        flex-basis: 100%;
-    }
-
-    .campus-filter-control {
-        max-width: none;
-    }
-
     .home-hero {
         min-height: max(560px, calc(100svh - var(--header-height)));
         align-items: flex-start;
@@ -1880,7 +1721,7 @@ body {
         grid-template-columns: 1fr;
         gap: 16px;
         margin-top: -24px;
-        margin-bottom: 48px;
+        margin-bottom: 0;
     }
 
     .quick-link-card {
@@ -2201,29 +2042,6 @@ body {
 
 
 /* 1-to-1 visual refinements matching reference screenshots */
-.campus-filter {
-    padding-left: max(24px, calc((100% - 1280px) / 2));
-    color: #555b6e;
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.campus-filter-control {
-    flex: 0 1 215px;
-    max-width: 215px;
-}
-
-.campus-filter-trigger {
-    border-color: #dce0ea;
-    color: #191923;
-    font-weight: 500;
-    box-shadow: 0 1px 2px rgb(3 13 115 / 5%);
-}
-
-.campus-filter-trigger > svg {
-    stroke: #555b6e;
-}
-
 .home-hero {
     min-height: max(560px, calc(100svh - 170px));
     background-position: right bottom;
@@ -2296,6 +2114,14 @@ a.announcement-card {
 
 .featured-list-photo--empty {
     background: #e8ecfd;
+}
+
+.featured-main-photo--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgb(255 255 255 / 65%);
+    background: #0a1a8a;
 }
 
 .home-empty-card {

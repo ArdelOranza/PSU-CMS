@@ -5,9 +5,7 @@ if ($method !== 'GET' || $path !== '/api/dashboard') {
     return;
 }
 $user = require_user($pdo);
-if (!in_array($user['role'], ['admin', 'editor', 'author'], true)) {
-    send_json(['message' => 'You do not have permission for this action.'], 403);
-}
+require_role($user, ['admin', 'editor', 'author']);
 
 $count = fn(string $sql): int => (int) $pdo->query($sql)->fetchColumn();
 $year = $count('SELECT YEAR(CURDATE())');
@@ -42,7 +40,7 @@ $recentPublished = array_map(fn($row) => [
     'title' => $row['title'],
     'date' => substr((string) $row['published_on'], 0, 10),
     'thumbnail' => $row['media_id']
-        ? 'http://' . $_SERVER['HTTP_HOST'] . '/api/public/media/' . $row['media_id']
+        ? api_base_url() . 'public/media/' . $row['media_id']
         : null,
 ], $published);
 

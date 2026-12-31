@@ -186,6 +186,15 @@
 .cms-toast.is-success{background:var(--cms-green)}
 .cms-toast.is-deleted,.cms-toast.is-error{background:var(--cms-red)}
 .cms-toast .bi{font-size:15px;line-height:1}
+.cms-toast > span{min-width:0;overflow-wrap:anywhere}
+.cms-toast-close{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+  margin:-4px -11px -4px 2px;padding:0;border:0;border-radius:999px;background:transparent;
+  color:inherit;opacity:.78;cursor:pointer;transition:background-color .15s ease,opacity .15s ease;
+}
+.cms-toast-close:hover{background:rgba(255,255,255,.18);opacity:1}
+.cms-toast-close:focus-visible{outline:2px solid currentColor;outline-offset:2px;opacity:1}
+.cms-toast-close .bi{font-size:14px;line-height:1}
 @keyframes cms-toast-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @media (max-width:575.98px){.cms-toast-stack{top:72px;right:16px;left:16px;align-items:stretch}}
 

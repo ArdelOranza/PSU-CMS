@@ -14,10 +14,10 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute([(int) $m[2]]);
 $document = $stmt->fetch();
 
-// Only allow files inside Laravel's storage folders
+// Only allow files inside the application's storage folders
 $file = null;
 if ($document) {
-    $storage = __DIR__ . '/../laravel-admin-api/storage/app';
+    $storage = __DIR__ . '/../storage/app';
     $saved = (string) $document['file_path'];
     if (strpos($saved, 'private/') === 0) {
         $file = realpath("$storage/$saved");
@@ -34,13 +34,21 @@ if (!$file) {
 }
 
 $download = ($_GET['download'] ?? '1') !== '0';
+$mime = strtolower(trim((string) ($document['mime_type'] ?: 'application/octet-stream')));
+$inlineAllowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+if (!$download && !in_array($mime, $inlineAllowed, true)) {
+    $download = true;
+}
 if ($download) {
     $pdo->prepare('UPDATE documents SET download_count = download_count + 1 WHERE document_id = ?')
         ->execute([$document['document_id']]);
 }
-header('Content-Type: ' . ($document['mime_type'] ?: 'application/octet-stream'));
+if (($m[1] ?? '') !== 'public/') {
+    header('Cache-Control: no-store, private');
+}
+header('Content-Type: ' . $mime);
 header('X-Content-Type-Options: nosniff');
-$name = str_replace(['"', "\r", "\n"], '', $document['file_name'] ?: basename($file));
+$name = str_replace(['"', "\r", "\n", '\\', '/'], '', $document['file_name'] ?: basename($file));
 header('Content-Disposition: ' . ($download ? 'attachment' : 'inline') . "; filename=\"$name\"");
 readfile($file);
 exit;

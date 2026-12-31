@@ -1,5 +1,5 @@
 /* ==========================================================================
-   theme-page.js — Theme Settings page. Persists theme settings to Laravel
+   theme-page.js — Theme Settings page. Persists theme settings to the plain-PHP API
    (/api/site-settings) and localStorage, applies them immediately in admin-ui,
    and supports opening a live preview of the public client-ui website.
    ========================================================================== */

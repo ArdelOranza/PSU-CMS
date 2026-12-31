@@ -1,34 +1,5 @@
 <?php
-// News, public news, and /api/options. Uses save_image(), clean_html(), valid_date() from events.php
-
-const NEWS_SQL = "SELECT n.*, c.name AS campus_name, u.full_name AS creator_name,
-    (SELECT m.category_id FROM news_category_map m WHERE m.news_id = n.news_id ORDER BY m.category_id LIMIT 1) AS category_id,
-    (SELECT nc.name FROM news_category_map m JOIN news_categories nc ON nc.category_id = m.category_id
-       WHERE m.news_id = n.news_id ORDER BY nc.category_id LIMIT 1) AS category_name
-    FROM news n
-    LEFT JOIN campuses c ON c.campus_id = n.campus_id
-    LEFT JOIN users u ON u.user_id = n.created_by";
-
-function news_json(array $row): array
-{
-    return [
-        'id' => (int) $row['news_id'],
-        'title' => $row['title'],
-        'categoryId' => (string) $row['category_id'],
-        'category' => $row['category_name'] ?? '',
-        'author' => $row['author_name'] ?: ($row['creator_name'] ?? ''),
-        'campusId' => (string) $row['campus_id'],
-        'campus' => $row['campus_name'] ?: 'All Campuses',
-        'publishedAt' => $row['published_at'] ? substr($row['published_at'], 0, 10) : '',
-        'status' => $row['status'],
-        'shortDescription' => $row['excerpt'] ?? '',
-        'content' => $row['content'] ?? '',
-        'image' => $row['cover_media_id']
-            ? 'http://' . $_SERVER['HTTP_HOST'] . '/api/public/media/' . $row['cover_media_id']
-            : '',
-        'attachment' => null,
-    ];
-}
+// News, public news, and /api/options. Uses shared helpers loaded by index.php
 
 function find_news(PDO $pdo, int $id): array
 {
@@ -39,22 +10,6 @@ function find_news(PDO $pdo, int $id): array
         send_json(['message' => 'News not found.'], 404);
     }
     return $row;
-}
-
-// News content may contain pasted images (base64 only)
-function clean_news_html(string $html): string
-{
-    $images = [];
-    $html = preg_replace_callback(
-        '#<img\b[^>]*?\ssrc\s*=\s*"(data:image/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+)"[^>]*>#i',
-        function (array $m) use (&$images): string {
-            $key = '[[IMG' . count($images) . ']]';
-            $images[$key] = '<img src="' . $m[1] . '">';
-            return $key;
-        },
-        $html
-    ) ?? '';
-    return strtr(clean_html($html), $images);
 }
 
 if ($method === 'GET' && $path === '/api/public/news') {
@@ -85,9 +40,7 @@ if (!preg_match('#^/api/news(?:/(\d+))?$#', $path, $m)) {
 }
 $id = isset($m[1]) ? (int) $m[1] : null;
 $user = require_user($pdo);
-if (!in_array($user['role'], ['admin', 'editor', 'author'], true)) {
-    send_json(['message' => 'You do not have permission for this action.'], 403);
-}
+require_role($user, $method === 'DELETE' ? ['admin', 'editor'] : ['admin', 'editor', 'author']);
 if ($method !== 'GET') {
     check_csrf_header();
 }
@@ -167,6 +120,9 @@ if (($method === 'POST' && !$id) || ($method === 'PUT' && $id)) {
     }
     if (!in_array($status, ['draft', 'published', 'archived'], true) || ($published && !strtotime($published))) {
         send_json(['message' => 'Check the status and publish date.'], 422);
+    }
+    if ($status === 'published' || $status === 'archived') {
+        require_role($user, ['admin', 'editor']);
     }
 
     $image = $in['image'] ?? null;

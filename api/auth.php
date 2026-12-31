@@ -1,30 +1,68 @@
 <?php
-// Login, logout, current user. Included by index.php ($pdo, $path, $method come from there)
+// Login, logout, current user. Included by index.php ($pdo, $config, $path, $method come from there)
 
+$sessionTimeout = max(0, (int) ($config['session_timeout'] ?? 7200));
+
+ini_set('session.use_strict_mode', '1');
 session_name('psu_api'); // so it does not clash with the root site's session
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'path' => '/']);
+session_set_cookie_params([
+    'httponly' => true,
+    'samesite' => 'Lax',
+    'path' => '/',
+    'secure' => api_is_https($config),
+]);
 session_start();
 
-if (empty($_SESSION['csrf'])) {
+if ($sessionTimeout > 0 && !empty($_SESSION['user_id'])) {
+    $last = (int) ($_SESSION['last_activity'] ?? 0);
+    if ($last > 0 && (time() - $last) > $sessionTimeout) {
+        $_SESSION = ['csrf' => bin2hex(random_bytes(32))];
+        session_regenerate_id(true);
+    } else {
+        $_SESSION['last_activity'] = time();
+    }
+}
+
+function rotate_csrf_token(): void
+{
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
+}
+
+if (empty($_SESSION['csrf'])) {
+    rotate_csrf_token();
 }
 
 function check_csrf_header(): void
 {
-    if (!hash_equals($_SESSION['csrf'], $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '')) {
+    $sessionToken = (string) ($_SESSION['csrf'] ?? '');
+    $headerToken = (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+    if ($sessionToken === '' || $headerToken === '' || !hash_equals($sessionToken, $headerToken)) {
         send_json(['message' => 'Your session has expired. Refresh and sign in again.'], 419);
     }
 }
 
-// Failed-login counter saved in a temp file (same limits as Laravel: 15 minutes)
+// Failed-login counter saved in a temp file (15-minute window) with opportunistic GC
 function login_attempts(string $key, string $action = 'count'): int
 {
-    $file = sys_get_temp_dir() . '/psu_login_' . sha1($key);
+    $dir = sys_get_temp_dir();
+    $now = time();
+    if ($action === 'hit' && random_int(1, 100) === 1) {
+        foreach (glob($dir . '/psu_login_*') ?: [] as $old) {
+            if (@filemtime($old) < $now - 900) {
+                @unlink($old);
+            }
+        }
+    }
+
+    $file = $dir . '/psu_login_' . sha1($key);
     $handle = fopen($file, 'c+');
+    if (!$handle) {
+        return 0;
+    }
     flock($handle, LOCK_EX);
     $data = json_decode((string) stream_get_contents($handle), true);
-    if (!$data || $data['until'] < time()) {
-        $data = ['count' => 0, 'until' => time() + 900];
+    if (!$data || ($data['until'] ?? 0) < $now) {
+        $data = ['count' => 0, 'until' => $now + 900];
     }
     if ($action === 'hit') {
         $data['count']++;
@@ -35,7 +73,7 @@ function login_attempts(string $key, string $action = 'count'): int
     rewind($handle);
     fwrite($handle, json_encode($data));
     fclose($handle);
-    return $data['count'];
+    return (int) $data['count'];
 }
 
 function user_payload(array $user): array
@@ -84,7 +122,7 @@ if ($method === 'POST' && $path === '/api/auth/login') {
     $email = strtolower(trim((string) ($input['email'] ?? '')));
     $password = (string) ($input['password'] ?? '');
 
-    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    $ip = api_client_ip($config);
     if (login_attempts("$email|$ip") >= 5 || login_attempts($ip) >= 20) {
         send_json(['message' => 'Too many login attempts. Please try again later.'], 429);
     }
@@ -96,10 +134,12 @@ if ($method === 'POST' && $path === '/api/auth/login') {
         send_json(['message' => 'The email or password is incorrect.'], 422);
     }
 
+    // Clear only the email+IP bucket; never let a valid account reset the per-IP spray cap.
     login_attempts("$email|$ip", 'clear');
-    login_attempts($ip, 'clear');
     session_regenerate_id(true);
+    rotate_csrf_token();
     $_SESSION['user_id'] = $user['user_id'];
+    $_SESSION['last_activity'] = time();
     send_json(['user' => user_payload($user), 'csrfToken' => $_SESSION['csrf']]);
 }
 
@@ -170,22 +210,21 @@ if ($method === 'PUT' && $path === '/api/auth/password') {
     $pdo->prepare('UPDATE users SET password_hash = ? WHERE user_id = ?')
         ->execute([password_hash($new, PASSWORD_DEFAULT), $userId]);
     session_regenerate_id(true);
+    rotate_csrf_token();
+    $_SESSION['last_activity'] = time();
     send_json(['changed' => true, 'csrfToken' => $_SESSION['csrf']]);
 }
 
 // First-time setup: only works while there is no active administrator
 if (strpos($path, '/api/auth/setup') === 0) {
-    $hasAdmin = (bool) $pdo->query("SELECT 1 FROM users u JOIN roles r ON r.role_id = u.role_id
+    $adminExists = fn(): bool => (bool) $pdo->query("SELECT 1 FROM users u JOIN roles r ON r.role_id = u.role_id
         WHERE r.name IN ('Super Administrator', 'Administrator') AND u.status = 'active' LIMIT 1")->fetchColumn();
 
     if ($method === 'GET' && $path === '/api/auth/setup/status') {
-        send_json(['setupRequired' => !$hasAdmin]);
+        send_json(['setupRequired' => !$adminExists()]);
     }
     if ($method === 'POST' && $path === '/api/auth/setup') {
         check_csrf_header();
-        if ($hasAdmin) {
-            send_json(['message' => 'An active administrator already exists.'], 409);
-        }
         $input = json_decode(file_get_contents('php://input'), true) ?: [];
         $fullName = trim((string) ($input['fullName'] ?? ''));
         $email = strtolower(trim((string) ($input['email'] ?? '')));
@@ -195,29 +234,45 @@ if (strpos($path, '/api/auth/setup') === 0) {
             || !filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($password) < 12 || mb_strlen($password) > 1024) {
             send_json(['message' => 'Enter a name, a valid email and a password of 12+ characters.'], 422);
         }
-        $stmt = $pdo->prepare('SELECT 1 FROM users WHERE email = ?');
-        $stmt->execute([$email]);
-        if ($stmt->fetch()) {
-            send_json(['message' => 'The email has already been taken.'], 422);
+
+        $lockStmt = $pdo->query("SELECT GET_LOCK('psu_api_setup', 10)");
+        $locked = (int) $lockStmt->fetchColumn() === 1;
+        if (!$locked) {
+            send_json(['message' => 'Setup is currently in progress. Please try again.'], 409);
         }
-        $roleId = $pdo->query("SELECT role_id FROM roles WHERE name IN ('Super Administrator', 'Administrator')
-            ORDER BY name = 'Administrator' DESC LIMIT 1")->fetchColumn();
-        if (!$roleId) {
-            send_json(['message' => 'The administrator role is unavailable.'], 422);
+        try {
+            if ($adminExists()) {
+                send_json(['message' => 'An active administrator already exists.'], 409);
+            }
+            $stmt = $pdo->prepare('SELECT 1 FROM users WHERE email = ?');
+            $stmt->execute([$email]);
+            if ($stmt->fetch()) {
+                send_json(['message' => 'The email has already been taken.'], 422);
+            }
+            $roleId = $pdo->query("SELECT role_id FROM roles WHERE name IN ('Super Administrator', 'Administrator')
+                ORDER BY name = 'Administrator' DESC LIMIT 1")->fetchColumn();
+            if (!$roleId) {
+                send_json(['message' => 'The administrator role is unavailable.'], 422);
+            }
+            $campusId = $pdo->query('SELECT campus_id FROM campuses ORDER BY campus_id LIMIT 1')->fetchColumn();
+            if (!$campusId) {
+                $pdo->exec("INSERT INTO campuses (code, name, is_main, status) VALUES ('MAIN', 'Main Campus', 1, 'active')");
+                $campusId = $pdo->lastInsertId();
+            }
+            $username = substr(strtolower(preg_replace('/[^a-z0-9]+/i', '.', $fullName)), 0, 40) . '.' . bin2hex(random_bytes(3));
+            $pdo->prepare('INSERT INTO users (role_id, campus_id, username, first_name, last_name, full_name, email, password_hash, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                ->execute([$roleId, $campusId, $username, $parts[0], $parts[1] ?? '', $fullName, $email,
+                    password_hash($password, PASSWORD_DEFAULT), 'active']);
+            $userId = $pdo->lastInsertId();
+        } finally {
+            $pdo->query("SELECT RELEASE_LOCK('psu_api_setup')");
         }
-        $campusId = $pdo->query('SELECT campus_id FROM campuses ORDER BY campus_id LIMIT 1')->fetchColumn();
-        if (!$campusId) {
-            $pdo->exec("INSERT INTO campuses (code, name, is_main, status) VALUES ('MAIN', 'Main Campus', 1, 'active')");
-            $campusId = $pdo->lastInsertId();
-        }
-        $username = substr(strtolower(preg_replace('/[^a-z0-9]+/i', '.', $fullName)), 0, 40) . '.' . bin2hex(random_bytes(3));
-        $pdo->prepare('INSERT INTO users (role_id, campus_id, username, first_name, last_name, full_name, email, password_hash, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-            ->execute([$roleId, $campusId, $username, $parts[0], $parts[1] ?? '', $fullName, $email,
-                password_hash($password, PASSWORD_DEFAULT), 'active']);
-        $userId = $pdo->lastInsertId();
+
         session_regenerate_id(true);
+        rotate_csrf_token();
         $_SESSION['user_id'] = $userId;
+        $_SESSION['last_activity'] = time();
         send_json(['user' => user_payload(find_user($pdo, 'user_id', $userId)), 'csrfToken' => $_SESSION['csrf']], 201);
     }
 }

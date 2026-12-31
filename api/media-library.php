@@ -7,9 +7,7 @@ if (!preg_match('#^/api/media(?:/(\d+)(/metadata)?)?$#', $path, $m)) {
 $id = isset($m[1]) ? (int) $m[1] : null;
 $isMetadata = !empty($m[2]);
 $user = require_user($pdo);
-if (!in_array($user['role'], ['admin', 'editor', 'author'], true)) {
-    send_json(['message' => 'You do not have permission for this action.'], 403);
-}
+require_role($user, $method === 'DELETE' ? ['admin', 'editor'] : ['admin', 'editor', 'author']);
 if ($method !== 'GET') {
     check_csrf_header();
 }
@@ -22,7 +20,7 @@ if ($method === 'GET' && $id && !$isMetadata) {
 
 $format = function (array $row): array {
     $saved = (string) $row['file_path'];
-    $file = __DIR__ . '/../laravel-admin-api/storage/app/public/' . preg_replace('#^/storage/#', '', $saved);
+    $file = __DIR__ . '/../storage/app/public/' . preg_replace('#^/storage/#', '', $saved);
     return [
         'id' => (int) $row['media_id'],
         'fileName' => $row['file_name'],
@@ -34,7 +32,7 @@ $format = function (array $row): array {
         'description' => $row['description'] ?? '',
         'createdAt' => $row['created_at'],
         'available' => is_file($file),
-        'url' => 'http://' . $_SERVER['HTTP_HOST'] . '/api/media/' . $row['media_id'],
+        'url' => api_base_url() . 'media/' . $row['media_id'],
     ];
 };
 $find = function (int $findId) use ($pdo, $format): array {
@@ -119,7 +117,7 @@ if ($method === 'DELETE' && $id && !$isMetadata) {
     $stmt->execute([$id]);
     $saved = (string) $stmt->fetchColumn();
     $pdo->prepare('DELETE FROM media WHERE media_id = ?')->execute([$id]);
-    $file = __DIR__ . '/../laravel-admin-api/storage/app/public' . substr($saved, strlen('/storage'));
+    $file = __DIR__ . '/../storage/app/public' . substr($saved, strlen('/storage'));
     if (preg_match('#^/storage/media/[A-Za-z0-9-]+\.[a-z]+$#', $saved) && is_file($file)) {
         unlink($file);
     }

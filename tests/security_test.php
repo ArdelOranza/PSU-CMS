@@ -67,12 +67,10 @@ class Client
         $raw = curl_exec($ch);
         if ($raw === false) {
             $error = curl_error($ch);
-            curl_close($ch);
             return ['status' => 0, 'headers' => [], 'body' => '', 'error' => $error];
         }
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $headerSize = (int) curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-        curl_close($ch);
 
         $headerBlock = substr($raw, 0, $headerSize);
         $body = substr($raw, $headerSize);
@@ -110,12 +108,10 @@ class Client
         $raw = curl_exec($ch);
         if ($raw === false) {
             $error = curl_error($ch);
-            curl_close($ch);
             return ['status' => 0, 'headers' => [], 'body' => '', 'error' => $error];
         }
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $headerSize = (int) curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-        curl_close($ch);
 
         $headerBlock = substr($raw, 0, $headerSize);
         $body = substr($raw, $headerSize);

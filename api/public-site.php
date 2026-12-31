@@ -5,7 +5,7 @@ if ($method !== 'GET' || !in_array($path, ['/api/public/options', '/api/public/m
     return;
 }
 $all = fn(string $sql): array => $pdo->query($sql)->fetchAll();
-$base = 'http://' . $_SERVER['HTTP_HOST'] . '/api/';
+$base = api_base_url();
 
 if ($path === '/api/health') {
     require_user($pdo);
@@ -37,12 +37,19 @@ if ($path === '/api/public/media') {
     $like = '%' . addcslashes(trim((string) ($_GET['q'] ?? '')), '%_\\') . '%';
     $stmt = $pdo->prepare("SELECT media_id AS id, file_name AS fileName, COALESCE(title, '') AS title, mime_type AS mimeType,
         file_size AS fileSize, COALESCE(alt_text, '') AS altText, COALESCE(caption, '') AS caption,
-        COALESCE(description, '') AS description, created_at AS createdAt FROM media
+        COALESCE(description, '') AS description, created_at AS createdAt, file_path FROM media
         WHERE mime_type IN ('image/jpeg', 'image/png', 'image/gif', 'image/webp')
         AND (file_name LIKE ? OR COALESCE(title, '') LIKE ? OR COALESCE(alt_text, '') LIKE ? OR COALESCE(caption, '') LIKE ?)
         ORDER BY media_id DESC LIMIT 100");
     $stmt->execute([$like, $like, $like, $like]);
-    send_json(array_map(fn($r) => $r + ['available' => true, 'url' => $base . 'public/media/' . $r['id']], $stmt->fetchAll()));
+    send_json(array_map(function (array $r) use ($base): array {
+        $saved = (string) $r['file_path'];
+        unset($r['file_path']);
+        $file = __DIR__ . '/../storage/app/public/' . preg_replace('#^/storage/#', '', $saved);
+        $r['available'] = strpos($saved, '/storage/') === 0 && is_file($file);
+        $r['url'] = $base . 'public/media/' . $r['id'];
+        return $r;
+    }, $stmt->fetchAll()));
 }
 
 // ---------- Search ----------
@@ -74,19 +81,24 @@ $faculty = $all("SELECT f.faculty_id AS id, TRIM(CONCAT_WS(' ', f.first_name, f.
     f.position, d.name AS department, c.name AS college, cp.name AS campus, f.email, f.biography, f.status,
     f.photo_media_id AS photoMediaId FROM faculty_staff f
     LEFT JOIN departments d ON d.department_id = f.department_id LEFT JOIN colleges c ON c.college_id = d.college_id
-    LEFT JOIN campuses cp ON cp.campus_id = f.campus_id ORDER BY f.last_name LIMIT 100");
+    LEFT JOIN campuses cp ON cp.campus_id = f.campus_id WHERE f.status = 'active' ORDER BY f.last_name LIMIT 100");
 foreach ($faculty as &$person) {
     $person['photoUrl'] = $person['photoMediaId'] ? $base . 'public/media/' . $person['photoMediaId'] : '';
 }
 unset($person);
 $documents = array_map(function ($d) use ($base) {
+    $saved = (string) ($d['file_path'] ?? '');
+    $file = __DIR__ . '/../storage/app/'
+        . (strpos($saved, 'private/') === 0 ? $saved : 'public/' . preg_replace('#^/storage/#', '', $saved));
+    $available = (strpos($saved, 'private/') === 0 || strpos($saved, '/storage/') === 0) && is_file($file);
     return ['id' => (int) $d['document_id'], 'title' => $d['title'] ?? '', 'fileName' => $d['file_name'],
         'mimeType' => $d['mime_type'], 'fileSize' => (int) $d['file_size'], 'description' => $d['description'] ?? '',
         'categoryName' => $d['category_name'] ?? 'Uncategorized', 'createdAt' => $d['created_at'],
-        'accessLevel' => $d['access_level'], 'available' => true,
-        'url' => $base . ($d['access_level'] === 'public' ? 'public' : 'staff') . '/documents/' . $d['document_id']];
-}, $all('SELECT d.*, c.name AS category_name FROM documents d
-    LEFT JOIN document_categories c ON c.category_id = d.category_id ORDER BY d.document_id DESC LIMIT 100'));
+        'accessLevel' => 'public', 'available' => $available,
+        'url' => $base . 'public/documents/' . $d['document_id']];
+}, $all("SELECT d.*, c.name AS category_name FROM documents d
+    LEFT JOIN document_categories c ON c.category_id = d.category_id
+    WHERE d.access_level = 'public' ORDER BY d.document_id DESC LIMIT 100"));
 
 send_json([
     'query' => $q,

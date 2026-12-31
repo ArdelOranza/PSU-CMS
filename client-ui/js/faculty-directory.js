@@ -129,7 +129,7 @@
     while (grid.firstChild) grid.removeChild(grid.firstChild);
     empty.hidden = false;
     emptyTitle.textContent = 'Unable to load directory';
-    emptyText.textContent = 'Make sure the Laravel API server is running and try refreshing the page.';
+    emptyText.textContent = 'Make sure the API server is running and try refreshing the page.';
   }
 
   function init() {
