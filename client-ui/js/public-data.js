@@ -1,5 +1,5 @@
 /* ==========================================================================
-   public-data.js: what the PUBLIC site shows (PSU.data), loaded from the Laravel API
+   public-data.js: what the PUBLIC site shows (PSU.data), loaded from the plain-PHP API
    (GET /api/public/news|announcements|events|options). The API already returns only
    published (and, for announcements, active) records. Pages wait for PSU.ready, then
    use the same synchronous PSU.data.* calls as before.

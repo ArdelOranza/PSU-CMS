@@ -11,7 +11,7 @@ const ANN_SQL = "SELECT a.*, c.name AS campus_name, u.full_name AS creator_name,
 
 function announcement_json(array $row, bool $public = false): array
 {
-    $base = 'http://' . $_SERVER['HTTP_HOST'] . '/api/';
+    $base = api_base_url();
     $attachment = null;
     $banner = '';
     if ($row['document_id']) {
@@ -55,6 +55,79 @@ function find_announcement(PDO $pdo, int $id): array
     return $row;
 }
 
+// Checks that an OOXML file is a ZIP archive containing the expected main part.
+// Uses ZipArchive when available and falls back to reading the central directory
+// directly so servers without the PHP zip extension can still accept Office files.
+function attachment_ooxml_has_entry(string $bytes, string $requiredEntry): bool
+{
+    if (class_exists('ZipArchive')) {
+        $tmp = tempnam(sys_get_temp_dir(), 'doc');
+        if ($tmp === false) {
+            return false;
+        }
+        try {
+            if (file_put_contents($tmp, $bytes) !== strlen($bytes)) {
+                return false;
+            }
+            $zip = new ZipArchive();
+            if ($zip->open($tmp) !== true) {
+                return false;
+            }
+            try {
+                return $zip->locateName($requiredEntry) !== false;
+            } finally {
+                $zip->close();
+            }
+        } finally {
+            if (is_file($tmp)) {
+                @unlink($tmp);
+            }
+        }
+    }
+
+    $length = strlen($bytes);
+    if ($length < 22) {
+        return false;
+    }
+    $eocd = -1;
+    $min = max(0, $length - 22 - 65535);
+    for ($i = $length - 22; $i >= $min; $i--) {
+        if (substr($bytes, $i, 4) === "PK\x05\x06") {
+            $eocd = $i;
+            break;
+        }
+    }
+    if ($eocd < 0) {
+        return false;
+    }
+    $disk = unpack('v', substr($bytes, $eocd + 4, 2))[1] ?? 0;
+    $cdDisk = unpack('v', substr($bytes, $eocd + 6, 2))[1] ?? 0;
+    $entries = unpack('v', substr($bytes, $eocd + 10, 2))[1] ?? 0;
+    $cdSize = unpack('V', substr($bytes, $eocd + 12, 4))[1] ?? 0;
+    $cdOffset = unpack('V', substr($bytes, $eocd + 16, 4))[1] ?? 0;
+    if ($disk !== 0 || $cdDisk !== 0 || $entries === 0 || $entries === 0xFFFF
+        || $cdOffset === 0xFFFFFFFF || $cdOffset + $cdSize > $length) {
+        return false;
+    }
+    $pos = $cdOffset;
+    for ($n = 0; $n < $entries; $n++) {
+        if ($pos + 46 > $length || substr($bytes, $pos, 4) !== "PK\x01\x02") {
+            return false;
+        }
+        $nameLength = unpack('v', substr($bytes, $pos + 28, 2))[1] ?? 0;
+        $extraLength = unpack('v', substr($bytes, $pos + 30, 2))[1] ?? 0;
+        $commentLength = unpack('v', substr($bytes, $pos + 32, 2))[1] ?? 0;
+        if ($pos + 46 + $nameLength > $length) {
+            return false;
+        }
+        if (substr($bytes, $pos + 46, $nameLength) === $requiredEntry) {
+            return true;
+        }
+        $pos += 46 + $nameLength + $extraLength + $commentLength;
+    }
+    return false;
+}
+
 // Saves a small attachment (300 KB max) and returns its document_id
 function save_attachment(PDO $pdo, array $file, int $userId): int
 {
@@ -89,12 +162,7 @@ function save_attachment(PDO $pdo, array $file, int $userId): int
     // Check that the content really matches the extension
     $office = ['docx' => 'word/document.xml', 'xlsx' => 'xl/workbook.xml', 'pptx' => 'ppt/presentation.xml'];
     if (isset($office[$ext])) {
-        $tmp = tempnam(sys_get_temp_dir(), 'doc');
-        file_put_contents($tmp, $bytes);
-        $zip = new ZipArchive();
-        $ok = $zip->open($tmp) === true && $zip->locateName($office[$ext]) !== false;
-        @$zip->close();
-        unlink($tmp);
+        $ok = attachment_ooxml_has_entry($bytes, $office[$ext]);
     } elseif (in_array($ext, ['doc', 'xls', 'ppt'], true)) {
         $ok = strncmp($bytes, "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1", 8) === 0;
     } else {
@@ -104,7 +172,7 @@ function save_attachment(PDO $pdo, array $file, int $userId): int
         $fail('The file contents do not match the file type.');
     }
 
-    $folder = __DIR__ . '/../laravel-admin-api/storage/app/private/documents';
+    $folder = __DIR__ . '/../storage/app/private/documents';
     if (!is_dir($folder)) {
         mkdir($folder, 0775, true);
     }

@@ -42,7 +42,7 @@ if ($isCollege) {
 $format = function (array $row) use ($isCollege): array {
     if ($isCollege) {
         $row['image'] = $row['logo_media_id']
-            ? 'http://' . $_SERVER['HTTP_HOST'] . '/api/public/media/' . $row['logo_media_id']
+            ? api_base_url() . 'public/media/' . $row['logo_media_id']
             : '';
         unset($row['logo_media_id']);
         foreach (['description', 'deanName', 'contactEmail'] as $field) {

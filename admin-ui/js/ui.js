@@ -48,7 +48,7 @@ CMS.ui = (function () {
     h = h % 12 || 12;
     return h + ':' + m[2] + ' ' + suffix;
   }
-  /* API timestamps without a zone are Asia/Manila (the Laravel app timezone).
+  /* API timestamps without a zone are Asia/Manila (the plain-PHP app timezone).
      An exact midnight means only a date was chosen, so no time is shown. */
   var MANILA = 8 * 3600000;
   function parseStamp(value) {

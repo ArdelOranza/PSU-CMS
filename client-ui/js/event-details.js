@@ -1,6 +1,6 @@
 /* ==========================================================================
    event-details.js — public Event Details page (?id=...): banner, description and facts.
-   Loads strictly from published events returned by the Laravel API.
+   Loads strictly from published events returned by the plain-PHP API.
    ========================================================================== */
 (function () {
   var ui = PSU.ui, el = ui.el, data = PSU.data.events;

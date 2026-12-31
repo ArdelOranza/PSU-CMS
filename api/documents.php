@@ -80,10 +80,10 @@ $select = 'SELECT d.*, c.name AS category_name, u.full_name AS uploader
     LEFT JOIN users u ON u.user_id = d.created_by';
 
 $format = function (array $row) use ($public): array {
-    $base = 'http://' . $_SERVER['HTTP_HOST'] . '/api/';
+    $base = api_base_url();
     $prefix = !$public ? '' : ($row['access_level'] === 'public' ? 'public/' : 'staff/');
     $saved = (string) $row['file_path'];
-    $storage = __DIR__ . '/../laravel-admin-api/storage/app/';
+    $storage = __DIR__ . '/../storage/app/';
     $file = strpos($saved, 'private/') === 0 ? $storage . $saved
         : $storage . 'public/' . preg_replace('#^/storage/#', '', $saved);
     return [
@@ -184,7 +184,7 @@ if ($method === 'DELETE' && $id) {
     $pdo->commit();
     // only remove files that this app uploaded
     if (preg_match('#^private/documents/[A-Za-z0-9._-]+$#', (string) $current['file_path'])) {
-        $file = __DIR__ . '/../laravel-admin-api/storage/app/' . $current['file_path'];
+        $file = __DIR__ . '/../storage/app/' . $current['file_path'];
         if (is_file($file)) {
             unlink($file);
         }

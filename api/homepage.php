@@ -7,7 +7,7 @@ if (!preg_match('#^/api/homepage(?:/(public|settings|banners|featured|content/(n
 $part = $m[1] ?? '';
 $id = (int) ($m[3] ?? 0);
 $isImage = !empty($m[4]);
-$storage = __DIR__ . '/../laravel-admin-api/storage/app/public/';
+$storage = __DIR__ . '/../storage/app/public/';
 
 // ---------- Banner image (public) ----------
 if ($isImage) {
@@ -31,7 +31,7 @@ $banners = function (string $where = '') use ($pdo): array {
     return array_map(function ($row) {
         $row['is_active'] = (bool) $row['is_active'];
         $row['image_url'] = $row['image_path']
-            ? 'http://' . $_SERVER['HTTP_HOST'] . '/api/homepage/banners/' . $row['banner_id'] . '/image'
+            ? api_base_url() . 'homepage/banners/' . $row['banner_id'] . '/image'
             : null;
         unset($row['image_path']);
         return $row;

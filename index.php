@@ -1,4 +1,5 @@
 <?php
+require __DIR__.'/bootstrap.php';
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && !isset($_GET['type']) && !isset($_GET['item']) && !isset($_GET['contact'])) {
     if (isset($_GET['q']) && trim((string)$_GET['q']) !== '') {
         header('Location: client-ui/search/search.html?q=' . rawurlencode(trim((string)$_GET['q'])), true, 302);
@@ -7,7 +8,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && !isset($_GET['type']) && !isset($_GE
     header('Location: client-ui/home/home-screen.html', true, 302);
     exit;
 }
-require __DIR__.'/bootstrap.php';
 $types=['news'=>'News','announcements'=>'Announcements','events'=>'Events','colleges'=>'Colleges','departments'=>'Departments','programs'=>'Academic Programs','directory'=>'Faculty & Staff Directory','documents'=>'Documents','media'=>'Media Library','pages'=>'Pages'];
 
 function public_content_rows(PDO $pdo, string $type = '', string $query = ''): array
@@ -165,15 +165,18 @@ function public_api_url(string $path): ?string
         return null;
     }
 
-    $host = (string) ($_SERVER['SERVER_NAME'] ?? '127.0.0.1');
+    $rawHost = strtolower((string) ($_SERVER['SERVER_NAME'] ?? '127.0.0.1'));
+    $isLocal = in_array($rawHost, ['127.0.0.1', 'localhost', '::1'], true);
+    $host = $rawHost;
     if (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
         $host = '[' . $host . ']';
     } elseif (!preg_match('/\A[a-z0-9.-]+\z/iD', $host)) {
         return null;
     }
     $scheme = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
+    $port = $isLocal ? ':8001' : '';
 
-    return $scheme . '://' . $host . ':8001' . $path;
+    return $scheme . '://' . $host . $port . $path;
 }
 
 function public_asset_url(?string $path, string $folder): ?string
@@ -206,7 +209,7 @@ function public_homepage_banner_image(PDO $pdo, int $id): void
     $query = $pdo->prepare('SELECT image_path FROM homepage_banners WHERE banner_id = ? AND is_active = 1');
     $query->execute([$id]);
     $path = $query->fetchColumn();
-    $storageRoot = realpath(__DIR__ . '/laravel-admin-api/storage/app/public/homepage/banners');
+    $storageRoot = realpath(__DIR__ . '/storage/app/public/homepage/banners');
     if (!is_string($path) || !preg_match('#^homepage/banners/[a-f0-9-]+\.(?:jpg|png|gif|webp)$#iD', $path)
         || $storageRoot === false) {
         http_response_code(404);

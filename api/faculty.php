@@ -35,7 +35,7 @@ $format = function (array $row): array {
         'strlen'
     ));
     $row['photoUrl'] = $row['photoMediaId']
-        ? 'http://' . $_SERVER['HTTP_HOST'] . '/api/public/media/' . $row['photoMediaId']
+        ? api_base_url() . 'public/media/' . $row['photoMediaId']
         : '';
     return $row;
 };

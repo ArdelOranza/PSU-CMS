@@ -24,7 +24,7 @@ function news_json(array $row): array
         'shortDescription' => $row['excerpt'] ?? '',
         'content' => $row['content'] ?? '',
         'image' => $row['cover_media_id']
-            ? 'http://' . $_SERVER['HTTP_HOST'] . '/api/public/media/' . $row['cover_media_id']
+            ? api_base_url() . 'public/media/' . $row['cover_media_id']
             : '',
         'attachment' => null,
     ];

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   homepage.js — Homepage Management screens, connected to the Laravel API
+   homepage.js — Homepage Management screens, connected to the plain-PHP API
    (/api/homepage/*). One file, one page per <body data-hp="...">:
      overview | banners | banner-form | editor | featured
    Needs: config.js, sanitize.js, ui.js, layout.js, api-client.js
@@ -30,7 +30,7 @@
     if (error && error.status === 401) return 'Your session has ended. Sign in from the account menu (top right), then try again.';
     if (error && error.status === 403) return 'Your account does not have permission to manage the homepage.';
     if (error && (error.name === 'TypeError' || /failed to fetch/i.test(error.message || ''))) {
-      return 'Cannot reach the Laravel API at ' + CMS.config.apiBase + '. Start it with "php artisan serve --host 127.0.0.1 --port 8001" and reload.';
+      return 'Cannot reach the API at ' + CMS.config.apiBase + '. Start it with "php -S 127.0.0.1:8001 api/index.php" from the repo root and reload.';
     }
     return (error && error.message) || 'Something went wrong. Please try again.';
   }

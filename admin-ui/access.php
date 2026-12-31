@@ -13,6 +13,14 @@ function denyAdminPage(int $status, string $message): never
     exit;
 }
 
+function redirectToLogin(string $loginPath): never
+{
+    header('Cache-Control: no-store, private');
+    header('Pragma: no-cache');
+    header('Location: ' . $loginPath, true, 302);
+    exit;
+}
+
 $relativePath = $_GET['file'] ?? null;
 if (! is_string($relativePath)
     || ! preg_match('~\A[A-Za-z0-9][A-Za-z0-9._/-]*\.html\z~', $relativePath)
@@ -29,49 +37,62 @@ if ($adminRoot === false
     denyAdminPage(404, 'Page not found.');
 }
 
-$headers = ['Accept: application/json'];
-$cookie = $_SERVER['HTTP_COOKIE'] ?? '';
-if (is_string($cookie) && $cookie !== '') {
-    $headers[] = 'Cookie: ' . $cookie;
-}
-
-if (! function_exists('curl_init')) {
-    denyAdminPage(503, 'Sign-in verification is unavailable. Please try again.');
-}
-
-$request = curl_init('http://127.0.0.1:8001/api/auth/me');
-if ($request === false) {
-    denyAdminPage(503, 'Sign-in verification is unavailable. Please try again.');
-}
-curl_setopt_array($request, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => $headers,
-    CURLOPT_CONNECTTIMEOUT => 2,
-    CURLOPT_TIMEOUT => 4,
-    CURLOPT_FOLLOWLOCATION => false,
-    CURLOPT_PROTOCOLS => CURLPROTO_HTTP,
-]);
-$responseBody = curl_exec($request);
-$responseStatus = (int) curl_getinfo($request, CURLINFO_RESPONSE_CODE);
-curl_close($request);
-
-if ($responseBody === false) {
-    denyAdminPage(503, 'Sign-in verification is unavailable. Please try again.');
-}
-
 $loginPath = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/admin-ui/access.php'), '/\\') . '/login/login-sc.html';
-if ($responseStatus === 401) {
-    header('Location: ' . $loginPath, true, 302);
-    exit;
+
+// Verify the API session directly instead of making an HTTP loopback request.
+// This works with the built-in dev router and on a same-origin Apache deploy
+// without requiring a separate API listener on port 8001.
+$configFile = dirname(__DIR__) . '/config.php';
+if (! is_file($configFile)) {
+    denyAdminPage(503, 'Sign-in verification is unavailable. Please try again.');
 }
-if ($responseStatus !== 200) {
+try {
+    $config = require $configFile;
+} catch (Throwable $e) {
+    denyAdminPage(503, 'Sign-in verification is unavailable. Please try again.');
+}
+if (! is_array($config)) {
+    denyAdminPage(503, 'Sign-in verification is unavailable. Please try again.');
+}
+$dbHost = $config['db_host'] ?? null;
+$dbName = $config['db_name'] ?? null;
+$dbUser = $config['db_user'] ?? null;
+$dbPass = $config['db_pass'] ?? '';
+if (! is_string($dbHost) || $dbHost === ''
+    || ! is_string($dbName) || $dbName === ''
+    || ! is_string($dbUser)
+    || ! is_string($dbPass)) {
     denyAdminPage(503, 'Sign-in verification is unavailable. Please try again.');
 }
 
-$payload = json_decode($responseBody, true);
-if (! is_array($payload) || ! is_array($payload['user'] ?? null)) {
-    header('Location: ' . $loginPath, true, 302);
-    exit;
+try {
+    $pdo = new PDO(
+        "mysql:host={$dbHost};dbname={$dbName};charset=utf8mb4",
+        $dbUser,
+        $dbPass,
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+    );
+} catch (Throwable $e) {
+    denyAdminPage(503, 'Sign-in verification is unavailable. Please try again.');
+}
+
+session_name('psu_api');
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'path' => '/']);
+session_start();
+$userId = $_SESSION['user_id'] ?? 0;
+if (! is_int($userId) && ! (is_string($userId) && ctype_digit($userId))) {
+    redirectToLogin($loginPath);
+}
+
+try {
+    $statement = $pdo->prepare("SELECT user_id FROM users WHERE user_id = ? AND status = 'active'");
+    $statement->execute([(int) $userId]);
+    $active = $statement->fetchColumn() !== false;
+} catch (Throwable $e) {
+    denyAdminPage(503, 'Sign-in verification is unavailable. Please try again.');
+}
+if ((int) $userId <= 0 || ! $active) {
+    redirectToLogin($loginPath);
 }
 
 header('Content-Type: text/html; charset=UTF-8');

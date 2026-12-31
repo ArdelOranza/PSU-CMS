@@ -39,7 +39,7 @@ function event_json(array $row): array
         'organizer' => $row['organizer'] ?? '',
         'state' => in_array($row['status'], $known, true) ? $row['status'] : 'draft',
         'banner' => $row['cover_media_id']
-            ? 'http://' . $_SERVER['HTTP_HOST'] . '/api/public/media/' . $row['cover_media_id']
+            ? api_base_url() . 'public/media/' . $row['cover_media_id']
             : '',
     ];
 }
@@ -112,7 +112,7 @@ function save_image(PDO $pdo, string $dataUrl, int $userId): int
 
     $type = substr($info['mime'], 6); // jpeg, png, gif, webp
     $name = bin2hex(random_bytes(16)) . '.' . ($type === 'jpeg' ? 'jpg' : $type);
-    $folder = __DIR__ . '/../laravel-admin-api/storage/app/public/media';
+    $folder = __DIR__ . '/../storage/app/public/media';
     if (!is_dir($folder)) {
         mkdir($folder, 0775, true);
     }
