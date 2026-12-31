@@ -4,6 +4,14 @@ config.php
 # Runtime uploads (keep the directory protection file)
 uploads/*
 !uploads/.htaccess
+!uploads/docs/
+uploads/docs/*
+!uploads/docs/enrollment-guide.pdf
+!uploads/docs/academic-calendar.pdf
+!uploads/media/
+uploads/media/*
+!uploads/media/graduation-2026.jpg
+!uploads/media/engineering-logo.png
 
 # Logs and OS files
 *.log

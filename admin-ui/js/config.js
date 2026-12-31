@@ -62,9 +62,28 @@ CMS.config = {
   imageMaxFileBytes: 5 * 1024 * 1024,   // reject files bigger than this
   imageMaxWidth: 1200,                  // pictures are scaled down before saving
   imageQuality: 0.82,                   // JPEG quality used when scaling
-  documentMaxFileBytes: 300 * 1024, // matches the server attachment limit
+  documentMaxFileBytes: 5 * 1024 * 1024, // matches the server attachment limit
 
   /* ---- Links (relative to a page inside admin-ui/<module>/) ------------- */
   publicSiteUrl: '../../index.php',
   searchPage: '../search/search-results.html'
+};
+
+/* The API sends lists 100 at a time, with X-Next-Page while there is more.
+   Works like fetch(), but the response holds the whole list. */
+window.CMS.fetchAll = function (url, options) {
+  function load(address, soFar) {
+    return fetch(address, options).then(function (response) {
+      var next = response.headers.get('X-Next-Page');
+      if (!response.ok || (!next && !soFar)) return response;
+      return response.json().then(function (body) {
+        var rows = Array.isArray(body) ? body : body.data;
+        var all = soFar ? soFar.concat(rows) : rows;
+        if (next) return load(url + (url.indexOf('?') === -1 ? '?' : '&') + 'page=' + next, all);
+        if (Array.isArray(body)) body = all; else body.data = all;
+        return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      });
+    });
+  }
+  return load(url);
 };

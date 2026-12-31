@@ -16,11 +16,16 @@ RedirectMatch 404 "(?i)^/laravel-admin-api(?:/|$)"
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # The API, for a site served from the root of its domain.
+  RewriteRule "^api/" "plain-api/public/index.php" [END,QSA]
   RewriteRule "(^|/)\.(?!well-known/)" - [F,L]
   RewriteRule "^(tests|migrations)/" - [F,L]
+  # Uploads are only served by the API, which checks who may see them.
+  RewriteRule "(?i)(^|/)(plain-api/+storage|uploads/+(docs|media))(/|$)" - [F,L]
 </IfModule>
 
 <IfModule mod_alias.c>
+  RedirectMatch 404 "(?i)/(plain-api/+storage|uploads/+(docs|media))(/|$)"
   RedirectMatch 404 "(?i)/\.(git|opencode|env)(/|$)"
   RedirectMatch 404 "(?i)/(tests|migrations)(/|$)"
 </IfModule>

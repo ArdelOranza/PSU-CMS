@@ -47,12 +47,13 @@
             <label class="cms-label" for="resourceFile">Select File</label>
             <div class="cms-dropzone" id="resourceDropzone"><span id="dropzoneText">Drag and drop a file here</span><label class="cms-btn cms-btn-soft" for="resourceFile">Browse Files</label><input class="cms-visually-hidden" id="resourceFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.png,.jpg,.jpeg"></div>
             <p class="cms-field-error" id="resourceFileError"></p>
-            <p class="cms-field-hint" id="resourceFileHint">PDF, Office documents, text, PNG or JPEG up to 300 KB. ZIP is not supported by the current upload API.</p>
+            <p class="cms-field-hint" id="resourceFileHint">PDF, Office documents, text, PNG or JPEG up to 5 MB. ZIP is not supported by the current upload API.</p>
           </div>
           <div class="cms-form-row">
             <div class="cms-field"><label class="cms-label cms-required" for="resourceTitleInput">Document Title</label><input class="cms-input" id="resourceTitleInput" type="text" maxlength="255" required><p class="cms-field-error"></p></div>
             <div class="cms-field"><label class="cms-label" for="resourceCategory">Document Category</label><select class="cms-input" id="resourceCategory" data-cms-select data-block></select><p class="cms-field-error"></p><p class="cms-field-hint"><a href="library.html?type=categories">Manage document categories</a></p></div>
           </div>
+          <div class="cms-field"><label class="cms-label" for="resourceAccess">Who can download</label><select class="cms-input" id="resourceAccess"><option value="private">Staff only (private)</option><option value="public">Everyone (public)</option></select><p class="cms-field-error"></p><p class="cms-field-hint">A file attached to an announcement or news item follows that item: public while it is published, hidden otherwise.</p></div>
           <div class="cms-field"><label class="cms-label" for="resourceDescription">Description</label><textarea class="cms-textarea" id="resourceDescription" rows="3" maxlength="5000"></textarea><p class="cms-field-error"></p></div>
           <div class="cms-form-row">
             <div class="cms-field"><label class="cms-label" for="resourceFileName">File Name</label><input class="cms-input" id="resourceFileName" type="text" readonly tabindex="-1"></div>

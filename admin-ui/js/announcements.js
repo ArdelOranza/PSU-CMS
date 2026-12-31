@@ -4,7 +4,6 @@
    ========================================================================== */
 (function () {
   var cfg = CMS.config, ui = CMS.ui, el = ui.el, rules = CMS.announcementRules;
-  var INLINE_FILE_LIMIT = 300 * 1024;   // small files are kept so "Download" can be demonstrated
   var ALLOWED_EXT = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'png', 'jpg', 'jpeg'];
 
   function priorityLabel(v) { return ({ low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' })[v] || 'Normal'; }
@@ -210,7 +209,6 @@
       if (ALLOWED_EXT.indexOf(ext) === -1) { ui.toast('That file type is not allowed. Use PDF, Office documents, TXT, PNG or JPG.', 'error'); return; }
       if (file.size > cfg.documentMaxFileBytes) { ui.toast('Attachments cannot be larger than ' + ui.formatSize(cfg.documentMaxFileBytes) + '.', 'error'); return; }
       var meta = { name: file.name, size: file.size, type: file.type || ext };
-      if (file.size > INLINE_FILE_LIMIT) { attachment = meta; renderAttachment(); return; }
       var reader = new FileReader();
       reader.onload = function () { meta.data = reader.result; attachment = meta; renderAttachment(); };
       reader.onerror = function () { attachment = meta; renderAttachment(); };

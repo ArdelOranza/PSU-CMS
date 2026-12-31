@@ -39,7 +39,9 @@ if (! function_exists('curl_init')) {
     denyAdminPage(503, 'Sign-in verification is unavailable. Please try again.');
 }
 
-$request = curl_init('http://127.0.0.1:8001/api/auth/me');
+$configFile = __DIR__ . '/../plain-api/config.php';
+$config = is_file($configFile) ? require $configFile : [];
+$request = curl_init(rtrim($config['internal_api_url'] ?? 'http://127.0.0.1:8001/api', '/') . '/auth/me');
 if ($request === false) {
     denyAdminPage(503, 'Sign-in verification is unavailable. Please try again.');
 }
@@ -49,7 +51,7 @@ curl_setopt_array($request, [
     CURLOPT_CONNECTTIMEOUT => 2,
     CURLOPT_TIMEOUT => 4,
     CURLOPT_FOLLOWLOCATION => false,
-    CURLOPT_PROTOCOLS => CURLPROTO_HTTP,
+    CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
 ]);
 $responseBody = curl_exec($request);
 $responseStatus = (int) curl_getinfo($request, CURLINFO_RESPONSE_CODE);

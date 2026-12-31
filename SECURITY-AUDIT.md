@@ -1,5 +1,7 @@
 # Security Audit — PSU Urdaneta Campus CMS
 
+> **Historical.** This audit covers the older PHP system, which has since been removed. See the backend evaluation for the current API.
+
 **Audit date:** 2026-10-21  
 **Scope:** PHP 8 / MySQL CMS at commit `23af39f` plus the hardening changes in this working tree  
 **Method:** Manual source review and threat modeling, followed by dynamic regression tests against PHP 8.2.12 and MariaDB 10.4.32. All PHP files were also checked with `php -l`.

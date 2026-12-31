@@ -148,7 +148,7 @@
     campusSelect.addEventListener('change', filterPeople);
 
     var fetchJson = function (path) {
-      return fetch(apiBase + path, { headers: { Accept: 'application/json' } }).then(function (r) {
+      return CMS.fetchAll(apiBase + path, { headers: { Accept: 'application/json' } }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       });

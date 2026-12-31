@@ -12,6 +12,9 @@ $path = str_replace('\\', '/', rawurldecode($uriPath));
 if (preg_match('~(?:\A|/)\.\.?(/|\z)|\0~', $path)
     || preg_match('~(?:\A|/)\.(?!well-known(?:/|\z))~i', $path)
     || preg_match('~(?:\A|/)(?:laravel-admin-api|tests|migrations)(?:/|\z)~i', $path)
+    // Uploads are only served by the API, which checks who may see them.
+    // The dots and spaces cover Windows, which ignores them at the end of a folder name.
+    || preg_match('~(?:\A|/)(?:plain-api[. ]*/+storage|uploads[. ]*/+(?:docs|media))[. ]*(?:/|\z)~i', $path)
     || preg_match('~\.(?:sql|log|lock|bak|old|orig|save|swp|tmp|ini|env|md)\z~i', $path)
     || preg_match('~/(?:config\.php|config\.sample\.php|schema\.sql|bootstrap\.php|composer\.(?:json|lock))\z~i', $path)) {
     http_response_code(404);

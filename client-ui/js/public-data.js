@@ -9,7 +9,7 @@ window.PSU = window.PSU || {};
 PSU.ready = (function () {
   var base = CMS.config.apiBase + '/public';
   function load(path) {
-    return fetch(base + path, { headers: { Accept: 'application/json' } }).then(function (r) {
+    return CMS.fetchAll(base + path, { headers: { Accept: 'application/json' } }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     });

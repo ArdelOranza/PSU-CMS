@@ -593,6 +593,11 @@ CMS.layout = (function () {
       if (userManagementGroup) userManagementGroup.hidden = true;
       if (settingsGroupElement) settingsGroupElement.hidden = true;
     }
+    if (String(user.role || '').toLowerCase() === 'author') {
+      [].forEach.call(document.querySelectorAll('.cms-sidebar a[href*="/messages/"]'), function (link) {
+        (link.closest('.cms-nav-group') || link).hidden = true;
+      });
+    }
 
     var notificationButton = document.querySelector('.cms-notif');
     var refreshNotifications = notificationButton ? initNotifications(notificationButton) : null;

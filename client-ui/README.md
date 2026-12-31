@@ -1,7 +1,7 @@
 # client-ui: Contact, 404 and shared header/footer (Member 5)
 
 Static HTML / CSS / vanilla JS. No frameworks, no CDN, no inline scripts or styles, so it
-works under the CSP in `bootstrap.php` (`script-src 'self'; style-src 'self'`).
+works under a strict Content Security Policy (`script-src 'self'; style-src 'self'`).
 
 ## Run it
 From the repo root: `php -S localhost:8000`, then open
@@ -24,10 +24,10 @@ From the repo root: `php -S localhost:8000`, then open
 | `faculty/`, `css/people.css`, `js/faculty-directory.js`, `js/faculty-profile.js` | Faculty & Staff directory and profile pages wired to `/api/public/faculty` |
 | `resources/`, `css/resources.css`, `js/documents.js`, `js/staff-login.js` | Document library and staff login wired to `/api/public/documents`, `/api/staff/documents/{id}`, and `/api/auth/login` |
 
-The Faculty & Staff and Documents links in `includes/header.html` and `includes/footer.html` point directly to `client-ui/faculty/directory.html` and `client-ui/resources/documents.html`, backed by the Laravel API.
+The Faculty & Staff and Documents links in `includes/header.html` and `includes/footer.html` point directly to `client-ui/faculty/directory.html` and `client-ui/resources/documents.html`, backed by the API.
 
 ## Backend connection
-News, Announcements and Events (`client-ui/news|announcements|events`) load published content from `GET /api/public/{news,announcements,events,options}` (Laravel `PublicContentController`). `js/public-data.js` fetches once, then page scripts run via `PSU.ready.then(init)`. Start the API first: `php artisan serve --host 127.0.0.1 --port 8001`, then `php -S 127.0.0.1:8000` at the repo root. Lists are capped at 100 records per type by the admin queries they reuse. Academics, Faculty and Documents pages still use static sample data.
+News, Announcements and Events (`client-ui/news|announcements|events`) load published content from `GET /api/public/{news,announcements,events,options}` (`plain-api/src/public.php`). `js/public-data.js` fetches once, then page scripts run via `PSU.ready.then(init)`. Start the API and web server first, as described in the [main README](../README.md#set-up). Lists are capped at 100 records per type by the admin queries they reuse. Academics, Faculty and Documents pages still use static sample data.
 
 ## Using the shared header on any page (teammates)
 ```html
@@ -63,14 +63,13 @@ In both components every internal link starts with `@/` (= repository root).
 ```
 `$root` is the path from the current page to the repo root (`''` at root, `'../'` one folder deep).
 Keep `<body data-nav="...">` and load `header.js` on the page. Do not use `data-include` in PHP pages.
-The existing `site_header()` / `site_footer()` in `bootstrap.php` were left untouched.
 
 ## Known limits / TODO
 - **Font:** Atkinson Hyperlegible Next is not in the repo. Add the `.woff2` to `assets/fonts/` and uncomment the `url()` in `css/variables.css`. Until then the fallback stack is used.
-- **Contact form** posts to the Laravel API (`POST /api/contact-submissions`, throttled 5 per 15 min per IP) and loads campuses from `GET /api/contact/options`. Needs the API running on port 8001.
+- **Contact form** posts to the API (`POST /api/contact-submissions`, throttled 5 per 15 min per IP) and loads campuses from `GET /api/contact/options`. Needs the API running on port 8001.
 - **"I'm not a robot" is a labelled demo checkbox, not a CAPTCHA.** Replace it with a server-verified service before production.
 - Success copy deliberately does not say a confirmation email was sent (the PDF wording does). Restore that wording once mail is connected.
-- Search controls submit to the existing `index.php?q=`; campus footer links also run that search because no campus pages exist. Social icons link to `#` until official URLs are provided.
+- Search controls submit to `search/search.html?q=`; campus footer links also run that search because no campus pages exist. Social icons link to `#` until official URLs are provided.
 - Contact nav link points to `client-ui/contact/contact.html`; change it in `includes/header.html` if the CMS contact page moves.
 - Serving `404.html` via Apache `ErrorDocument` needs root-absolute asset paths (the page uses relative paths).
 

@@ -149,7 +149,9 @@
     var searchAction = searchForm ? (searchForm.getAttribute('action') || 'client-ui/search/search.html') : 'client-ui/search/search.html';
     var apiBase = (window.CMS && CMS.config && CMS.config.apiBase)
       ? CMS.config.apiBase
-      : ((window.location.protocol === 'http:' || window.location.protocol === 'https:' ? window.location.protocol : 'http:') + '//' + (window.location.hostname || '127.0.0.1') + ':8001/api');
+      : (['', 'localhost', '127.0.0.1'].indexOf(window.location.hostname) === -1
+        ? window.location.origin + '/api'
+        : (window.location.protocol === 'https:' ? 'https:' : 'http:') + '//' + (window.location.hostname || '127.0.0.1') + ':8001/api');
     var timer = null;
 
     // Active page: <body data-nav="contact">
@@ -410,7 +412,9 @@
   // 3. Sync live theme & layout from Laravel /api/public/options
   var apiBase = (window.CMS && CMS.config && CMS.config.apiBase)
     ? CMS.config.apiBase
-    : ((window.location.protocol === 'http:' || window.location.protocol === 'https:' ? window.location.protocol : 'http:') + '//' + (window.location.hostname || '127.0.0.1') + ':8001/api');
+    : (['', 'localhost', '127.0.0.1'].indexOf(window.location.hostname) === -1
+        ? window.location.origin + '/api'
+        : (window.location.protocol === 'https:' ? 'https:' : 'http:') + '//' + (window.location.hostname || '127.0.0.1') + ':8001/api');
 
   fetch(apiBase + '/public/options', { headers: { Accept: 'application/json' } })
     .then(function (r) { return r.ok ? r.json() : null; })

@@ -142,7 +142,7 @@
       if (e.key === 'Escape') closeLightbox();
     });
 
-    fetch(apiBase + '/public/media', { headers: { Accept: 'application/json' } })
+    CMS.fetchAll(apiBase + '/public/media', { headers: { Accept: 'application/json' } })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
@@ -155,7 +155,7 @@
         var empty = document.getElementById('media-empty');
         empty.hidden = false;
         document.getElementById('media-empty-title').textContent = 'Unable to load media library';
-        document.getElementById('media-empty-text').textContent = 'Make sure the Laravel API server is running on port 8001 and refresh the page.';
+        document.getElementById('media-empty-text').textContent = 'Make sure the API server is running on port 8001 and refresh the page.';
       });
   }
 

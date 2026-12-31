@@ -30,7 +30,7 @@
     if (error && error.status === 401) return 'Your session has ended. Sign in from the account menu (top right), then try again.';
     if (error && error.status === 403) return 'Your account does not have permission to manage the homepage.';
     if (error && (error.name === 'TypeError' || /failed to fetch/i.test(error.message || ''))) {
-      return 'Cannot reach the Laravel API at ' + CMS.config.apiBase + '. Start it with "php artisan serve --host 127.0.0.1 --port 8001" and reload.';
+      return 'Cannot reach the API at ' + CMS.config.apiBase + '. Start it as described in the README and reload.';
     }
     return (error && error.message) || 'Something went wrong. Please try again.';
   }

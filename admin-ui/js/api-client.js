@@ -25,7 +25,7 @@ CMS.api = (function () {
     var mutating = ['POST', 'PUT', 'PATCH', 'DELETE'].indexOf((options.method || 'GET').toUpperCase()) !== -1;
     var send = function () {
       if (csrfToken) headers['X-CSRF-TOKEN'] = csrfToken;
-      return fetch(CMS.config.apiBase + path, Object.assign({}, options, {
+      return CMS.fetchAll(CMS.config.apiBase + path, Object.assign({}, options, {
         credentials: 'include',
         headers: headers,
         body: options.body && !(options.body instanceof FormData) ? JSON.stringify(options.body) : options.body

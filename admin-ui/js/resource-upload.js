@@ -29,6 +29,7 @@
     var titleInput = document.getElementById('resourceTitleInput');
     var category = document.getElementById('resourceCategory');
     var description = document.getElementById('resourceDescription');
+    var access = document.getElementById('resourceAccess');
     var altText = document.getElementById('resourceAltText');
     var caption = document.getElementById('resourceCaption');
     var saveButton = document.getElementById('resourceSave');
@@ -170,6 +171,11 @@
       return api.get(path).then(function (record) {
         titleInput.value = record.title || record.fileName || '';
         description.value = record.description || '';
+        if (access) access.value = record.accessLevel || 'private';
+        if (access && record.publicAsAttachment) {
+          access.closest('.cms-field').querySelector('.cms-field-hint').textContent =
+            'Public right now: this file is attached to a published item, so anyone can download it whichever option is chosen.';
+        }
         if (media) {
           altText.value = record.altText || '';
           caption.value = record.caption || '';
@@ -235,7 +241,8 @@
       } : {
         title: titleInput.value.trim(),
         categoryId: category.value ? Number(category.value) : null,
-        description: description.value.trim() || null
+        description: description.value.trim() || null,
+        accessLevel: access.value
       };
 
       if (resourceId) {

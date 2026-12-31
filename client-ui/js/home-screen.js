@@ -437,13 +437,27 @@
   }
 
   function fetchJson(path) {
-    return fetch(apiBase + path, { headers: { Accept: 'application/json' } })
+    return CMS.fetchAll(apiBase + path, { headers: { Accept: 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });
   }
 
+  // PSU at a Glance: counts of active records. The dash stays if they cannot be loaded.
+  function renderGlance() {
+    fetch(apiBase + '/public/glance', { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (counts) {
+        ['colleges', 'departments', 'programs', 'faculty'].forEach(function (key) {
+          var node = document.getElementById('stat-' + key);
+          if (node && typeof counts[key] === 'number') node.textContent = counts[key].toLocaleString('en-US');
+        });
+      })
+      .catch(function () {});
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initHero();
+    renderGlance();
     buildCampusFilter([]);
 
     Promise.all([

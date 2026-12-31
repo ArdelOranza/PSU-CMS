@@ -13,7 +13,11 @@
   var leadText = document.getElementById('page-lead');
   var successTitle = document.getElementById('success-title');
 
-  var API = (location.protocol === 'https:' ? 'https:' : 'http:') + '//' + (location.hostname || '127.0.0.1') + ':8001/api';
+  /* Same rule as admin-ui/js/config.js: port 8001 locally, same-origin /api on a real address. */
+  var host = location.hostname || '127.0.0.1';
+  var API = host === '127.0.0.1' || host === 'localhost'
+    ? (location.protocol === 'https:' ? 'https:' : 'http:') + '//' + host + ':8001/api'
+    : location.origin + '/api';
   var csrf = '';
 
   function api(path, opts) {
