@@ -116,17 +116,17 @@ function attachment_ooxml_has_entry(string $bytes, string $requiredEntry): bool
     return false;
 }
 
-// Saves a small attachment (300 KB max) and returns its document_id.
+// Saves an attachment (5 MB max) and returns its document_id.
 function save_attachment(PDO $pdo, array $file, int $userId): int
 {
     $fail = fn(string $message) => send_json(['message' => $message], 422);
 
     if (!preg_match('#^data:[A-Za-z0-9.+/-]+;base64,([A-Za-z0-9+/=]+)$#', (string) ($file['data'] ?? ''), $m)) {
-        $fail('Please reselect the attachment. Only files up to 300 KB are supported.');
+        $fail('Please reselect the attachment. Only files up to 5 MB are supported.');
     }
     $bytes = base64_decode($m[1], true);
-    if ($bytes === false || strlen($bytes) > 300 * 1024) {
-        $fail('Attachments over 300 KB are not supported.');
+    if ($bytes === false || strlen($bytes) > 5 * 1024 * 1024) {
+        $fail('Attachments over 5 MB are not supported.');
     }
     $name = mb_substr(basename((string) ($file['name'] ?? 'attachment')), 0, 200);
     $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));

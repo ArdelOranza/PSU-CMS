@@ -4,7 +4,7 @@
    ========================================================================== */
 (function () {
   var cfg = CMS.config, ui = CMS.ui, el = ui.el, rules = CMS.announcementRules;
-  var INLINE_FILE_LIMIT = 300 * 1024;   // small files are kept so "Download" can be demonstrated
+  var INLINE_FILE_LIMIT = 5 * 1024 * 1024;   // small files are kept so "Download" can be demonstrated
   var ALLOWED_EXT = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'png', 'jpg', 'jpeg'];
 
   function priorityLabel(v) { return ({ low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' })[v] || 'Normal'; }
