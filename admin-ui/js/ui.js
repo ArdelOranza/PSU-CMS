@@ -130,7 +130,7 @@ CMS.ui = (function () {
       document.body.appendChild(toastStack);
     }
     var iconName = type === 'success' ? 'check-circle-fill' : type === 'error' ? 'exclamation-circle-fill' : 'info-circle-fill';
-    var closeBtn = el('button', { type: 'button', 'aria-label': 'Dismiss' }, [icon('x')]);
+    var closeBtn = el('button', { type: 'button', class: 'cms-toast-close', 'aria-label': 'Dismiss' }, [icon('x')]);
     var node = el('div', { class: 'cms-toast is-' + type }, [icon(iconName), el('span', { text: message }), closeBtn]);
     function remove() { if (node.parentNode) node.parentNode.removeChild(node); }
     closeBtn.addEventListener('click', remove);

@@ -650,7 +650,7 @@ body[data-nav="home"] {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;      /* whole picture, original aspect ratio; the card's navy shows around it */
+    object-fit: cover;        /* fill the card, cropping edges instead of showing navy bars */
     object-position: center;
 }
 
@@ -758,7 +758,7 @@ body[data-nav="home"] {
     align-self: center;
     margin-inline: 12px;
     border-radius: 8px;
-    object-fit: contain;      /* whole picture, never cropped */
+    object-fit: cover;        /* fill the thumbnail box, cropping edges */
     background: #e8ecfd;
 }
 
